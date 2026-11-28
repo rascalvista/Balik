@@ -6,9 +6,12 @@
   const tickets = find('.restaurant-tickets');
   const tally = find('#tally');
   const waiter = find('.waiter');
+  const managerActor = find('.bistro-manager');
+  const reward = find('.bistro-reward');
   const sprite = find('.waiter-sprite');
   const itemInHand = find('.waiter-item');
   const liftDoors = find('.bistro-lift');
+  const liftFacade = find('.bistro-lift-facade');
   const liftSign = find('[data-station="lift"]');
   const line = find('#restaurant-line');
   const stick = find('.service-stick');
@@ -21,23 +24,23 @@
   const layer = (name, color, goal, fillTime, tail) => ({name, color, goal, fillTime, tail});
   const drink = (name, ...layers) => ({name, color: layers[0].color, layers, station: 'bar'});
   const tables = [
-    {name: 'Stůl 1', x: 20.2, y: 57.8, patience: 52, items: [
+    {name: 'Stůl 1', bounds: [15.2, 25.4, 37, 54.8], patience: 24, items: [
       meal('Špagety', 'spaghetti.png'),
       drink('Citronáda', layer('Citronáda', '#d98e30', [73, 87], 2190, 11))
     ]},
-    {name: 'Stůl 2', x: 49.7, y: 57.8, patience: 60, items: [
+    {name: 'Stůl 2', bounds: [44.6, 54.8, 37, 54.8], patience: 29, items: [
       drink('Malinovka', layer('Malinovka', '#b84660', [73, 86], 2130, 13)),
       meal('Steak', 'steak.png')
     ]},
-    {name: 'Stůl 3', x: 79.7, y: 57.8, patience: 67, items: [
+    {name: 'Stůl 3', bounds: [74.8, 85, 37, 54.8], patience: 27, items: [
       meal('Rizoto', 'risotto.png'),
       drink('Ledový čaj', layer('Ledový čaj', '#9c552e', [76, 88], 1980, 9))
     ]},
-    {name: 'Stůl 4', x: 31.2, y: 83.8, patience: 72, items: [
+    {name: 'Stůl 4', bounds: [26, 36.5, 63, 80], patience: 30, items: [
       meal('Zeleninová polévka', 'soup.png'),
       drink('Broskvový fizz', layer('Broskvový fizz', '#cf7840', [72, 86], 1950, 14))
     ]},
-    {name: 'Stůl 5', x: 68.7, y: 83.8, patience: 82, items: [
+    {name: 'Stůl 5', bounds: [63.4, 74, 63, 80], patience: 34, items: [
       drink('Hotelová limonáda',
         layer('Malinový sirup', '#ac3158', [38, 49], 2070, 9),
         layer('Citrusová soda', '#e9ae42', [77, 89], 1910, 13)),
@@ -47,11 +50,12 @@
   const pass = {name: 'Výdej', x: 28, y: 34.3, sign: find('[data-station="pass"]')};
   const bar = {name: 'Bar', x: 72, y: 37, sign: find('[data-station="bar"]')};
   const lift = {name: 'Výtah', x: 49.7, y: 70.5, sign: liftSign};
+  const managerHome = [52, 82];
+  const meeting = [46, 82];
   // Coordinates are percentages of the bistro. Collisions use the courier's feet.
-  const furniture = [
-    [15.2, 25.4, 34.5, 54.8], [44.6, 54.8, 34.5, 54.8], [74.8, 85, 34.5, 54.8],
-    [26, 36.5, 61.5, 80], [63.4, 74, 61.5, 80], [38.1, 61.9, 73, 100]
-  ];
+  const furniture = tables.map(({bounds}) => bounds);
+  const tableReach = 5.6;
+  const openSpacing = 2.4;
   const directionRows = [4, 3, 2, 1, 0, 7, 6, 5];
   const turn = Math.PI / 4;
   const walkKeys = ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft', 'w', 'd', 's', 'a'];
@@ -70,7 +74,7 @@
   let pointer = null;
   let touchDirection = -1;
   let nearby;
-  let doorTimer;
+  const sceneAnimations = new Set();
 
   function place(element, x, y) {
     element.style.left = `${x}%`;
@@ -78,12 +82,19 @@
   }
 
   for (const [index, table] of tables.entries()) {
+    const [left, right, top, bottom] = table.bounds;
     const sign = document.createElement('span');
     sign.className = 'table-marker';
     sign.textContent = index + 1;
-    place(sign, table.x, table.y - 3.6);
+    place(sign, (left + right) / 2, bottom -.6);
     find('.table-markers').append(sign);
-    table.sign = sign;
+    const bubble = document.createElement('span');
+    bubble.className = 'guest-order';
+    bubble.hidden = true;
+    bubble.dataset.table = index + 1;
+    place(bubble, right + 3.4, top + 1);
+    find('.guest-orders').append(bubble);
+    table.bubble = bubble;
   }
 
   const pourGame = createPourGame((order, precise) => {
@@ -116,12 +127,22 @@
   function orderFor(table, step, delay = 0) {
     const item = tables[table].items[step];
     if (!item) return null;
-    const opens = state.elapsed + delay;
-    return {table, item, opens, deadline: opens + tables[table].patience, step};
+    return {table, item, readyAt: state.elapsed + delay, step};
   }
 
   function isActive(order) {
-    return order && order.opens <= state.elapsed && state.elapsed < order.deadline;
+    return order?.deadline > state.elapsed;
+  }
+
+  function openOrder() {
+    if (state.elapsed < state.nextOpen) return false;
+    const waiting = state.orders
+      .filter(order => order && order.deadline === undefined && order.readyAt <= state.elapsed)
+      .reduce((first, order) => !first || order.readyAt < first.readyAt ? order : first, undefined);
+    if (!waiting) return false;
+    waiting.deadline = state.elapsed + tables[waiting.table].patience;
+    state.nextOpen = state.elapsed + openSpacing;
+    return true;
   }
 
   function nextOrder(station) {
@@ -134,22 +155,33 @@
     tickets.replaceChildren();
     tally.textContent = `${state.served} / ${total}`;
     rendered = tables.map((table, index) => {
-      const order = state.orders[index];
+      const pending = state.orders[index];
+      const order = isActive(pending) ? pending : null;
       const row = document.createElement('li');
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'ticket-card';
-      button.disabled = !isActive(order);
+      button.disabled = !order;
+      button.classList.toggle('is-waiting', Boolean(pending && !order));
       button.setAttribute('aria-pressed', order && index === state.selected ? 'true' : 'false');
       const item = document.createElement('span');
       item.className = 'ticket-item';
       const label = document.createElement('small');
       label.className = 'ticket-table';
       label.textContent = table.name;
-      item.append(label, order ? ' ' + order.item.name : ' Obslouženo');
-      if (order) button.append(itemIcon(order.item));
-      else button.append(document.createElement('span'));
-      button.append(item);
+      button.append(label);
+      if (order) {
+        item.textContent = order.item.name;
+        button.append(itemIcon(order.item), item);
+      } else if (!pending) {
+        item.textContent = 'Obslouženo';
+        button.append(item);
+      }
+      table.bubble.hidden = !order;
+      if (order && table.bubble.dataset.item !== order.item.name) {
+        table.bubble.dataset.item = order.item.name;
+        table.bubble.replaceChildren(itemIcon(order.item));
+      }
       let bar;
       let clock;
       if (order) {
@@ -187,10 +219,7 @@
     const order = state.held ?? nextOrder();
     pass.sign.classList.toggle('is-target', !state.held && order?.item.station === 'pass');
     bar.sign.classList.toggle('is-target', !state.held && order?.item.station === 'bar');
-    lift.sign.classList.toggle('is-target', state.done);
-    for (const [index, table] of tables.entries()) {
-      table.sign.classList.toggle('is-target', state.held?.table === index);
-    }
+    lift.sign.classList.toggle('is-target', state.done && !state.scene);
   }
 
   function secondsUntil(order) {
@@ -198,39 +227,33 @@
   }
 
   function updateTimers() {
-    let selectionChanged = false;
     for (const [index, order] of state.orders.entries()) {
-      if (!order) continue;
+      if (!isActive(order)) continue;
       const {button, bar, clock} = rendered[index];
-      const active = order.opens <= state.elapsed;
       const remaining = order.deadline - state.elapsed;
-      const ratio = active ? Math.max(0, remaining / tables[index].patience) : 0;
+      const ratio = remaining / tables[index].patience;
       bar.style.transform = `scaleX(${ratio.toFixed(3)})`;
-      button.classList.toggle('is-late', active && remaining <= 12);
-      const label = active ? `${secondsUntil(order)} s` : `Za ${Math.ceil(order.opens - state.elapsed)} s`;
+      button.classList.toggle('is-late', remaining <= 7);
+      tables[index].bubble.classList.toggle('is-late', remaining <= 7);
+      const label = `${secondsUntil(order)} s`;
       if (clock.textContent !== label) clock.textContent = label;
-      if (button.disabled === active) {
-        button.disabled = !active;
-        selectionChanged = true;
-      }
       if (pourGame.isPreparing(order)) pourGame.updateTime(secondsUntil(order));
     }
-    if (selectionChanged) renderSelection();
   }
 
   function replaceExpiredOrders() {
     const expired = state.orders.filter(order => order && order.deadline <= state.elapsed);
-    if (!expired.length) return;
+    if (!expired.length) return false;
     state.missed += expired.length;
     for (const order of expired) {
       state.orders[order.table] = orderFor(order.table, order.step, 5);
       if (pourGame.isPreparing(order)) pourGame.close();
       if (state.held === order) carry(null);
     }
-    renderTickets();
     const tableNumber = expired[0].table + 1;
     say(expired.length === 1 ? `Stůl ${tableNumber} má po termínu. Za chvíli si objedná znovu.`
       : 'Několik stolů má po termínu. Objednávky se za chvíli obnoví.');
+    return true;
   }
 
   function carry(order) {
@@ -250,44 +273,119 @@
       return;
     }
     state.served++;
-    state.orders[tableIndex] = orderFor(tableIndex, order.step + 1);
+    state.orders[tableIndex] = orderFor(tableIndex, order.step + 1, 6);
     state.selected = state.orders.reduce((first, ticket) => isActive(ticket) && (!first || ticket.deadline < first.deadline) ? ticket : first, undefined)?.table;
     carry(null);
     renderTickets();
     restaurantAudio.cue('serve');
     if (state.served === total) {
+      // Reloading during the handoff should resume at the elevator.
       balikProgress.collect('2');
       const result = state.missed ? `Termín jsem prošvihl celkem ${state.missed}×.` : 'Všechno včas!';
-      complete(`Vedoucí mi za záskok dal tlačítko 3 do hotelových pokojů. ${result}`);
+      runFinale(result);
     } else {
       say(`${order.item.name} doručeno. Host děkuje!`);
     }
   }
 
-  function complete(message) {
-    state.done = true;
+  function revealLift() {
+    liftFacade.hidden = liftDoors.hidden = false;
     liftSign.hidden = false;
-    renderSelection();
-    refreshAction();
-    say(message);
+    requestAnimationFrame(() => { if (!liftDoors.hidden) liftDoors.classList.add('is-open'); });
   }
 
-  function enterLift() {
-    if (doorTimer !== undefined) return;
-    liftDoors.hidden = false;
-    requestAnimationFrame(() => { if (!liftDoors.hidden) liftDoors.classList.add('is-open'); });
+  function meetingPath() {
+    const start = [state.x, state.y];
+    const queue = [meeting];
+    const towardsMeeting = new Map([[meeting.join(), null]]);
+    for (let i = 0; i < queue.length; i++) {
+      const point = queue[i];
+      const [x, y] = point;
+      if (Math.hypot(x - start[0], y - start[1]) <= 3 &&
+          [.25, .5, .75].every(step => walkable(start[0] + (x - start[0]) * step, start[1] + (y - start[1]) * step))) {
+        const path = [];
+        for (let node = point; node; node = towardsMeeting.get(node.join())) path.push(node);
+        return path;
+      }
+      for (const [dx, dy] of [[2, 0], [-2, 0], [0, 2], [0, -2]]) {
+        const next = [x + dx, y + dy];
+        if (!walkable(...next) || towardsMeeting.has(next.join())) continue;
+        towardsMeeting.set(next.join(), point);
+        queue.push(next);
+      }
+    }
+    return [meeting];
+  }
+
+  async function animateAlong(actor, path, fixedDuration) {
+    const scene = state;
+    const destination = path.at(-1);
+    const points = [[parseFloat(actor.style.left), parseFloat(actor.style.top)], ...path];
+    const distances = [0];
+    for (let i = 1; i < points.length; i++) {
+      distances.push(distances.at(-1) + Math.hypot((points[i][0] - points[i - 1][0]) * 1.5, points[i][1] - points[i - 1][1]));
+    }
+    const distance = distances.at(-1);
+    if (reducedMotion.matches || !distance) {
+      place(actor, ...destination);
+      return;
+    }
+    const animation = actor.animate(points.map(([x, y], i) => ({
+      left: x + '%', top: y + '%', offset: distances[i] / distance
+    })), {duration: fixedDuration ?? Math.min(1650, 220 + distance * 15), fill: 'forwards'});
+    sceneAnimations.add(animation);
+    try { await animation.finished; } catch { return; }
+    finally { sceneAnimations.delete(animation); }
+    if (state === scene) place(actor, ...destination);
+    animation.cancel();
+  }
+
+  async function runFinale(result) {
+    const scene = state;
+    state.done = state.scene = true;
+    menu.disabled = true;
+    stopInput();
+    refreshAction();
+    say(`Hotovo. Vedoucí na mě čeká. ${result}`);
+    waiter.classList.add('is-walking');
+    await animateAlong(waiter, meetingPath());
+    if (state !== scene) return;
+    waiter.classList.remove('is-walking');
+    say('Vedoucí mi za záskok podává tlačítko 3.');
+    place(reward, managerHome[0], managerHome[1] - 10);
+    reward.hidden = false;
+    await animateAlong(reward, [[meeting[0], meeting[1] - 10]], 510);
+    await new Promise(resolve => setTimeout(resolve, 320));
+    if (state !== scene) return;
+    reward.hidden = true;
+    restaurantAudio.cue('click');
+    revealLift();
+    say('Mám tlačítko do hotelových pokojů. Jdeme do výtahu.');
+    await new Promise(resolve => setTimeout(resolve, reducedMotion.matches ? 0 : 360));
+    if (state !== scene) return;
     restaurantAudio.cue('ding');
-    doorTimer = setTimeout(() => {
-      stopInput();
-      doorTimer = undefined;
-      elevator.open();
-    }, reducedMotion.matches ? 0 : 360);
+    waiter.classList.add('is-walking');
+    managerActor.classList.add('is-walking');
+    await Promise.all([
+      animateAlong(waiter, [[49, 94]], 670),
+      animateAlong(managerActor, [[53, 94]], 640)
+    ]);
+    if (state !== scene) return;
+    waiter.hidden = managerActor.hidden = true;
+    state.x = lift.x;
+    state.y = lift.y;
+    state.scene = false;
+    state.boarded = true;
+    menu.disabled = false;
+    renderSelection();
+    refreshAction();
+    elevator.open();
   }
 
   function interact() {
     if (blocked() || action.disabled || !nearby) return;
     if (nearby === lift) {
-      enterLift();
+      elevator.open();
       return;
     }
     state.started = true;
@@ -317,11 +415,29 @@
   }
 
   function refreshAction() {
+    if (state.scene) {
+      action.disabled = true;
+      actionName.textContent = 'Chvilku';
+      actionSpot.textContent = 'Vedoucí restaurace';
+      return;
+    }
     const choices = state.done ? [lift] : [pass, bar, ...tables];
     let closest;
-    let limit = 8.4;
+    let limit = Infinity;
     for (const spot of choices) {
-      const distance = Math.hypot((spot.x - state.x) * 1.5, spot.y - state.y);
+      let x = spot.x;
+      let y = spot.y;
+      if (spot.bounds) {
+        const [left, right, top, bottom] = spot.bounds;
+        x = Math.min(right, Math.max(left, state.x));
+        y = Math.min(bottom, Math.max(top, state.y));
+      }
+      const distance = Math.hypot((x - state.x) * 1.5, y - state.y);
+      if (distance >= (spot.bounds ? tableReach : 8.4)) continue;
+      if (spot === tables[state.held?.table]) {
+        closest = spot;
+        break;
+      }
       if (distance < limit) {
         closest = spot;
         limit = distance;
@@ -341,7 +457,7 @@
   }
 
   function blocked() {
-    return document.hidden || pourGame.isOpen() || Boolean(find('dialog[open]'));
+    return state.scene || document.hidden || pourGame.isOpen() || Boolean(find('dialog[open]'));
   }
 
   function nearestAngle(dx, dy) { return (Math.round(Math.atan2(dx, -dy) / turn) + 8) % 8; }
@@ -418,7 +534,7 @@
   }
 
   function walkable(x, y) {
-    return x >= 5 && x <= 95 && y >= (x >= 51 ? 34.1 : 29.8) && y <= 90 &&
+    return x >= 5 && x <= 95 && y >= (x >= 51 ? 33 : 29.8) && y <= 90 &&
       !furniture.some(([left, right, top, bottom]) => x > left && x < right && y > top && y < bottom);
   }
 
@@ -444,42 +560,52 @@
     time = timestamp;
     const canMove = !blocked();
     if (canMove) {
-      const moving = direction();
+      const moving = state.boarded ? -1 : direction();
       if (moving >= 0 && !state.done) state.started = true;
       drawCourier(Math.min(.047, elapsed), moving);
       refreshAction();
     }
     if (state.started && !state.done && (canMove || (pourGame.isOpen() && !document.hidden))) {
       state.elapsed += elapsed;
-      replaceExpiredOrders();
-      updateTimers();
+      const expired = replaceExpiredOrders();
+      const opened = openOrder();
+      if (expired || opened) renderTickets();
+      else updateTimers();
     }
     requestAnimationFrame(update);
   }
 
   function reset(resume = false) {
-    clearTimeout(doorTimer);
-    doorTimer = undefined;
+    for (const animation of sceneAnimations) animation.cancel();
+    sceneAnimations.clear();
     stopInput();
     pourGame.close();
     elevator.reset();
-    liftDoors.hidden = liftSign.hidden = true;
+    liftFacade.hidden = liftDoors.hidden = liftSign.hidden = reward.hidden = true;
     liftDoors.classList.remove('is-open');
+    waiter.classList.remove('is-walking');
+    managerActor.classList.remove('is-walking');
+    waiter.hidden = managerActor.hidden = menu.disabled = false;
+    place(managerActor, ...managerHome);
     state = {x: 38, y: 57.6, facing: 0, step: 0, elapsed: 0, held: null, orders: [], selected: 0,
-      served: 0, missed: 0, started: false, done: false};
+      served: 0, missed: 0, nextOpen: 0, started: false, done: false, scene: false, boarded: false};
     const checkpoint = resume ? balikProgress.checkpoint('2') : 'playing';
     if (checkpoint === 'carrying' || checkpoint === 'installed') {
       state.x = lift.x;
       state.y = lift.y;
       state.served = total;
       state.orders = tables.map(() => null);
-      complete(checkpoint === 'carrying' ? 'Mám od vedoucího tlačítko 3. Zacvaknu ho ve výtahu.' : 'Hosté jsou obsloužení. Můžu zpátky do výtahu.');
+      state.done = true;
+      managerActor.hidden = true;
+      revealLift();
+      say(checkpoint === 'carrying' ? 'Mám od vedoucího tlačítko 3. Zacvaknu ho ve výtahu.' : 'Hosté jsou obsloužení. Můžu zpátky do výtahu.');
     } else {
-      state.orders = tables.map((_, index) => orderFor(index, 0, index * 3));
+      state.orders = tables.map((_, index) => orderFor(index, 0, index * 5.5));
+      openOrder();
       say('Číšník chybí. Vedoucí mi za obsluhu pěti stolů slíbil tlačítko 3. Čas běží od prvního pohybu.');
     }
-    carry(null);
     renderTickets();
+    carry(null);
     drawCourier(0, -1);
   }
 

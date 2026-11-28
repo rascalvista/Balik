@@ -64,6 +64,7 @@ body {
 .restaurant-tickets {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: var(--ticket-height, 53px);
   gap: 5px;
   margin: 0;
   padding: 0;
@@ -73,12 +74,13 @@ body {
 .ticket-card {
   position: relative;
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr);
+  grid-template-columns: 23px minmax(0, 1fr) auto;
+  grid-template-areas: "table table time" "icon item item";
   align-content: center;
   align-items: center;
   gap: 0 .24rem;
   width: 100%;
-  min-height: 55px;
+  min-height: 0;
   height: 100%;
   padding: 3px 4px 6px;
   border: 1px solid #956b47;
@@ -93,10 +95,14 @@ body {
 
 .ticket-card[aria-pressed="true"] { outline: 2px solid #ffc674; outline-offset: -1px; background: #ffe2aa; }
 .ticket-card:disabled { color: #755d4e; background: #c5af93; cursor: default; }
-.ticket-item { overflow-wrap: anywhere; }
-.ticket-table { display: block; color: #523c2a; font-size: .63rem; padding-bottom: 2px; }
+.ticket-card.is-waiting { background: #392a23; border-color: #755039; }
+.ticket-card.is-waiting .ticket-table { color: #d0ae86; }
+.ticket-card > .item-icon { grid-area: icon; }
+.ticket-item { grid-area: item; overflow-wrap: anywhere; }
+.ticket-card:disabled .ticket-item { grid-column: 1 / -1; }
+.ticket-table { grid-area: table; color: #523c2a; font-size: .63rem; }
 .ticket-clock {
-  grid-column: 2;
+  grid-area: time;
   color: #4d3c30;
   font-size: .68rem;
   font-variant-numeric: tabular-nums;
@@ -125,7 +131,7 @@ body {
   overflow: hidden;
   border: 1px solid #a07048;
   border-radius: 7px;
-  background: #553925 url("art/bistro.webp?v=2") center / 100% 100% no-repeat;
+  background: #553925 url("art/dining.webp") center / 100% 100% no-repeat;
   box-shadow: 0 4px 12px #090605ad;
 }
 
@@ -153,13 +159,43 @@ body {
   aspect-ratio: 1;
   border-radius: 50%;
 }
-.station-sign.is-target, .table-marker.is-target {
+.station-sign.is-target {
   z-index: 3;
   outline: 2px solid #fff1a8;
   outline-offset: 1px;
   background: #ffe1a3;
   color: #352218;
 }
+
+.guest-order {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: clamp(22px, 7.9%, 42px);
+  aspect-ratio: 1.22;
+  transform: translate(-50%, -50%);
+  border: 1px solid #6a432c;
+  border-radius: 29%;
+  background: #ffedcb;
+  box-shadow: 0 2px 3px #43241e9e;
+  pointer-events: none;
+}
+.guest-order::before {
+  content: "";
+  position: absolute;
+  left: 6%;
+  bottom: -5%;
+  width: 24%;
+  aspect-ratio: 1;
+  border: solid #6a432c;
+  border-width: 0 0 1px 1px;
+  background: inherit;
+  transform: skew(-24deg) rotate(-24deg);
+}
+.guest-order.is-late { border-color: #a04d3a; background: #ffe3c5; }
+.guest-order .item-icon { position: relative; width: 85%; height: 88%; }
+.guest-order .is-drink::before { border-color: #865333; }
 
 .waiter {
   position: absolute;
@@ -179,6 +215,20 @@ body {
   background-repeat: no-repeat;
   image-rendering: pixelated;
 }
+.waiter.is-walking .waiter-sprite { animation: bistro-steps .65s steps(7, end) infinite; }
+@keyframes bistro-steps { from { background-position-x: 0; } to { background-position-x: 100%; } }
+.bistro-manager {
+  position: absolute;
+  z-index: 3;
+  width: auto;
+  height: min(21%, 83px);
+  transform: translate(-50%, -96%);
+  filter: drop-shadow(1px 2px 2px #2c1b11ba);
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.bistro-manager.is-walking { animation: manager-steps .16s ease-in-out infinite alternate; }
+@keyframes manager-steps { to { translate: 0 -2px; } }
 .waiter-item {
   position: absolute;
   top: 46%;
@@ -208,6 +258,15 @@ body {
 }
 .waiter-item .item-icon { width: 100%; height: auto; aspect-ratio: 1; }
 
+.bistro-lift-facade {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: url("art/bistro.webp?v=2") center / 100% 100% no-repeat;
+  clip-path: polygon(38% 75%, 43% 75%, 43% 73.5%, 47.1% 73.5%, 47.3% 70.7%, 53.1% 70.7%,
+    53.4% 73.5%, 57.2% 73.5%, 57.2% 75%, 61.8% 75%, 61.8% 97.7%, 56.6% 97.7%, 56.6% 100%,
+    43% 100%, 43% 97.7%, 38% 97.7%);
+}
 .bistro-lift {
   position: absolute;
   z-index: 2;
@@ -227,6 +286,14 @@ body {
 }
 .bistro-lift.is-open i:first-child { transform: translateX(-100%); }
 .bistro-lift.is-open i:last-child { transform: translateX(100%); }
+.bistro-reward {
+  position: absolute;
+  z-index: 5;
+  width: clamp(24px, 5.8%, 40px);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 12px #ffe3adad;
+  pointer-events: none;
+}
 
 .restaurant-status {
   grid-area: status;
@@ -373,14 +440,13 @@ body {
 }
 
 @media (orientation: portrait) and (max-height: 679px) {
-  .restaurant { gap: 5px; }
+  .restaurant { gap: 5px; --ticket-height: 46px; }
   .restaurant .floor-header { gap: .35rem; padding: .3rem .4rem; }
   .restaurant .floor-header .floor-brand { grid-auto-flow: column; align-items: center; }
   .restaurant .game-brand--floor { width: 84px; --word-size: 13px; }
   .restaurant .floor-label { font-size: .7rem; }
   .ticket-card {
-    grid-template-columns: 18px minmax(0, 1fr);
-    min-height: 46px;
+    grid-template-columns: 18px minmax(0, 1fr) auto;
     padding-block: 2px 5px;
     font-size: .67rem;
   }
@@ -394,6 +460,7 @@ body {
 
 @media (orientation: landscape) and (min-width: 540px) {
   .restaurant {
+    --ticket-height: 42px;
     width: min(100%, 1440px);
     grid-template-columns: minmax(0, 1fr) clamp(212px, 30vw, 330px);
     grid-template-areas: "bistro header" "bistro tickets" "bistro status" "bistro action";
@@ -406,8 +473,7 @@ body {
   .bistro { width: min(100%, calc((100dvh - 24px) * 1.5)); place-self: center; }
   .restaurant-tickets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ticket-card {
-    grid-template-columns: 19px minmax(0, 1fr);
-    min-height: 40px;
+    grid-template-columns: 19px minmax(0, 1fr) auto;
     padding-block: 2px 5px;
     font-size: .68rem;
   }
@@ -426,7 +492,6 @@ body {
   .restaurant .game-brand--floor { display: none; }
   .restaurant .floor-label { font-size: .78rem; }
   .restaurant-tickets { gap: 3px; }
-  .ticket-card { min-height: 38px; }
   .ticket-panel { padding-block: 4px; }
   .ticket-heading { margin-bottom: 3px; }
   .ticket-heading h2 { font-size: 15px; }
@@ -438,9 +503,9 @@ body {
 @media (orientation: landscape) and (min-width: 540px) and (max-height: 345px) {
   .restaurant { grid-template-areas: "status header" "bistro tickets" "bistro action"; }
   .bistro { width: min(100%, calc((100dvh - 75px) * 1.5)); }
-  .ticket-table { padding-bottom: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .bistro-lift i { transition: none; }
+  .waiter.is-walking .waiter-sprite, .bistro-manager.is-walking { animation: none; }
 }
