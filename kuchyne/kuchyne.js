@@ -136,12 +136,6 @@
   let lastAction;
   let guideStep;
 
-  const viewport = window.visualViewport;
-  const isZoomed = () => (viewport?.scale ?? 1) > 1.015;
-  function syncZoom() { game.classList.toggle('is-zoomed', isZoomed()); }
-  viewport?.addEventListener('resize', syncZoom);
-  syncZoom();
-
   for (const surface of [game, panel]) {
     const taps = new Map();
     surface.addEventListener('touchstart', event => {
@@ -160,7 +154,7 @@
       for (const touch of event.changedTouches) {
         const tap = taps.get(touch.identifier);
         taps.delete(touch.identifier);
-        if (!tap || !event.cancelable || isZoomed()) continue;
+        if (!tap || !event.cancelable) continue;
         // Handle the tap once while suppressing Safari's synthesized tap and double-tap zoom.
         event.preventDefault();
         if (tap.button && !tap.button.disabled && tap.button.contains(document.elementFromPoint(touch.clientX, touch.clientY))) {
@@ -172,12 +166,6 @@
       for (const touch of event.changedTouches) taps.delete(touch.identifier);
     }, {passive: true});
     surface.addEventListener('contextmenu', event => event.preventDefault());
-    for (const type of ['gesturestart', 'gesturechange']) {
-      surface.addEventListener(type, event => {
-        // If the browser was already zoomed, allow the player to pinch back out.
-        if (!isZoomed()) event.preventDefault();
-      }, {passive: false});
-    }
   }
 
   function item(kind) { return {kind}; }
@@ -713,7 +701,7 @@
     if (captured !== undefined && stick.hasPointerCapture(captured)) stick.releasePointerCapture(captured);
   }
   stick.addEventListener('pointerdown', event => {
-    if (state.scene || state.reward || pointer !== undefined || event.button !== 0 || isZoomed()) return;
+    if (state.scene || state.reward || pointer !== undefined || event.button !== 0) return;
     pointer = event.pointerId;
     stick.setPointerCapture(pointer);
     slide(event);

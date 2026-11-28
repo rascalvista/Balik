@@ -1,3 +1,15 @@
+:where(html, body, dialog, #kitchen-panel .panel-body) {
+  touch-action: pan-x pan-y;
+}
+
+:where(body, body *) {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+:where(img, a) { -webkit-user-drag: none; }
+
 .floor-header {
   position: relative;
   z-index: 1;

@@ -27,7 +27,6 @@ button { color: inherit; font: inherit; cursor: pointer; }
 [hidden] { display: none !important; }
 
 .game, #kitchen-panel, #balik-menu {
-  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
   -webkit-user-select: none;
@@ -177,8 +176,6 @@ h1 span {
   background: #3b463e url('art/kitchen.webp') center / 100% 100% no-repeat;
   box-shadow: 0 2px 6px #0009, inset 0 0 0 3px #0e130e;
 }
-
-.game.is-zoomed :is(.kitchen, .stick) { touch-action: manipulation; }
 
 .kitchen::after {
   content: '';
