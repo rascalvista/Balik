@@ -17,6 +17,7 @@ const restaurantAudio = (() => {
   let scene = 'room';
   let music;
   let stream;
+  let lossTone;
 
   function audible() { return balikSound.isPageActive() && !document.hidden; }
 
@@ -32,10 +33,10 @@ const restaurantAudio = (() => {
     return files.get(url);
   }
 
-  function start(buffer, bus, level, loop = false) {
+  function start(buffer, bus, level, loop = false, delay = 0) {
     const source = context.createBufferSource();
     const gain = context.createGain();
-    const now = context.currentTime;
+    const now = context.currentTime + delay;
     source.buffer = buffer;
     source.loop = loop;
     source.connect(gain).connect(bus);
@@ -47,7 +48,7 @@ const restaurantAudio = (() => {
       source.disconnect();
       gain.disconnect();
     };
-    source.start();
+    source.start(now);
     return source;
   }
 
@@ -114,6 +115,25 @@ const restaurantAudio = (() => {
     });
   }
 
+  function lostLife(delay) {
+    activate();
+    if (!context || !audible()) return;
+    if (!lossTone) {
+      lossTone = context.createBuffer(1, Math.floor(context.sampleRate * .22), context.sampleRate);
+      const data = lossTone.getChannelData(0);
+      for (let index = 0; index < data.length; index++) {
+        const elapsed = index / context.sampleRate;
+        const high = elapsed < .09;
+        const note = high ? elapsed : elapsed - .09;
+        const duration = high ? .09 : .13;
+        const gain = Math.min(1, note / .009) * (1 - note / duration) ** 2;
+        const phase = 2 * Math.PI * (high ? 494 : 330) * note;
+        data[index] = gain * (.84 * Math.sin(phase) + .16 * Math.sin(2 * phase));
+      }
+    }
+    start(lossTone, mixer.effects, .28, false, delay);
+  }
+
   document.addEventListener('click', activate, true);
   document.addEventListener('touchend', activate, {passive: true});
   document.addEventListener('keydown', activate, true);
@@ -135,5 +155,5 @@ const restaurantAudio = (() => {
   }, {once: true});
   balikSound.bindSpeaker(document.querySelector('#sound-toggle'));
 
-  return {cue, pour};
+  return {cue, pour, lostLife};
 })();

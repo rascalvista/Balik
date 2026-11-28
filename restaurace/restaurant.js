@@ -5,6 +5,8 @@
   const board = find('.bistro');
   const tickets = find('.restaurant-tickets');
   const tally = find('#tally');
+  const lives = find('.restaurant-lives');
+  const failureDialog = find('#missed-shift');
   const waiter = find('.waiter');
   const managerActor = find('.bistro-manager');
   const reward = find('.bistro-reward');
@@ -67,6 +69,14 @@
   const walkKeys = ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft', 'w', 'd', 's', 'a'];
   const keys = new Set();
   const total = tables.reduce((count, table) => count + table.items.length, 0);
+  const maxLives = 5;
+  const faces = Array.from({length: maxLives}, () => {
+    const face = document.createElement('span');
+    face.className = 'restaurant-life';
+    face.setAttribute('aria-hidden', 'true');
+    return face;
+  });
+  lives.append(...faces);
   const marks = directionRows.map((_, index) => {
     const mark = document.createElement('i');
     mark.style.setProperty('--angle', `${index * 45}deg`);
@@ -137,7 +147,7 @@
   }
 
   function isActive(order) {
-    return order?.deadline > state.elapsed;
+    return !state.failed && order?.deadline > state.elapsed;
   }
 
   function openOrder() {
@@ -247,10 +257,28 @@
     }
   }
 
+  function renderLives() {
+    const remaining = maxLives - state.missed;
+    faces.forEach((face, index) => face.classList.toggle('is-lost', index >= remaining));
+    lives.setAttribute('aria-label', `Zbývá ${remaining} z ${maxLives} životů`);
+  }
+
   function replaceExpiredOrders() {
     const expired = state.orders.filter(order => order && order.deadline <= state.elapsed);
     if (!expired.length) return false;
-    state.missed += expired.length;
+    const lost = Math.min(expired.length, maxLives - state.missed);
+    state.missed += lost;
+    renderLives();
+    for (let index = 0; index < lost; index++) restaurantAudio.lostLife(index * .24);
+    if (state.missed === maxLives) {
+      state.failed = true;
+      stopInput();
+      pourGame.close();
+      carry(null);
+      say('Směna skončila. Hosté se pětkrát nedočkali.');
+      failureDialog.showModal();
+      return true;
+    }
     for (const order of expired) {
       state.orders[order.table] = orderFor(order.table, order.step, 5);
       if (pourGame.isPreparing(order)) pourGame.close();
@@ -421,6 +449,10 @@
   }
 
   function refreshAction() {
+    if (state.failed) {
+      action.disabled = true;
+      return;
+    }
     if (state.scene) {
       action.disabled = true;
       actionName.textContent = 'Chvilku';
@@ -463,7 +495,7 @@
   }
 
   function blocked() {
-    return state.scene || document.hidden || pourGame.isOpen() || Boolean(find('dialog[open]'));
+    return state.scene || state.failed || document.hidden || pourGame.isOpen() || Boolean(find('dialog[open]'));
   }
 
   function nearestAngle(dx, dy) { return (Math.round(Math.atan2(dx, -dy) / turn) + 8) % 8; }
@@ -611,7 +643,7 @@
     if (state.started && !state.done && (canMove || (pourGame.isOpen() && !document.hidden))) {
       state.elapsed += elapsed;
       const expired = replaceExpiredOrders();
-      const opened = openOrder();
+      const opened = !state.failed && openOrder();
       if (expired || opened) renderTickets();
       else updateTimers();
     }
@@ -623,6 +655,7 @@
     sceneAnimations.clear();
     stopInput();
     pourGame.close();
+    if (failureDialog.open) failureDialog.close();
     elevator.reset();
     liftFacade.hidden = liftDoors.hidden = liftSign.hidden = reward.hidden = true;
     liftDoors.classList.remove('is-open');
@@ -631,7 +664,7 @@
     waiter.hidden = managerActor.hidden = menu.disabled = false;
     place(managerActor, ...managerHome);
     state = {x: 38, y: 57.6, facing: 0, step: 0, elapsed: 0, held: null, orders: [], selected: 0,
-      served: 0, missed: 0, nextOpen: 0, started: false, done: false, scene: false, boarded: false};
+      served: 0, missed: 0, nextOpen: 0, started: false, done: false, scene: false, boarded: false, failed: false};
     const checkpoint = resume ? balikProgress.checkpoint('2') : 'playing';
     if (checkpoint === 'carrying' || checkpoint === 'installed') {
       state.x = lift.x;
@@ -647,12 +680,15 @@
       openOrder();
       say('Číšník chybí. Vedoucí mi za obsluhu pěti stolů slíbil tlačítko 3. Čas běží od prvního pohybu.');
     }
+    renderLives();
     renderTickets();
     carry(null);
     drawCourier(0, -1);
   }
 
   find('#reset').addEventListener('click', () => reset());
+  failureDialog.addEventListener('cancel', event => event.preventDefault());
+  find('#retry-shift').addEventListener('click', () => reset());
   reset(true);
   requestAnimationFrame(update);
 })();

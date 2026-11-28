@@ -47,7 +47,7 @@ body {
 
 .ticket-heading {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 7px;
   margin: 0 2px 5px;
@@ -59,7 +59,45 @@ body {
   font: 700 17px/1.1 "Bistro Serif", Georgia, serif;
 }
 
-#tally { color: #d4b888; font-size: .77rem; font-variant-numeric: tabular-nums; }
+.ticket-summary { display: flex; align-items: center; gap: 6px; }
+#tally { color: #d4b888; font-size: .77rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.restaurant-lives { display: flex; gap: 3px; }
+.restaurant-life {
+  --life-size: clamp(15px, 4.4vw, 19px);
+  position: relative;
+  width: var(--life-size);
+  aspect-ratio: 1;
+  border: 1px solid #f5d8a1;
+  border-radius: 50%;
+  background: #f7c873;
+  color: #51351f;
+  font-size: var(--life-size);
+}
+.restaurant-life::before, .restaurant-life::after { content: ""; position: absolute; }
+.restaurant-life::before {
+  top: 29%;
+  left: 24%;
+  width: 15%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: .32em 0 currentColor;
+}
+.restaurant-life::after {
+  inset: 47% 26% 19%;
+  border-bottom: 2px solid currentColor;
+  border-radius: 0 0 60% 60%;
+}
+.restaurant-life.is-lost {
+  border-color: #bf7766;
+  background: #b7695c;
+  color: #3f221d;
+  animation: bistro-life-lost .32s ease-out;
+}
+.restaurant-life.is-lost::after { transform: scaleY(-1); }
+@keyframes bistro-life-lost {
+  30% { transform: scale(1.22) rotate(-13deg); }
+}
 
 .restaurant-tickets {
   display: grid;
@@ -495,9 +533,20 @@ body {
   .ticket-panel { padding-block: 4px; }
   .ticket-heading { margin-bottom: 3px; }
   .ticket-heading h2 { font-size: 15px; }
+  .ticket-summary { gap: 4px; }
+  .restaurant-lives { gap: 2px; }
+  .restaurant-life { --life-size: 14px; }
   .restaurant-status { grid-template-columns: 23px minmax(0, 1fr); min-height: 36px; padding-block: 4px; }
   .restaurant-status p { font-size: .7rem; line-height: 1.2; }
   .service-action { min-height: 44px; }
+}
+
+@media (orientation: landscape) and (min-width: 540px) and (max-width: 760px) and (max-height: 420px) {
+  .ticket-heading { display: grid; grid-template-columns: 1fr auto; gap: 0 5px; }
+  .ticket-summary { display: contents; }
+  #tally { grid-column: 1; }
+  .restaurant-lives { grid-area: 1 / 2 / span 2; }
+  .restaurant-life { --life-size: 16px; }
 }
 
 @media (orientation: landscape) and (min-width: 540px) and (max-height: 345px) {
@@ -506,6 +555,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .restaurant-life.is-lost { animation: none; }
   .bistro-lift i { transition: none; }
   .waiter.is-walking .waiter-sprite, .bistro-manager.is-walking { animation: none; }
 }
