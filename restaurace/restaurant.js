@@ -394,18 +394,17 @@
     reward.hidden = true;
     restaurantAudio.cue('click');
     revealLift();
-    say('Mám tlačítko do hotelových pokojů. Jdeme do výtahu.');
+    say('Mám tlačítko do hotelových pokojů. Jdu do výtahu.');
     await new Promise(resolve => setTimeout(resolve, reducedMotion.matches ? 0 : 360));
     if (state !== scene) return;
     restaurantAudio.cue('ding');
+    [state.x, state.y] = meeting;
+    drawCourier(0, 4);
     waiter.classList.add('is-walking');
-    managerActor.classList.add('is-walking');
-    await Promise.all([
-      animateAlong(waiter, [[49, 94]], 670),
-      animateAlong(managerActor, [[53, 94]], 640)
-    ]);
+    await animateAlong(waiter, [[49, 94]], 1100);
     if (state !== scene) return;
-    waiter.hidden = managerActor.hidden = true;
+    waiter.classList.remove('is-walking');
+    waiter.hidden = true;
     state.x = lift.x;
     state.y = lift.y;
     state.scene = false;
@@ -660,7 +659,6 @@
     liftFacade.hidden = liftDoors.hidden = liftSign.hidden = reward.hidden = true;
     liftDoors.classList.remove('is-open');
     waiter.classList.remove('is-walking');
-    managerActor.classList.remove('is-walking');
     waiter.hidden = managerActor.hidden = menu.disabled = false;
     place(managerActor, ...managerHome);
     state = {x: 38, y: 57.6, facing: 0, step: 0, elapsed: 0, held: null, orders: [], selected: 0,
@@ -672,7 +670,6 @@
       state.served = total;
       state.orders = tables.map(() => null);
       state.done = true;
-      managerActor.hidden = true;
       revealLift();
       say(checkpoint === 'carrying' ? 'Mám od vedoucího tlačítko 3. Zacvaknu ho ve výtahu.' : 'Hosté jsou obsloužení. Můžu zpátky do výtahu.');
     } else {

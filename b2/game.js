@@ -40,7 +40,7 @@ const carInset = 3;
 const laneLeft = 109;
 const exitDistance = (board.x - laneLeft) / board.cell;
 const laneTop = board.y + 2 * board.cell;
-const parkedMessage = 'Ve výtahu chybí všechna tlačítka. Portýr říkal, že správce má vždycky jedno rezervní v kufru auta. ' +
+const parkedMessage = 'Ve výtahu chybí tlačítka do dalších pater. Portýr říkal, že správce má vždycky jedno rezervní v kufru auta. ' +
   'Jenže auta jsou tak těsně zaparkovaná, že kufr nejde otevřít. A já strašně spěchám! ' +
   'Odsuň ostatní auta a vyjeď červeným vozem doleva.';
 const compactMessage = 'Odsuň auta a vyjeď červeným vozem doleva. Tlačítko B1 je v jeho kufru.';

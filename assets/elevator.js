@@ -63,10 +63,11 @@ function createElevatorPanel({floor, destination, onPress, onTravel}) {
 
   function syncButtons() {
     const checkpoint = balikProgress.checkpoint(floor);
+    const preview = !balikProgress.isUnlocked(floor);
     for (const [label, button] of floorButtons) {
       const installed = balikProgress.isUnlocked(label);
       const pending = label === destination && checkpoint === 'carrying' && !installed;
-      const available = installed || (!pending && balikProgress.canVisit(label));
+      const available = installed || (preview && balikProgress.canVisit(label));
       button.classList.toggle('empty-slot', !available);
       const level = balikProgress.floors.find(({id}) => id === label);
       const hasDestination = Boolean(level?.path || (label === destination && onTravel));

@@ -304,6 +304,7 @@
 
   function moveItem(food, gesture, cue) {
     state.held = food;
+    renderCarry();
     if (food?.key) setPreview(food.key);
     else if (food?.kind) {
       const possible = state.orders.filter(({key}) => {
@@ -568,14 +569,6 @@
       action.disabled = !callback;
       lastAction = signature;
     }
-    if (state.held) {
-      showCarry(heldStack, picture(state.held, false), state.held.plated);
-      const label = state.held.plated ? `Kurýr nese talíř s jídlem · ${nameOf(state.held)}` : `Kurýr drží · ${nameOf(state.held)}`;
-      if (actor.getAttribute('aria-label') !== label) actor.setAttribute('aria-label', label);
-    } else {
-      showCarry(heldStack);
-      if (actor.getAttribute('aria-label') !== 'Kurýr s volnýma rukama') actor.setAttribute('aria-label', 'Kurýr s volnýma rukama');
-    }
     updateGuide();
   }
 
@@ -835,6 +828,14 @@
     if (food.getAttribute('src') !== source) food.src = source;
   }
 
+  function renderCarry() {
+    const food = state.held;
+    showCarry(heldStack, food && picture(food, false), food?.plated);
+    const label = !food ? 'Kurýr s volnýma rukama'
+      : food.plated ? `Kurýr nese talíř s jídlem · ${nameOf(food)}` : `Kurýr drží · ${nameOf(food)}`;
+    actor.setAttribute('aria-label', label);
+  }
+
   function holdForDemo(name, plated = false) {
     showCarry(cookCarry, name, plated);
   }
@@ -886,6 +887,8 @@
 
   async function runFinale() {
     setScene('finale');
+    state.gesture = null;
+    drawCourier(-1, 0);
     say('Kuchtík', 'Všech šest jídel je venku. Nesu ti tlačítko 2!');
     await runPath(cook, [[27, 68], [27, 35], [Math.min(73, state.x - 7), state.y + 5]], 350);
 
@@ -905,7 +908,8 @@
     sound('put');
     say('Kurýr', 'Výtah je otevřený. Zacvaknu tlačítko 2 do panelu.');
     await pause(360);
-    await runPath(actor, [[71.5, 35], [71.5, 69], [50, 69], [50, 94]], 330);
+    const walkingSpeed = Math.min(board.clientWidth * .4, 165);
+    await runPath(actor, [[71.5, 35], [71.5, 69], [50, 69], [50, 94]], walkingSpeed);
     actor.hidden = true;
     state.reward = true;
     setScene(null);
@@ -937,6 +941,7 @@
     tickets.replaceChildren();
     state = {x: 50, y: 73.4, facing: 0, held: null, gesture: null, chopping: null, time: 0, started: false,
       completed: 0, next: 0, orders: [], selectedBurner: 0, burners: burnerRows.map(() => ({parts: []})), plates: counters.map(() => null), reward: false};
+    renderCarry();
     game.classList.remove('is-finished');
     kitchenLift.classList.remove('is-open');
     kitchenLift.hidden = liftReturn.hidden = handoff.hidden = true;

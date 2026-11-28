@@ -353,7 +353,7 @@ h1 span {
 .game.is-sequence .cook::after { display: none; }
 .game.is-sequence .cook, .game.is-sequence .recipe-preview { pointer-events: none; }
 .game:is(.is-sequence, .is-finished) :is(.stick, .action) { visibility: hidden; }
-.actor.is-running .player-sprite { animation: courier-run .4s steps(8, end) infinite; }
+.actor.is-running .player-sprite { animation: courier-run .65s steps(8, end) infinite; }
 @keyframes courier-run { from { background-position-x: 0%; } to { background-position-x: 114.2857%; } }
 .cook::after {
   content: '…';

@@ -265,8 +265,6 @@ body {
   image-rendering: pixelated;
   pointer-events: none;
 }
-.bistro-manager.is-walking { animation: manager-steps .16s ease-in-out infinite alternate; }
-@keyframes manager-steps { to { translate: 0 -2px; } }
 .waiter-item {
   position: absolute;
   top: 46%;
@@ -557,5 +555,5 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .restaurant-life.is-lost { animation: none; }
   .bistro-lift i { transition: none; }
-  .waiter.is-walking .waiter-sprite, .bistro-manager.is-walking { animation: none; }
+  .waiter.is-walking .waiter-sprite { animation: none; }
 }
