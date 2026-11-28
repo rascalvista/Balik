@@ -257,8 +257,8 @@
     restaurantAudio.cue('serve');
     if (state.served === total) {
       balikProgress.collect('2');
-      const result = state.missed ? `Nedoručených v termínu: ${state.missed}.` : 'Všechno včas!';
-      complete(`Všech ${total} objednávek je u hostů. ${result} Mám tlačítko 3 — teď k výtahu.`);
+      const result = state.missed ? `Termín jsem prošvihl celkem ${state.missed}×.` : 'Všechno včas!';
+      complete(`Vedoucí mi za záskok dal tlačítko 3 do hotelových pokojů. ${result}`);
     } else {
       say(`${order.item.name} doručeno. Host děkuje!`);
     }
@@ -473,10 +473,10 @@
       state.y = lift.y;
       state.served = total;
       state.orders = tables.map(() => null);
-      complete(checkpoint === 'carrying' ? 'Mám tlačítko 3. Zacvaknu ho ve výtahu.' : 'Hosté jsou obsloužení. Můžu zpátky do výtahu.');
+      complete(checkpoint === 'carrying' ? 'Mám od vedoucího tlačítko 3. Zacvaknu ho ve výtahu.' : 'Hosté jsou obsloužení. Můžu zpátky do výtahu.');
     } else {
       state.orders = tables.map((_, index) => orderFor(index, 0, index * 3));
-      say('Deset objednávek za tlačítko 3. Čas běží od prvního pohybu. Začnu špagetami pro stůl 1.');
+      say('Číšník chybí. Vedoucí mi za obsluhu pěti stolů slíbil tlačítko 3. Čas běží od prvního pohybu.');
     }
     carry(null);
     renderTickets();

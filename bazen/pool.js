@@ -69,11 +69,15 @@
   const undo = find('#undo-turn');
   const tryAgain = find('#reset-course');
   const next = find('#next-course');
+  const prize = find('#take-six');
+  const controls = find('.pool-controls');
   const movement = find('.pool-steering');
   const tools = find('.pool-tools');
   const run = balikProgress.load()?.run;
   const storageKey = 'balik.pool-course.v1';
   const count = courses[0].map.length;
+  const handoff = 'Plavčík tu šestku vylovil ze dna. Teď mi ji podává.';
+  const received = 'Mám tlačítko 6 od plavčíka. Výtahem do posilovny.';
 
   let index;
   let tiles;
@@ -100,8 +104,8 @@
     return {index: 0};
   }
 
-  function saveCourse(value) {
-    try { localStorage.setItem(storageKey, JSON.stringify({run, index: value, version: 2})); } catch {}
+  function saveCourse(value, awaitingButton = false) {
+    try { localStorage.setItem(storageKey, JSON.stringify({run, index: value, version: 2, awaitingButton})); } catch {}
   }
 
   function keyFor(x,y) { return y * count + x; }
@@ -127,6 +131,7 @@
   function render() {
     const current = patrols.map(at => at(frame.turn));
     const following = patrols.map(at => at(frame.turn + 1));
+    const atFinalLadder = phase === 'reward' || phase === 'finished';
     for (const [id, spot] of current.entries()) {
       const token = swimmerTokens[id];
       position(token, spot.x, spot.y);
@@ -141,7 +146,7 @@
       const adjacent = Math.abs(tile.x - frame.x) + Math.abs(tile.y - frame.y) === 1;
       const playable = adjacent && tile.type !== '#' && phase === 'active';
       tile.button.disabled = !playable;
-      tile.button.classList.toggle('is-next', isNext && phase !== 'finished');
+      tile.button.classList.toggle('is-next', isNext && !atFinalLadder);
       tile.button.classList.toggle('is-player', isCourier);
       const details = [
         tile.type === '#' ? 'bóje' : tile.type === 'G' ? 'výstup' : tile.type === 'S' ? 'start' : '',
@@ -154,21 +159,24 @@
     position(courier, frame.x, frame.y);
     courier.firstElementChild.style.backgroundPosition = `0% ${courierRows[frame.facing] * 100 / 7}%`;
     courier.classList.toggle('is-hit', phase === 'collision');
-    figures.classList.toggle('is-cleared', phase === 'finished');
+    figures.classList.toggle('is-cleared', atFinalLadder);
     grid.classList.toggle('has-collision', phase === 'collision');
     for (const button of movement.querySelectorAll('button')) button.disabled = phase !== 'active';
-    movement.hidden = phase === 'clear' || phase === 'finished';
+    movement.hidden = phase === 'clear' || atFinalLadder;
     tools.hidden = movement.hidden;
+    controls.hidden = phase === 'reward';
     undo.disabled = history.length === 0;
     next.hidden = phase !== 'clear' && phase !== 'finished';
     next.textContent = phase === 'finished' ? 'Nastoupit do výtahu' : 'Další dráha';
+    prize.hidden = index !== courses.length - 1 || phase === 'finished';
+    prize.disabled = phase !== 'reward';
     tally.textContent = `Tahů: ${frame.turn}`;
     courseLabel.textContent = `Dráha ${index + 1} / ${courses.length}`;
   }
 
   function tell(text) { line.textContent = text; }
 
-  function setCourse(value, restored = false) {
+  function setCourse(value, stage = 'active') {
     index = value;
     const {map, patrols: paths} = courses[index];
     patrols = paths.map(makePatrol);
@@ -203,11 +211,13 @@
     courier.append(document.createElement('i'));
     figures.append(courier);
     history = [];
-    frame = {...(restored ? goal : start), turn: 0, facing: 'up'};
-    phase = restored ? 'finished' : 'active';
+    frame = {...(stage === 'active' ? start : goal), turn: 0, facing: 'up'};
+    phase = stage;
     render();
-    if (restored) tell('Zásilka je v suchu. U výstupu čeká výtah.');
-    else if (index === 0) tell('Zásilka nesmí zmoknout. Dojeď k hornímu žebříku. Plavci se pohnou s každým tvým tahem.');
+    if (phase === 'finished') tell(received);
+    else if (phase === 'reward') tell(handoff);
+    else if (index === 0) tell('Ochoz je zavřený. Plavčík s tlačítkem 6 čeká u posledního žebříku. Balíček musí zůstat suchý.');
+    else if (index === courses.length - 1) tell('Tamhle u žebříku na mě čeká plavčík s tlačítkem 6.');
     else tell('Dostaň se k hornímu žebříku. Světlé značky ukazují, kam plavci pojedou.');
   }
 
@@ -233,10 +243,9 @@
     } else if (cellAt(x,y).type === 'G') {
       poolAudio.cue('ding');
       if (index + 1 === courses.length) {
-        saveCourse(courses.length);
-        balikProgress.collect('5');
-        phase = 'finished';
-        tell('Balíček je suchý a všechny dráhy za mnou. Mám tlačítko 6!');
+        saveCourse(courses.length, true);
+        phase = 'reward';
+        tell(handoff);
       } else {
         saveCourse(index + 1);
         phase = 'clear';
@@ -244,9 +253,10 @@
       }
     } else {
       if (direction !== 'wait') poolAudio.cue('ripple');
-      if (frame.turn === 1 || frame.turn === 2) tell('Sleduj světlé značky. Když plavec míří před tebe, můžeš počkat.');
+      if (frame.turn === 1 || frame.turn === 2) tell('Plavci se pohnou s každým tahem. Sleduj světlé značky. Když ti plavec míří do cesty, počkej.');
     }
     render();
+    if (phase === 'reward') prize.focus({preventScroll: true});
   }
 
   function rewind() {
@@ -324,6 +334,16 @@
 
   bindTap(undo, rewind);
   bindTap(tryAgain, () => setCourse(index));
+  bindTap(prize, () => {
+    if (phase !== 'reward' || blocked()) return;
+    saveCourse(courses.length);
+    balikProgress.collect('5');
+    poolAudio.cue('click');
+    phase = 'finished';
+    render();
+    tell(received);
+    next.focus({preventScroll: true});
+  });
   bindTap(next, () => {
     if (phase === 'finished') elevator.open();
     else if (phase === 'clear') setCourse(index + 1);
@@ -334,11 +354,12 @@
     setCourse(0);
   });
   const checkpoint = balikProgress.checkpoint('5');
-  const {index: saved, version} = savedCourse();
+  const {index: saved, version, awaitingButton} = savedCourse();
   const finished = saved === courses.length;
   // Earlier saves earned the elevator button after the first three courses.
   const earnedEarlier = !version && (checkpoint === 'carrying' || checkpoint === 'installed');
   const nextCourse = earnedEarlier ? originalCourses : saved;
-  if (finished) balikProgress.collect('5');
-  setCourse(finished ? courses.length - 1 : nextCourse, finished);
+  if (finished && !awaitingButton) balikProgress.collect('5');
+  const stage = finished ? (awaitingButton ? 'reward' : 'finished') : 'active';
+  setCourse(finished ? courses.length - 1 : nextCourse, stage);
 })();

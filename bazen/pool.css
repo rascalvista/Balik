@@ -70,6 +70,27 @@ body {
   inset: 15.9% 15.5% 16.3%;
   touch-action: none;
 }
+.pool-prize {
+  position: absolute;
+  z-index: 3;
+  top: 11%;
+  left: 58.5%;
+  width: clamp(26px, 8%, 38px);
+  min-height: 0;
+  transform: translate(-50%, -50%);
+  font-size: clamp(.86rem, 3.8vw, 1.12rem);
+}
+.pool-prize::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+}
+.pool-prize:disabled { cursor: default; }
+.pool-prize:enabled {
+  cursor: pointer;
+  box-shadow: 0 0 0 2px #ffde8c, 0 0 13px #ffd07acc, 0 2px 5px #28180f;
+}
+.pool-prize:active:enabled { transform: translate(-50%, calc(-50% + 1px)); }
 .pool-tiles, .pool-tokens {
   position: absolute;
   inset: 0;
