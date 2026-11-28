@@ -52,8 +52,14 @@
   const lift = {name: 'Výtah', x: 49.7, y: 70.5, sign: liftSign};
   const managerHome = [52, 82];
   const meeting = [46, 82];
-  // Coordinates are percentages of the bistro. Collisions use the courier's feet.
-  const furniture = tables.map(({bounds}) => bounds);
+  // Serving reach follows the whole table. Only the furniture footprint blocks the courier's feet.
+  const furniture = tables.map(({bounds: [left, right, top, bottom]}) => ({
+    x: (left + right) / 2,
+    y: (top + bottom) / 2 + 1.1,
+    radiusX: (right - left) / 2 - .4,
+    radiusY: (bottom - top) / 2 - 1.5
+  }));
+  const aisle = {left: 5, right: 95, top: 31.5, bottom: 90};
   const tableReach = 5.6;
   const openSpacing = 2.4;
   const directionRows = [4, 3, 2, 1, 0, 7, 6, 5];
@@ -533,22 +539,59 @@
     return dx || dy ? nearestAngle(dx, dy) : -1;
   }
 
+  function furnitureAt(x, y) {
+    return furniture.find(spot =>
+      ((x - spot.x) / spot.radiusX) ** 2 + ((y - spot.y) / spot.radiusY) ** 2 < 1);
+  }
+
   function walkable(x, y) {
-    return x >= 5 && x <= 95 && y >= (x >= 51 ? 33 : 29.8) && y <= 90 &&
-      !furniture.some(([left, right, top, bottom]) => x > left && x < right && y > top && y < bottom);
+    return x >= aisle.left && x <= aisle.right && y >= aisle.top && y <= aisle.bottom && !furnitureAt(x, y);
+  }
+
+  function moveCourier(dx, dy) {
+    const x = Math.max(aisle.left, Math.min(aisle.right, state.x + dx));
+    const y = Math.max(aisle.top, Math.min(aisle.bottom, state.y + dy));
+    const obstacle = furnitureAt(x, y);
+    if (!obstacle) {
+      state.x = x;
+      state.y = y;
+      return;
+    }
+
+    // Remove only the movement into the table, leaving the tangent free.
+    const normalX = (state.x - obstacle.x) / (1.5 * obstacle.radiusX ** 2);
+    const normalY = (state.y - obstacle.y) / obstacle.radiusY ** 2;
+    const into = ((x - state.x) * 1.5 * normalX + (y - state.y) * normalY) /
+      (normalX ** 2 + normalY ** 2);
+    if (into < 0) {
+      const slideX = x - normalX * into / 1.5;
+      const slideY = y - normalY * into;
+      if (walkable(slideX, slideY)) {
+        state.x = slideX;
+        state.y = slideY;
+        return;
+      }
+    }
+    if (walkable(x, state.y)) state.x = x;
+    if (walkable(state.x, y)) state.y = y;
   }
 
   function drawCourier(delta, moving) {
     if (moving >= 0) {
       const angle = moving * turn;
-      const x = state.x + Math.sin(angle) * 30 * delta;
-      const y = state.y - Math.cos(angle) * 45 * delta;
       const oldX = state.x;
       const oldY = state.y;
-      if (walkable(x, state.y)) state.x = x;
-      if (walkable(state.x, y)) state.y = y;
-      if (oldX !== state.x || oldY !== state.y) state.step += delta * 12;
-      state.facing = moving;
+      moveCourier(Math.sin(angle) * 30 * delta, -Math.cos(angle) * 45 * delta);
+      const travelledX = (state.x - oldX) * 1.5;
+      const travelledY = state.y - oldY;
+      const distance = Math.hypot(travelledX, travelledY);
+      if (distance > .01) {
+        state.step += distance * 12 / 45;
+        state.facing = nearestAngle(travelledX, travelledY);
+      } else {
+        state.step = 0;
+        state.facing = moving;
+      }
     } else state.step = 0;
     waiter.toggleAttribute('data-west', state.facing >= 5);
     sprite.style.backgroundPosition = `${Math.floor(state.step) % 8 * 100 / 7}% ${directionRows[state.facing] * 100 / 7}%`;
