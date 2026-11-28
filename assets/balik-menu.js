@@ -123,7 +123,9 @@
 
   function start() {
     if (balikProgress.start()) {
-      location.assign(balikProgress.floorUrl('B2'));
+      floorlist.close();
+      confirm.close();
+      balikIntro.open(balikProgress.floorUrl('B2'));
       return;
     }
     floorlist.close();

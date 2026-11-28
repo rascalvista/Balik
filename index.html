@@ -12,11 +12,13 @@
   <script src="assets/balik-touch.js?v=1" defer></script>
   <title>BALÍČEK</title>
   <link rel="stylesheet" href="assets/balik-ui.css?v=6">
+  <link rel="stylesheet" href="assets/intro.css">
   <script src="assets/balik-progress.js?v=6" defer></script>
   <script src="assets/game-name.js" defer></script>
   <script src="assets/balik-sound.js?v=4" defer></script>
-  <script src="assets/title-audio.js?v=3" defer></script>
-  <script src="assets/balik-menu.js?v=8" defer></script>
+  <script src="assets/title-audio.js?v=4" defer></script>
+  <script src="assets/intro.js" defer></script>
+  <script src="assets/balik-menu.js?v=9" defer></script>
 </head>
 <body class="hotel-home">
   <main>
@@ -30,5 +32,18 @@
     <button class="home-hit" style="--hit-top:47.7%" type="button" aria-label="Nastavení" id="settings"></button>
     <p id="home-status" class="home-status" role="status"></p>
   </main>
+  <dialog class="hotel-intro" aria-label="Úvod do hry" id="hotel-intro">
+    <div class="intro-stage">
+      <div class="intro-viewport">
+        <img class="intro-shot" data-src="assets/intro-koulova.webp" width="1672" height="941"
+          alt="Žlutá dodávka vjíždí branou do dvora Hotelu International." hidden>
+        <img class="intro-shot" data-src="assets/intro-b2.webp" width="1672" height="941"
+          alt="Kurýr sjíždí do garáží B2. Na sedadle má batoh a balík s razítkem TOP FLOOR." hidden>
+      </div>
+    </div>
+    <div class="intro-controls">
+      <button class="hotel-action" id="intro-skip" type="button">Přeskočit úvod <span aria-hidden="true">→</span></button>
+    </div>
+  </dialog>
 </body>
 </html>
