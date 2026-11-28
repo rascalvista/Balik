@@ -194,6 +194,7 @@
   function openPanel(title, closeLabel = 'Zavřít') {
     panelTitle.textContent = title;
     panelClose.textContent = closeLabel;
+    panelClose.classList.remove('balik-forward');
     panelBody.replaceChildren();
     if (!panel.open) panel.showModal();
   }
@@ -210,6 +211,7 @@
     if (state.scene || state.reward) return;
     const canDemonstrate = !state.started;
     openPanel('Kuchtík', canDemonstrate ? 'Přeskočit ukázku' : 'Jdeme vařit');
+    panelClose.classList.add('balik-forward');
     const text = document.createElement('p');
     text.className = 'cook-intro';
     const portrait = document.createElement('img');
@@ -229,7 +231,11 @@
       steps.append(step);
     }
     panelBody.append(text, steps);
-    if (canDemonstrate) panelButton('Předveď mi to', runDemo).focus();
+    if (canDemonstrate) {
+      const demo = panelButton('Předveď mi to', runDemo);
+      demo.classList.add('balik-forward');
+      demo.focus();
+    }
   }
   cook.addEventListener('click', openCoach);
 

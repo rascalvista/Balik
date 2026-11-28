@@ -10,6 +10,32 @@
 
 :where(img, a) { -webkit-user-drag: none; }
 
+.balik-forward::after {
+  content: "";
+  display: inline-block;
+  flex: none;
+  width: max(1.35em, 16px);
+  height: max(1em, 12px);
+  margin-inline-start: .4em;
+  vertical-align: -.16em;
+  background: currentColor;
+  clip-path: polygon(0 41%, 69% 41%, 49% 17%, 59% 5%, 100% 50%, 59% 95%, 49% 83%, 69% 59%, 0 59%);
+  pointer-events: none;
+}
+
+:is(.hotel-menu, .pool-controls) button.balik-forward {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+:is(.elevator-entry, .lift-return).balik-forward::after {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  color: #ffe8ad;
+}
+
 .floor-header {
   position: relative;
   z-index: 1;
@@ -197,6 +223,27 @@
 
 .home-hit:active { background: #ffcf7240; }
 .home-hit:disabled { background: #171522a6; cursor: default; }
+.home-hit.balik-forward:enabled::before,
+.home-hit.balik-forward:enabled::after {
+  position: absolute;
+  top: 50%;
+  left: 15.3%;
+  width: 15%;
+  height: 61%;
+  margin: 0;
+  transform: translate(-50%, -50%);
+}
+.home-hit.balik-forward:enabled::before {
+  content: "";
+  background: #32231c;
+  border-radius: 3px;
+}
+.home-hit.balik-forward:enabled::after {
+  width: 12%;
+  height: 40%;
+  color: #ffe1a7;
+}
+.home-hit.balik-forward:disabled::after { content: none; }
 
 .home-status {
   position: absolute;

@@ -335,6 +335,7 @@
     else if (nearby) caption = 'Obsloužit';
     const name = nearby?.name ?? (state.done ? 'Přistup k výtahu' : 'Přistup ke stanovišti');
     if (actionName.textContent !== caption) actionName.textContent = caption;
+    actionName.classList.toggle('balik-forward', nearby === lift);
     if (actionSpot.textContent !== name) actionSpot.textContent = name;
     action.disabled = !nearby || caption === 'Bez jídel' || caption === 'Bez drinků';
   }

@@ -89,7 +89,7 @@
         </span>
         <span class="hotel-menu-level">${level.id} · ${level.name}</span>
       </div>
-      <button type="button" class="hotel-action hotel-primary" data-close autofocus>Pokračovat ve hře</button>
+      <button type="button" class="hotel-action hotel-primary balik-forward" data-close autofocus>Pokračovat ve hře</button>
       <div class="hotel-menu-actions">
         <button type="button" class="hotel-action" data-reset>Restartovat patro</button>
         <a class="hotel-action" href="${home}">Hlavní obrazovka</a>
