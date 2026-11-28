@@ -37,7 +37,7 @@
     if (!AudioEngine || !canPlay()) return;
     if (!context) {
       context = new AudioEngine();
-      mixer = balikSound.createMixer(context, stop);
+      mixer = balikSound.createMixer(context, stop, play);
     }
 
     const ready = context.state === 'running' ? Promise.resolve() : context.resume();
@@ -53,11 +53,4 @@
 
   document.addEventListener('click', play, true);
   document.addEventListener('touchend', play, {passive: true});
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stop();
-    else if (context) play();
-  });
-  window.addEventListener('pageshow', event => {
-    if (event.persisted && context) play();
-  });
 })();

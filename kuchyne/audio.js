@@ -120,7 +120,7 @@ const kitchenAudio = (() => {
       mixer = balikSound.createMixer(context, () => {
         stopClips();
         boiling = frying = false;
-      });
+      }, unlock);
       bufferFor('bell');
     }
     if (context.state !== 'running') context.resume().catch(() => {});
@@ -128,15 +128,10 @@ const kitchenAudio = (() => {
   }
 
   for (const type of ['pointerdown', 'pointerup', 'keydown']) document.addEventListener(type, unlock, true);
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stopClips();
-    else if (context) unlock();
-  });
   document.addEventListener('balik:elevator-audio', ({detail}) => {
     scene = detail;
     syncScene();
   });
-  window.addEventListener('pageshow', event => { if (event.persisted && context) unlock(); });
   document.addEventListener('DOMContentLoaded', () => {
     const credit = document.createElement('small');
     credit.textContent = 'Rendezvous · Shane Ivers (CC BY 4.0)';

@@ -68,7 +68,7 @@ const laundryAudio = (() => {
     if (!AudioEngine || !audible()) return;
     if (!context) {
       try { context = new AudioEngine(); } catch { return; }
-      mixer = balikSound.createMixer(context, stopMusic);
+      mixer = balikSound.createMixer(context, stopMusic, unlock);
     }
     if (context.state !== 'running') context.resume().catch(() => {});
     syncMusic();
@@ -92,11 +92,6 @@ const laundryAudio = (() => {
     stopMusic();
     syncMusic();
   });
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stopMusic();
-    else if (context) unlock();
-  });
-  window.addEventListener('pageshow', event => { if (event.persisted && context) unlock(); });
   document.addEventListener('DOMContentLoaded', () => {
     const credit = document.createElement('small');
     credit.textContent = 'Easy Lemon · Kevin MacLeod (CC BY 4.0)';

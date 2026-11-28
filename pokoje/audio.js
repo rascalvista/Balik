@@ -91,7 +91,7 @@ const roomsAudio = (() => {
     if (!AudioEngine || !audible()) return;
     if (!context) {
       try { context = new AudioEngine(); } catch { return; }
-      mixer = balikSound.createMixer(context, stop);
+      mixer = balikSound.createMixer(context, stop, activate);
       // Fetch both loops in advance, but only the active scene can start one.
       for (const [url] of Object.values(tracks)) load(url);
     }
@@ -118,11 +118,6 @@ const roomsAudio = (() => {
     scene = detail;
     syncMusic();
   });
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stop();
-    else if (context) activate();
-  });
-  window.addEventListener('pageshow', event => { if (event.persisted && context) activate(); });
   balikSound.bindSpeaker(document.querySelector('#sound-toggle'));
 
   return {cue};

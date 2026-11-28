@@ -96,7 +96,8 @@ function activateAudio() {
     soundMixer = balikSound.createMixer(audioContext, () => {
       stopMusic();
       for (const tone of tones) tone.stop();
-    });
+      tones.clear();
+    }, activateAudio);
   }
   if (audioContext.state !== 'running') audioContext.resume().catch(() => {});
   startMusic();

@@ -100,7 +100,7 @@ const restaurantAudio = (() => {
     if (!SoundContext || !audible()) return;
     if (!context) {
       try { context = new SoundContext(); } catch { return; }
-      mixer = balikSound.createMixer(context, stop);
+      mixer = balikSound.createMixer(context, stop, activate);
     }
     if (context.state !== 'running') context.resume().catch(() => {});
     syncMusic();
@@ -143,11 +143,6 @@ const restaurantAudio = (() => {
     stopMusic();
     syncMusic();
   });
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stop();
-    else if (context) activate();
-  });
-  window.addEventListener('pageshow', event => { if (event.persisted && context) activate(); });
   document.addEventListener('DOMContentLoaded', () => {
     const credit = document.createElement('small');
     credit.textContent = 'Bossa Antigua · Kevin MacLeod (CC BY 4.0)';

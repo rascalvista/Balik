@@ -30,6 +30,7 @@
   const undo = find('#undo-sort');
   const resetSet = find('#reset-set');
   const next = find('#next-set');
+  const bonusButton = find('#bonus-sort');
   const run = balikProgress.load()?.run;
   const saveKey = 'balik.laundry-set.v1';
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -39,6 +40,7 @@
   let history;
   let phase;
   let animation;
+  let bonus;
 
   const elevator = createElevatorPanel({
     floor: '4',
@@ -79,6 +81,44 @@
     return Math.min(contiguous, capacity - target.length);
   }
 
+  function generateBonusLoad(round) {
+    const count = Math.min(8, 5 + round);
+    let load = Array.from({length: count + 2}, (_, index) => index < count ? Array(capacity).fill(index) : []);
+    const seen = new Set([load.join('|')]);
+    let best = load;
+    let mostMixed = 0;
+    for (let step = 0; step < 36; step++) {
+      const choices = [];
+      for (const [from, origin] of load.entries()) {
+        if (!origin.length) continue;
+        for (const [to, target] of load.entries()) {
+          if (from === to) continue;
+          for (let size = 1; size <= Math.min(origin.length, capacity - target.length); size++) {
+            if (origin[origin.length - size] !== origin.at(-1)) break;
+            const remaining = origin.slice(0, -size);
+            if (!remaining.length && !target.length) continue;
+            const stacked = [...target, ...origin.slice(-size)];
+            // Only accept moves that can be undone by one ordinary group transfer.
+            if (transferAmount(stacked, remaining) !== size) continue;
+            const candidate = load.slice();
+            candidate[from] = remaining;
+            candidate[to] = stacked;
+            if (!seen.has(candidate.join('|'))) choices.push(candidate);
+          }
+        }
+      }
+      if (!choices.length) break;
+      load = choices[Math.floor(Math.random() * choices.length)];
+      seen.add(load.join('|'));
+      const mixed = load.reduce((total, bin) => total + bin.filter((color, index) => index > 0 && color !== bin[index - 1]).length, 0);
+      if (mixed > mostMixed) {
+        best = load;
+        mostMixed = mixed;
+      }
+    }
+    return mostMixed ? best : loads.find(puzzle => puzzle.length === count + 2);
+  }
+
   function hasUsefulMove() {
     return bins.some((source, from) => bins.some((target, to) => {
       if (from === to) return false;
@@ -111,11 +151,17 @@
       button.querySelector('.basket-towels').replaceChildren(...bin.map(foldedTowel));
     }
     tally.textContent = `Tahů: ${history.length}`;
-    setLabel.textContent = `Várka ${set + 1} / ${loads.length}`;
+    setLabel.textContent = bonus ? `Bonusová várka ${bonus.round}` : `Várka ${set + 1} / ${loads.length}`;
     undo.disabled = !history.length || phase !== 'sorting';
     undo.hidden = resetSet.hidden = phase !== 'sorting';
     next.hidden = phase === 'sorting';
     next.textContent = phase === 'finished' ? 'Nastoupit do výtahu' : 'Další várka';
+    bonusButton.hidden = phase !== 'finished' && !bonus;
+    const bonusLabel = bonus ? 'Zpět k výtahu' : 'Hrát dál';
+    bonusButton.setAttribute('aria-label', bonusLabel);
+    bonusButton.title = bonusLabel;
+    bonusButton.querySelector('[aria-hidden]').textContent = bonus ? '↩' : '∞';
+    bonusButton.querySelector('.bonus-text').hidden = Boolean(bonus);
   }
 
   function createBaskets() {
@@ -144,23 +190,39 @@
     animation = undefined;
   }
 
-  function startSet(value, finished = false) {
+  function startSorting(load, finished = false) {
     cancelAnimation();
-    set = value;
-    const load = loads[set];
-    bins = finished ? load.map((_, index) =>
-      index < load.length - 2 ? Array(capacity).fill(index) : []) : load.map(bin => bin.slice());
+    bins = load;
     history = [];
     selection = null;
     phase = finished ? 'finished' : 'sorting';
     createBaskets();
     render();
+  }
+
+  function startSet(value, finished = false) {
+    bonus = undefined;
+    set = value;
+    const load = loads[set];
+    startSorting(finished ? load.map((_, index) =>
+      index < load.length - 2 ? Array(capacity).fill(index) : []) : load, finished);
     if (finished) tell('Ručníky jsou roztříděné. Můžu nastoupit do výtahu.');
     else if (set === 0) tell('Klepni na koš a přesuň vrchní ručníky do prázdného koše nebo na stejnou barvu. Každý koš pojme čtyři.');
     else tell('Roztřiď další várku. Každá barva patří do vlastního koše.');
   }
 
+  function startBonus(round, load = generateBonusLoad(round)) {
+    bonus = {round, load};
+    startSorting(load);
+    tell('Bonusová várka. Hraj, jak dlouho chceš.');
+  }
+
   function finishSet() {
+    if (bonus) {
+      phase = 'clear';
+      tell('Bonusová várka je hotová. Můžeš si dát další.');
+      return;
+    }
     if (set + 1 < loads.length) {
       phase = 'clear';
       saveSet(set + 1);
@@ -201,22 +263,16 @@
   function choose(index) {
     if (phase !== 'sorting') return;
     const target = bins[index];
-    if (selection === null || selection === index) {
-      if (selection === index) {
-        selection = null;
-        tell('Vyber koš, ze kterého chceš přesouvat.');
-      } else if (target.length) {
+    if (selection === index) return;
+    const origin = selection === null ? null : bins[selection];
+    const amount = origin ? transferAmount(origin, target) : 0;
+    if (!amount) {
+      if (target.length) {
         selection = index;
         laundryAudio.cue('click');
-        tell('Teď vyber prázdný koš nebo koš se stejnou barvou nahoře.');
+        tell(`Vybrán koš ${index + 1}. Kam přeložíš ručníky?`);
       } else tell('Tenhle koš je prázdný. Vyber koš s ručníky.');
       render();
-      return;
-    }
-    const origin = bins[selection];
-    const amount = transferAmount(origin, target);
-    if (!amount) {
-      tell(target.length === capacity ? 'Tenhle koš je plný.' : 'Vrchní ručníky musí mít stejnou barvu.');
       return;
     }
     cancelAnimation();
@@ -258,10 +314,17 @@
     render();
   });
 
-  resetSet.addEventListener('click', () => startSet(set));
+  resetSet.addEventListener('click', () => bonus ? startBonus(bonus.round, bonus.load) : startSet(set));
   next.addEventListener('click', () => {
     if (phase === 'finished') elevator.open();
-    else if (phase === 'clear') startSet(set + 1);
+    else if (phase === 'clear') {
+      if (bonus) startBonus(bonus.round + 1);
+      else startSet(set + 1);
+    }
+  });
+  bonusButton.addEventListener('click', () => {
+    if (bonus) startSet(loads.length - 1, true);
+    else if (phase === 'finished') startBonus(1);
   });
   find('#reset').addEventListener('click', () => {
     elevator.reset();

@@ -82,9 +82,10 @@ const garageAudio = (() => {
   }
 
   function activate() {
+    if (!balikSound.isPageActive()) return;
     if (!context) {
       context = new AudioContext();
-      mixer = balikSound.createMixer(context, stopAllSounds);
+      mixer = balikSound.createMixer(context, stopAllSounds, activate);
       getBuffer('elevator');
     }
     if (context.state !== 'running') context.resume().catch(() => {});

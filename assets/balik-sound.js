@@ -24,6 +24,7 @@ const balikSound = (() => {
   let pageActive = true;
   let dialogue;
   let introLine;
+  const isPageActive = () => pageActive && !document.hidden;
 
   function subscribe(listener) {
     listeners.add(listener);
@@ -96,7 +97,7 @@ const balikSound = (() => {
     }
 
     function play(line) {
-      if (!pageActive || document.hidden || settings.muted || settings.effects === 0) return;
+      if (!isPageActive() || settings.muted || settings.effects === 0) return;
       if (context.state !== 'running') {
         pending = line;
         return;
@@ -157,7 +158,6 @@ const balikSound = (() => {
         play(line);
       }
     });
-    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
     for (const element of elements) {
       const readLine = () => speak(element.textContent, element.dataset.dialogueVoice);
       new MutationObserver(readLine).observe(element, {childList: true, characterData: true, subtree: true});
@@ -171,20 +171,26 @@ const balikSound = (() => {
     return stop;
   }
 
-  function createMixer(context, stopSounds) {
+  function createMixer(context, stopSounds, restoreSounds) {
     const mixer = {};
+    const level = (state, channel) => state.muted ? 0 : state[channel] / 100;
     for (const channel of Object.keys(channels)) {
       const gain = context.createGain();
-      const level = state => state.muted ? 0 : state[channel] / 100;
-      gain.gain.value = level(settings);
+      gain.gain.value = level(settings, channel);
       gain.connect(context.destination);
-      subscribe(state => {
-        if (pageActive) gain.gain.setTargetAtTime(level(state), context.currentTime, .025);
-      });
       mixer[channel] = gain;
     }
+    function applySettings(state) {
+      if (!isPageActive() || context.state === 'closed') return;
+      const now = context.currentTime;
+      for (const [channel, gain] of Object.entries(mixer)) {
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setTargetAtTime(level(state, channel), now, .025);
+      }
+    }
+    subscribe(applySettings);
     const stopDialogue = connectDialogue(context, mixer.effects);
-    window.addEventListener('pagehide', () => {
+    function silence() {
       // Silence the outputs immediately, even if Safari suspends asynchronously.
       const now = context.currentTime;
       for (const gain of Object.values(mixer)) {
@@ -193,8 +199,25 @@ const balikSound = (() => {
       }
       stopDialogue();
       stopSounds?.();
+    }
+    function restore() {
+      if (!isPageActive() || context.state === 'closed') return;
+      applySettings(settings);
+      restoreSounds?.();
+    }
+    window.addEventListener('pagehide', () => {
+      silence();
       if (context.state !== 'closed') context.suspend().catch(() => {});
     });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) silence();
+      else restore();
+    });
+    window.addEventListener('pageshow', restore);
+    window.addEventListener('focus', restore);
+    document.addEventListener('pointerup', () => {
+      if (context.state !== 'running') restore();
+    }, true);
     return mixer;
   }
 
@@ -229,5 +252,5 @@ const balikSound = (() => {
     subscribe(({muted}) => { input.checked = !muted; });
   }
 
-  return {bindSpeaker, createMixer, isPageActive: () => pageActive, mountSettings, speak, toggleMute};
+  return {bindSpeaker, createMixer, isPageActive, mountSettings, speak, toggleMute};
 })();

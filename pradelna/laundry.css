@@ -209,6 +209,9 @@ body {
   background: linear-gradient(#ebd1a0, #c49259);
   color: #342218;
 }
+.laundry-controls .laundry-bonus { flex: 0 0 auto; min-width: 44px; }
+.laundry-bonus span[aria-hidden] { color: #f5cb7e; font-size: 1rem; }
+.bonus-text { white-space: nowrap; }
 
 @media (orientation: portrait) and (max-height: 660px) {
   .laundry-level { gap: 5px; }
