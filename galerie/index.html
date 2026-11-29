@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="cs" data-balik-floor="7">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="BALÍČEK">
+  <meta name="theme-color" content="#1c2420">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../assets/app-icon-180.png">
+  <title>BALÍČEK | 7 – Galerie</title>
+  <script src="../assets/balik-progress.js?v=8"></script>
+  <script src="../assets/balik-touch.js?v=1" defer></script>
+  <link rel="stylesheet" href="../assets/game-name.css?v=2">
+  <link rel="stylesheet" href="../assets/balik-ui.css?v=6">
+  <link rel="stylesheet" href="../assets/elevator.css?v=2">
+  <link rel="stylesheet" href="gallery.css?v=1">
+  <link rel="preload" as="image" href="art/garden.webp">
+  <script src="../assets/game-name.js" defer></script>
+  <script src="../assets/balik-sound.js?v=4" defer></script>
+  <script src="../assets/elevator.js?v=8" defer></script>
+  <script src="audio.js?v=1" defer></script>
+  <script src="gallery.js?v=1" defer></script>
+  <script src="../assets/balik-menu.js?v=8" defer></script>
+</head>
+<body>
+  <main class="gallery-level" data-floor="7">
+    <header class="floor-header">
+      <button class="floor-control" id="sound-toggle" type="button" aria-label="Zvuk">🔈</button>
+      <h1 class="floor-brand">
+        <span class="game-brand game-brand--floor">
+          <img class="game-brand-parcel" src="../assets/brand-parcel.png" width="120" height="101" alt="">
+          <span class="game-brand-name" data-game-name>BALÍČEK</span>
+        </span>
+        <span class="floor-label">7 – Galerie</span>
+      </h1>
+      <button class="floor-control" id="balik-menu-toggle" type="button" aria-label="Otevřít menu hry">☰</button>
+    </header>
+
+    <section class="gallery-story" id="gallery-story" aria-label="Rozhovor v galerii">
+      <div class="gallery-room">
+        <div class="gallery-room-plate">
+          <img src="art/room.webp" width="1536" height="1024" alt="Kurátorka stojí před obrazem hotelové slavnosti.">
+          <span class="gallery-frame" aria-hidden="true"></span>
+          <span class="gallery-courier" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="gallery-reading">
+        <div class="gallery-dialogue">
+          <h2>Kurátorka</h2>
+          <p id="curator-line" role="status" data-dialogue-voice="receptionist">„Všichni se na obrazy koukají. Málokdo se na ně opravdu dívá. Zkus to. Na tomhle je schovaných sedm obyčejných věcí.“</p>
+        </div>
+        <button class="gallery-action gallery-primary balik-forward" id="gallery-begin" type="button">Prohlédnout obraz</button>
+        <button class="gallery-action gallery-primary" id="gallery-collect" type="button" hidden><span class="gallery-token" aria-hidden="true">8</span> Převzít tlačítko 8</button>
+        <button class="gallery-action gallery-primary balik-forward" id="gallery-lift" type="button" hidden>Nastoupit do výtahu</button>
+      </div>
+    </section>
+
+    <section class="gallery-search" id="gallery-search" aria-labelledby="gallery-title" hidden>
+      <div class="gallery-bar">
+        <div>
+          <h2 id="gallery-title">Slavnost v zahradě</h2>
+          <span id="gallery-count">Nalezeno 0 / 7</span>
+        </div>
+        <div class="gallery-zoom" role="group" aria-label="Přiblížení obrazu">
+          <button type="button" id="gallery-minus" aria-label="Oddálit obraz">−</button>
+          <button type="button" id="gallery-plus" aria-label="Přiblížit obraz">+</button>
+        </div>
+      </div>
+      <div class="gallery-viewport" id="gallery-viewport" role="group" tabindex="0" aria-label="Obraz hotelové slavnosti" aria-describedby="gallery-guide">
+        <div class="gallery-canvas" id="gallery-canvas">
+          <img class="gallery-painting" src="art/garden.webp" width="1536" height="1024" alt="Rušná slavnost v hotelové zahradě s kašnou, hudbou a hrami." draggable="false">
+        </div>
+      </div>
+      <ol class="gallery-tray" id="gallery-tray" aria-label="Hledané předměty"></ol>
+      <p class="gallery-guide" id="gallery-guide">Posouvej obraz. Až něco najdeš, klepni na to.</p>
+      <p class="gallery-announcement" id="gallery-announcement" role="status"></p>
+      <button class="gallery-action gallery-primary balik-forward" id="gallery-return" type="button" hidden>Zpět ke kurátorce</button>
+    </section>
+    <button type="button" id="reset" hidden>Restartovat patro</button>
+  </main>
+
+  <dialog id="office-preview" class="hotel-menu" aria-labelledby="office-title">
+    <header class="hotel-menu-header">
+      <h2 id="office-title">8 – Kanceláře</h2>
+      <form method="dialog"><button type="submit" class="hotel-menu-close" aria-label="Zavřít">×</button></form>
+    </header>
+    <div class="hotel-menu-content">
+      <p>Tlačítko 8 je v panelu. Kanceláře se připravují.</p>
+      <a class="hotel-action" href="../">Hlavní obrazovka</a>
+    </div>
+  </dialog>
+</body>
+</html>

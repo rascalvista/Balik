@@ -39,8 +39,7 @@
   const elevator = createElevatorPanel({
     floor: '6',
     destination: '7',
-    onPress: () => gymAudio.cue('click'),
-    onTravel: () => find('#shop-preview').showModal()
+    onPress: () => gymAudio.cue('click')
   });
 
   function speak(message) { line.textContent = message; }
