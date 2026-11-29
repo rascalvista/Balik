@@ -81,8 +81,7 @@
   const elevator = createElevatorPanel({
     floor: '7',
     destination: '8',
-    onPress: () => galleryAudio.cue('click'),
-    onTravel: () => find('#office-preview').showModal()
+    onPress: () => galleryAudio.cue('click')
   });
 
   function readFinds(painting) {

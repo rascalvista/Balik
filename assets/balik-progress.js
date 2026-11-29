@@ -15,7 +15,8 @@ const balikProgress = (() => {
     {id: '5', name: 'Bazén', path: 'bazen/'},
     {id: '6', name: 'Posilovna', path: 'posilovna/'},
     {id: '7', name: 'Galerie', path: 'galerie/'},
-    {id: '8', name: 'Kanceláře'}
+    {id: '8', name: 'Kanceláře', path: 'kancelare/'},
+    {id: '9', name: 'Bezpečnostní centrum'}
   ];
   const indexOf = id => floors.findIndex(floor => floor.id === id);
 

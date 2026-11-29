@@ -1,0 +1,223 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  min-height: 100dvh;
+  margin: 0;
+  background: radial-gradient(ellipse at 48% 8%, #3e3431, #19191d 68%);
+  color: #f8e3b7;
+  font: 15px/1.35 system-ui, sans-serif;
+}
+.office-level {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 8px;
+  width: min(100%, 1120px);
+  height: 100dvh;
+  margin: auto;
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+}
+.office-level .floor-header {
+  background: linear-gradient(#3c3638, #262028);
+  border-radius: 8px;
+}
+.office-level .floor-brand {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: .55rem;
+}
+.office-level .game-brand--floor { width: 103px; --word-size: 16px; }
+.office-level button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.office-level :is(button, canvas):focus-visible { outline: 2px solid #ffdfa4; outline-offset: 2px; }
+
+.office-story {
+  display: grid;
+  gap: clamp(8px, 2vh, 17px);
+  align-content: center;
+  width: min(100%, 830px);
+  margin-inline: auto;
+}
+.office-room {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border: 1px solid #a98151;
+  border-radius: 8px;
+  background: #30231b;
+  box-shadow: 0 7px 24px #0b0d0b80;
+}
+.office-room > img { display: block; width: 100%; height: 100%; }
+.office-courier {
+  position: absolute;
+  left: 39%;
+  bottom: 8%;
+  width: 16%;
+  aspect-ratio: 88 / 112;
+  background: url("../kuchyne/art/courier-action.webp") 0 28.5714% / 800% 800% no-repeat;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 2px 3px #1a10109b);
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.office-reading { display: grid; gap: 8px; }
+.office-dialogue {
+  padding: .66rem .82rem;
+  border: 1px solid #b98e5b;
+  border-radius: 7px;
+  background: linear-gradient(145deg, #f0dcb6, #d9b988);
+  box-shadow: inset 0 0 0 2px #fff5cf58;
+  color: #30251d;
+}
+.office-dialogue h2, .arcade-heading h2 {
+  margin: 0;
+  font: 700 clamp(1rem, 3vw, 1.35rem)/1.12 "Hotel menu serif", Georgia, serif;
+}
+.office-dialogue p { margin: .3rem 0 0; font-size: .87rem; }
+.office-action {
+  min-height: 44px;
+  padding: .45rem .58rem;
+  border: 1px solid #a78357;
+  border-radius: 7px;
+  background: linear-gradient(#4e3d35, #2c282a);
+  color: #f9dfb3;
+  font: 750 .85rem/1.16 system-ui, sans-serif;
+  cursor: pointer;
+}
+.office-action:disabled { opacity: .53; cursor: default; }
+.office-primary {
+  border-color: #e6c281;
+  background: linear-gradient(#ffe1a4, #c98d55);
+  box-shadow: inset 0 1px 0 #fff1cfa8, 0 2px 0 #1b1515;
+  color: #38231a;
+}
+.office-token {
+  display: inline-grid;
+  place-items: center;
+  width: 1.65rem;
+  aspect-ratio: 1;
+  margin-inline-end: .28rem;
+  border: 2px ridge #ffdd9e;
+  border-radius: 50%;
+  background: linear-gradient(#fff2bd, #bb7d3c);
+}
+
+.office-arcade {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  grid-template: "hud" auto "board" minmax(0, 1fr) "controls" auto / minmax(0, 1fr);
+  gap: 6px;
+}
+.arcade-hud, .arcade-controls {
+  padding: 5px;
+  border: 1px solid #956e4d;
+  border-radius: 8px;
+  background: linear-gradient(#483535, #2b242c);
+}
+.arcade-hud { grid-area: hud; }
+.arcade-controls { grid-area: controls; }
+.arcade-heading { display: flex; align-items: center; gap: .65rem; }
+.arcade-back { padding-inline: .46rem; }
+.arcade-scores {
+  display: grid;
+  grid-template-columns: 1fr 1.14fr 1fr;
+  gap: 4px;
+  margin: 5px 0 0;
+}
+.arcade-scores div {
+  min-width: 0;
+  padding: .26rem .18rem;
+  border: 1px solid #70524d;
+  border-radius: 5px;
+  text-align: center;
+  background: #272029;
+}
+.arcade-scores dt { font-size: clamp(.61rem, 2.35vw, .75rem); color: #f0cba4; }
+.arcade-scores dd { margin: 0; color: #ffeba7; font: 750 1.03rem/1.08 "Courier New", monospace; }
+
+.arcade-bezel {
+  grid-area: board;
+  display: grid;
+  min-height: 0;
+  padding: 4px;
+  border: 1px solid #a87c4d;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 2px #322133;
+  background: repeating-linear-gradient(90deg, #443143, #443143 16px, #4c3642 16px, #4c3642 32px);
+}
+.arcade-display {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid #5b5a73;
+  border-radius: 6px;
+  background: radial-gradient(ellipse at center top, #282947, #1b1b30 75%);
+  container-type: size;
+}
+#arcade-board {
+  display: block;
+  width: min(100%, calc(100cqh * 432 / 440));
+  height: auto;
+  max-width: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+.arcade-result {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 12px;
+  background: #180f20e3;
+  text-align: center;
+  z-index: 1;
+}
+.arcade-result strong { color: #ffe6aa; font: 700 1.25rem/1.14 "Hotel menu serif", Georgia, serif; }
+.arcade-pressure {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  padding-inline: .3rem;
+  color: #e9c4a2;
+  font-size: .76rem;
+}
+.arcade-pressure strong { color: #ffb67b; }
+.arcade-buttons { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px auto; gap: 4px; }
+.arcade-aim { padding: 0; font-size: 1.55rem; line-height: 1; }
+.arcade-guide { margin: .34rem 0 0; font-size: .73rem; text-align: center; color: #ebcbab; }
+.office-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (orientation: landscape) {
+  .office-story {
+    grid-template-columns: minmax(0, 1fr) minmax(181px, 30%);
+    align-items: center;
+    width: min(100%, 960px);
+  }
+  .office-room { width: min(100%, calc((100dvh - 67px) * 1.5)); justify-self: center; }
+  .office-level .floor-header { padding-block: .3rem; }
+  .office-level .game-brand--floor { width: 87px; --word-size: 14px; }
+  .office-arcade {
+    grid-template: "board hud" auto "board controls" minmax(0, 1fr) / minmax(0, 1fr) minmax(207px, 29%);
+  }
+  .arcade-controls { align-self: end; }
+}
+@media (max-height: 630px) and (orientation: portrait) {
+  .office-level { gap: 5px; }
+  .arcade-hud { display: flex; align-items: center; gap: 4px; }
+  .arcade-heading { flex-wrap: wrap; gap: 4px; flex: 0 0 36%; }
+  .arcade-scores { flex: 1; margin: 0; }
+  .arcade-heading h2 { font-size: .84rem; }
+}

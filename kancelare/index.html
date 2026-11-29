@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="cs" data-balik-floor="8">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="BALÍČEK">
+  <meta name="theme-color" content="#211b24">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../assets/app-icon-180.png">
+  <title>BALÍČEK | 8 – Kanceláře</title>
+  <script src="../assets/balik-progress.js?v=9"></script>
+  <script src="../assets/balik-touch.js?v=1" defer></script>
+  <link rel="stylesheet" href="../assets/game-name.css?v=2">
+  <link rel="stylesheet" href="../assets/balik-ui.css?v=6">
+  <link rel="stylesheet" href="../assets/elevator.css?v=2">
+  <link rel="stylesheet" href="office.css?v=1">
+  <script src="../assets/game-name.js" defer></script>
+  <script src="../assets/balik-sound.js?v=4" defer></script>
+  <script src="../assets/elevator.js?v=8" defer></script>
+  <script src="audio.js?v=1" defer></script>
+  <script src="bubbles.js?v=1" defer></script>
+  <script src="office.js?v=1" defer></script>
+  <script src="../assets/balik-menu.js?v=8" defer></script>
+</head>
+<body>
+  <main class="office-level" data-floor="8">
+    <header class="floor-header">
+      <button class="floor-control" id="sound-toggle" type="button" aria-label="Zvuk">🔈</button>
+      <h1 class="floor-brand">
+        <span class="game-brand game-brand--floor">
+          <img class="game-brand-parcel" src="../assets/brand-parcel.png" width="120" height="101" alt="">
+          <span class="game-brand-name" data-game-name>BALÍČEK</span>
+        </span>
+        <span class="floor-label">8 – Kanceláře</span>
+      </h1>
+      <button class="floor-control" id="balik-menu-toggle" type="button" aria-label="Otevřít menu hry">☰</button>
+    </header>
+
+    <section class="office-story" id="office-story" aria-label="Kancelář s arkádou">
+      <div class="office-room">
+        <img src="art/office.webp" width="1536" height="1024" alt="Kolegové se v noční kanceláři sešli u arkádového automatu.">
+        <span class="office-courier" aria-hidden="true"></span>
+      </div>
+      <div class="office-reading">
+        <div class="office-dialogue">
+          <h2>Pavel</h2>
+          <p id="office-line" role="status" data-dialogue-voice="courier"></p>
+        </div>
+        <button class="office-action office-primary balik-forward" id="office-start" type="button">Zahrát si</button>
+        <button class="office-action office-primary" id="office-collect" type="button" hidden><span class="office-token" aria-hidden="true">9</span> Převzít tlačítko 9</button>
+        <button class="office-action office-primary balik-forward" id="office-lift" type="button" hidden>Nastoupit do výtahu</button>
+      </div>
+    </section>
+
+    <section class="office-arcade" id="office-arcade" aria-labelledby="arcade-title" hidden>
+      <div class="arcade-hud">
+        <div class="arcade-heading">
+          <button class="office-action arcade-back" id="arcade-back" type="button"><span aria-hidden="true">←</span> Kancelář</button>
+          <h2 id="arcade-title">Bublinový rekord</h2>
+        </div>
+        <dl class="arcade-scores">
+          <div><dt>Skóre</dt><dd id="arcade-score">0</dd></div>
+          <div><dt>Pavlův rekord</dt><dd id="arcade-record"></dd></div>
+          <div><dt>Tvoje nejlepší</dt><dd id="arcade-best">0</dd></div>
+        </dl>
+      </div>
+      <div class="arcade-bezel">
+        <div class="arcade-display">
+          <canvas id="arcade-board" width="432" height="440" tabindex="0" aria-label="Hrací plocha bublin" aria-describedby="arcade-guide"></canvas>
+          <div class="arcade-result" id="arcade-result" hidden>
+            <strong id="arcade-result-text"></strong>
+            <button class="office-action office-primary balik-forward" type="button" id="arcade-retry">Zkusit znovu</button>
+            <button class="office-action office-primary balik-forward" type="button" id="arcade-claim" hidden>Zpět za Pavlem</button>
+          </div>
+        </div>
+      </div>
+      <div class="arcade-controls">
+        <div class="arcade-pressure">
+          <span>Strop klesne za</span><span id="arcade-pressure" aria-live="polite"></span>
+        </div>
+        <div class="arcade-buttons">
+          <button class="office-action arcade-aim" id="arcade-left" type="button" aria-label="Mířit doleva">‹</button>
+          <button class="office-action office-primary" id="arcade-shoot" type="button">Vystřelit</button>
+          <button class="office-action arcade-aim" id="arcade-right" type="button" aria-label="Mířit doprava">›</button>
+          <button class="office-action" id="arcade-swap" type="button"><span aria-hidden="true">⇄</span> Prohodit</button>
+        </div>
+        <p class="arcade-guide" id="arcade-guide">Miř prstem a pusť. Spoj aspoň tři stejné bubliny.</p>
+        <p class="office-sr" id="arcade-status" role="status"></p>
+      </div>
+    </section>
+    <button type="button" id="reset" hidden>Restartovat patro</button>
+  </main>
+  <dialog id="security-preview" class="hotel-menu" aria-labelledby="security-title">
+    <header class="hotel-menu-header">
+      <h2 id="security-title">9 – Bezpečnostní centrum</h2>
+      <form method="dialog"><button type="submit" class="hotel-menu-close" aria-label="Zavřít">×</button></form>
+    </header>
+    <div class="hotel-menu-content">
+      <p>Tlačítko 9 je v panelu. Bezpečnostní centrum se připravuje.</p>
+      <a class="hotel-action" href="../">Hlavní obrazovka</a>
+    </div>
+  </dialog>
+</body>
+</html>
