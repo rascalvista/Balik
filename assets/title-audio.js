@@ -5,7 +5,7 @@
   const base = document.currentScript.src;
   const menuBar = 4 * 60 / 195;
   const tracks = {
-    menu: {file: '../audio/menu-bici-kytara.mp3?v=4', loopStart: 4 * menuBar, loopEnd: 16 * menuBar, volume: .7},
+    menu: {file: '../audio/menu-bici-kytara.mp3?v=5', loopStart: 4 * menuBar, loopEnd: 16 * menuBar, volume: .7},
     intro: {file: '../audio/title-rocknroll.mp3?v=2', volume: .75}
   };
   const buffers = new Map();
