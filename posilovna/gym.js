@@ -23,7 +23,7 @@
     name: 'Série na rytmus', bpm: 100, tolerance: 260,
     targets: [0, 1, 0, 1, 1, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 1], goal: 11
   };
-  const help = 'Až puntík dojede k příčné čáře, klepni na jeho stranu.';
+  const help = 'Až puntík dojede k příčné čáře, stiskni tlačítko na stejné straně.';
   let chart;
   let round;
   let phase;
@@ -39,6 +39,7 @@
 
   function speak(message) { line.textContent = message; }
   function blocked() { return document.hidden || Boolean(find('dialog[open]')); }
+  function canStrike() { return phase === 'ready' || phase === 'active'; }
 
   function showScore() {
     const done = phase === 'complete' && !round;
@@ -56,7 +57,7 @@
     pauseButton.hidden = !active;
     reward.hidden = phase !== 'prize';
     liftButton.hidden = phase !== 'complete';
-    for (const button of strikeButtons.flat()) button.disabled = !active;
+    for (const button of strikeButtons.flat()) button.disabled = !canStrike();
   }
 
   function showFeedback(now) {
@@ -129,12 +130,7 @@
   }
 
   function grade(now, hit, label, lane = chart.targets[round.index]) {
-    if (hit) {
-      round.hits++;
-      courier.classList.remove('is-left', 'is-right');
-      void courier.offsetWidth;
-      courier.classList.add(lane === 0 ? 'is-left' : 'is-right');
-    }
+    if (hit) round.hits++;
     gymAudio.cue(hit ? 'hit' : 'miss');
     result = {hit, label, lane, until: now + 320};
     round.notes[round.index].hidden = true;
@@ -172,8 +168,12 @@
   }
 
   function strike(lane) {
-    if (phase !== 'active' || blocked()) return;
+    if (!canStrike() || blocked()) return;
     const now = performance.now();
+    courier.classList.remove('is-left', 'is-right');
+    void courier.offsetWidth;
+    courier.classList.add(lane === 0 ? 'is-left' : 'is-right');
+    if (phase !== 'active') return;
     const position = gymAudio.position(now);
     expire(position, now);
     if (phase !== 'active') return;
@@ -248,7 +248,7 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) pauseRound(); });
   window.addEventListener('pagehide', pauseRound);
   document.addEventListener('keydown', event => {
-    if (phase !== 'active' || event.repeat || event.altKey || event.ctrlKey || event.metaKey || blocked()) return;
+    if (event.repeat || event.altKey || event.ctrlKey || event.metaKey || !canStrike() || blocked()) return;
     const lane = input.get(event.key.length === 1 ? event.key.toLowerCase() : event.key);
     if (lane === undefined) return;
     event.preventDefault();

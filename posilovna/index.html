@@ -15,13 +15,14 @@
   <link rel="stylesheet" href="../assets/game-name.css?v=2">
   <link rel="stylesheet" href="../assets/balik-ui.css?v=6">
   <link rel="stylesheet" href="../assets/elevator.css?v=2">
-  <link rel="stylesheet" href="gym.css?v=3">
-  <link rel="preload" as="image" href="art/studio.webp?v=2">
+  <link rel="stylesheet" href="gym.css?v=4">
+  <link rel="preload" as="image" href="art/studio.webp?v=3">
+  <link rel="preload" as="image" href="art/jab-left.webp">
   <script src="../assets/game-name.js" defer></script>
   <script src="../assets/balik-sound.js?v=4" defer></script>
   <script src="../assets/elevator.js?v=8" defer></script>
   <script src="audio.js?v=2" defer></script>
-  <script src="gym.js?v=3" defer></script>
+  <script src="gym.js?v=4" defer></script>
   <script src="../assets/balik-menu.js?v=8" defer></script>
 </head>
 <body>
@@ -54,11 +55,11 @@
       <div class="gym-timing" role="group" aria-label="Rytmické dráhy">
         <button class="gym-lane gym-lane--left" type="button" aria-label="Úder vlevo" disabled>
           <span class="gym-track" aria-hidden="true"></span>
-          <span class="gym-lane-arrow" aria-hidden="true">←</span>
+          <span class="gym-punch" aria-hidden="true"></span>
         </button>
         <button class="gym-lane gym-lane--right" type="button" aria-label="Úder vpravo" disabled>
           <span class="gym-track" aria-hidden="true"></span>
-          <span class="gym-lane-arrow" aria-hidden="true">→</span>
+          <span class="gym-punch" aria-hidden="true"></span>
         </button>
         <span class="gym-hit-line" aria-hidden="true"></span>
         <span id="gym-countdown" aria-hidden="true" hidden></span>
@@ -68,7 +69,7 @@
 
     <div class="gym-dialogue">
       <span class="gym-portrait" aria-hidden="true"></span>
-      <p id="gym-line" role="status">Až puntík dojede k příčné čáře, klepni na jeho stranu.</p>
+      <p id="gym-line" role="status">Až puntík dojede k příčné čáře, stiskni tlačítko na stejné straně.</p>
     </div>
 
     <div class="gym-controls">
