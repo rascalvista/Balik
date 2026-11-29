@@ -18,17 +18,23 @@
   const reward = find('#take-seven');
   const liftButton = find('#gym-elevator');
   const input = new Map([['a', 0], ['ArrowLeft', 0], ['d', 1], ['ArrowRight', 1]]);
-  const practice = {name: 'Rozcvička', bpm: 84, tolerance: 315, targets: [0, 1, 0, 1], goal: 0};
-  const training = {
-    name: 'Série na rytmus', bpm: 100, tolerance: 260,
-    targets: [0, 1, 0, 1, 1, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 1], goal: 11
-  };
+  // Each pair is the beat within the phrase and the bag (0 for left, 1 for right).
+  const warmup = [[0, 0], [1, 1], [2, 0], [2.5, 1]];
+  const combinations = [
+    [[0, 0], [1, 1], [2, 0], [2.5, 1]],
+    [[0, 1], [.5, 1], [1.5, 0], [3, 1]],
+    [[0, 0], [1, 0], [2.5, 1], [3, 0]],
+    [[0, 1], [1.5, 0], [2, 1], [3.5, 0]],
+  ];
+  const practice = {name: 'Rozcvička', bpm: 84, tolerance: 315, count: warmup.length, goal: 0};
+  const training = {name: 'Série na rytmus', bpm: 100, tolerance: 260, count: 16, goal: 11};
   const help = 'Až puntík dojede k příčné čáře, stiskni tlačítko na stejné straně.';
   let chart;
   let round;
   let phase;
   let frame;
   let result;
+  let nextSeries = Math.floor(Math.random() * combinations.length);
 
   const elevator = createElevatorPanel({
     floor: '6',
@@ -44,9 +50,9 @@
   function showScore() {
     const done = phase === 'complete' && !round;
     modeLabel.textContent = done ? 'Trénink hotový' : chart.name;
-    tally.textContent = done ? 'Tlačítko 7 získáno' : `Zásahy ${round?.hits ?? 0} / ${chart.targets.length}`;
-    progress.max = chart.targets.length;
-    progress.value = done ? chart.targets.length : round?.index ?? 0;
+    tally.textContent = done ? 'Tlačítko 7 získáno' : `Zásahy ${round?.hits ?? 0} / ${chart.count}`;
+    progress.max = chart.count;
+    progress.value = done ? chart.count : round?.index ?? 0;
   }
 
   function showControls() {
@@ -63,11 +69,9 @@
   function showFeedback(now) {
     const current = result && now < result.until ? result : undefined;
     feedback.hidden = !current;
-    for (const [index, buttons] of strikeButtons.entries()) {
-      for (const button of buttons) {
-        button.classList.toggle('is-hit', current?.lane === index && current.hit);
-        button.classList.toggle('is-missed', current?.lane === index && !current.hit);
-      }
+    for (const [index, lane] of lanes.entries()) {
+      lane.classList.toggle('is-hit', current?.lane === index && current.hit);
+      lane.classList.toggle('is-missed', current?.lane === index && !current.hit);
     }
     if (!current) return;
     feedback.dataset.result = current.hit ? 'hit' : 'miss';
@@ -78,13 +82,24 @@
     for (const track of tracks) track.replaceChildren();
   }
 
-  function makeNotes() {
+  function makePunches() {
+    if (chart === practice) return warmup.map(([beat, lane]) => ({beat, lane}));
+    const rotation = nextSeries % combinations.length;
+    const mirror = Math.floor(nextSeries / combinations.length) % 2;
+    nextSeries = (nextSeries + 1) % (combinations.length * 2);
+    return combinations.flatMap((_, bar) => {
+      const phrase = combinations[(bar + rotation) % combinations.length];
+      return phrase.map(([beat, lane]) => ({beat: bar * 4 + beat, lane: mirror ? 1 - lane : lane}));
+    });
+  }
+
+  function makeNotes(punches) {
     clearTracks();
-    return chart.targets.map(side => {
+    return punches.map(({lane}) => {
       const note = document.createElement('span');
       note.className = 'gym-note';
       note.hidden = true;
-      tracks[side].append(note);
+      tracks[lane].append(note);
       return note;
     });
   }
@@ -102,7 +117,13 @@
   }
 
   function due(index = round.index) {
-    return (index + Math.floor(index / 4)) * round.beat;
+    return round.punches[index].beat * round.beat;
+  }
+
+  function timingWindow(direction) {
+    const adjacent = round.index + direction;
+    if (!round.punches[adjacent]) return chart.tolerance;
+    return Math.min(chart.tolerance, Math.abs(due(adjacent) - due()) / 2);
   }
 
   function finish() {
@@ -129,18 +150,18 @@
     showControls();
   }
 
-  function grade(now, hit, label, lane = chart.targets[round.index]) {
+  function grade(now, hit, label, lane = round.punches[round.index].lane) {
     if (hit) round.hits++;
     gymAudio.cue(hit ? 'hit' : 'miss');
     result = {hit, label, lane, until: now + 320};
     round.notes[round.index].hidden = true;
     round.index++;
     showScore();
-    if (round.index === chart.targets.length) finish();
+    if (round.index === round.punches.length) finish();
   }
 
   function expire(position, now) {
-    while (phase === 'active' && position > due() + chart.tolerance) grade(now, false, 'Pozdě');
+    while (phase === 'active' && position > due() + timingWindow(1)) grade(now, false, 'Pozdě');
   }
 
   function update() {
@@ -177,10 +198,10 @@
     const position = gymAudio.position(now);
     expire(position, now);
     if (phase !== 'active') return;
-    const distance = Math.abs(due() - position);
-    if (distance > chart.tolerance) return;
-    const hit = lane === chart.targets[round.index];
-    grade(now, hit, hit ? (distance < 82 ? 'Přesně!' : 'Zásah') : 'Vedle', lane);
+    const early = due() - position;
+    if (early > timingWindow(-1)) return;
+    const hit = lane === round.punches[round.index].lane;
+    grade(now, hit, hit ? (Math.abs(early) < 82 ? 'Přesně!' : 'Zásah') : 'Vedle', lane);
   }
 
   function pauseRound() {
@@ -202,7 +223,8 @@
     const resuming = phase === 'paused';
     if (!resuming) {
       const beat = 60000 / chart.bpm;
-      round = {beat, index: 0, hits: 0, notes: makeNotes()};
+      const punches = makePunches();
+      round = {beat, punches, index: 0, hits: 0, notes: makeNotes(punches)};
     }
     countdown.textContent = '';
     result = undefined;
@@ -210,7 +232,7 @@
     speak(chart === practice ? help : 'Klepni, jakmile puntík dorazí k čáře. Stačí 11 ze 16 zásahů.');
     showScore();
     showControls();
-    gymAudio.play(chart.bpm, resuming ? round.pausedAt : -round.beat * 3);
+    gymAudio.play(chart.bpm, resuming ? round.pausedAt : -round.beat * 3, round.punches);
     frame = requestAnimationFrame(update);
   }
 

@@ -111,15 +111,6 @@ body {
 }
 .gym-pad--right { left: var(--right-pad); }
 .gym-pad:disabled { cursor: default; }
-.gym-pad::after {
-  content: "";
-  position: absolute;
-  inset: 4% 24%;
-  border-radius: 40% / 14%;
-  pointer-events: none;
-}
-.gym-pad.is-hit::after { background: #b8f39774; box-shadow: 0 0 16px #d4ffb2; }
-.gym-pad.is-missed::after { background: #ff776963; }
 
 .gym-timing {
   --strike: 76%;
@@ -151,8 +142,6 @@ body {
 .gym-lane:enabled { cursor: pointer; }
 .gym-level .gym-lane:enabled:focus-visible { outline: none; }
 .gym-lane:focus-visible .gym-punch { outline: 2px solid #fff1ad; outline-offset: 3px; }
-.gym-lane.is-hit { background: linear-gradient(0deg, #aeed6b35, #0000 55%); }
-.gym-lane.is-missed { background: linear-gradient(0deg, #f2755735, #0000 55%); }
 .gym-lane::before {
   content: "";
   position: absolute;
@@ -177,7 +166,7 @@ body {
   position: absolute;
   top: var(--travel);
   left: 0;
-  width: clamp(12px, 3.6cqw, 19px);
+  width: clamp(10px, min(3.6cqw, calc(var(--timing-height) * .1)), 19px);
   aspect-ratio: 1;
   translate: -50% -50%;
   border: 1px solid #fff9d9;
@@ -211,6 +200,8 @@ body {
   clip-path: polygon(0 50%, 38% 7%, 50% 20%, 30% 41%, 100% 41%, 100% 59%, 30% 59%, 50% 80%, 38% 93%);
 }
 .gym-lane--right .gym-punch::before { scale: -1 1; }
+.gym-lane.is-hit .gym-punch { border-color: #d8ffc1; }
+.gym-lane.is-missed .gym-punch { border-color: #ffbea8; }
 .gym-lane:disabled .gym-punch { opacity: .55; }
 .gym-lane:enabled:active .gym-punch {
   translate: -50% calc(-50% + 2px);
@@ -232,41 +223,30 @@ body {
 
 .gym-courier {
   --jab-duration: 240ms;
+  --jab-frame: 50%;
   --jab-travel: -7%;
   --jab-lift: -6%;
   position: absolute;
   left: 50%;
   bottom: 5%;
   z-index: 1;
-  width: 16%;
-  aspect-ratio: 88 / 112;
+  width: 28%;
+  aspect-ratio: 154 / 112;
+  background: url("art/courier-jabs.webp") left center / 300% 100% no-repeat;
   transform: translateX(-50%);
-  filter: drop-shadow(0 2px 3px #180913e1);
   image-rendering: pixelated;
   pointer-events: none;
 }
-.gym-courier::before, .gym-courier::after { content: ""; position: absolute; }
-.gym-courier::before {
-  inset: 0;
-  background: url("../kuchyne/art/courier-action.webp") 0 28.5714% / 800% 800%;
-}
-.gym-courier::after {
-  inset: 0 -38%;
-  opacity: 0;
-  scale: var(--jab-facing, 1) 1;
-  background: url("art/jab-left.webp") center bottom / contain no-repeat;
-}
-.gym-courier.is-right { --jab-facing: -1; --jab-travel: 7%; }
-.gym-courier:is(.is-left, .is-right)::before { animation: gym-jab-idle var(--jab-duration) steps(1, end); }
-.gym-courier:is(.is-left, .is-right)::after { animation: gym-jab var(--jab-duration) ease-out; }
-@keyframes gym-jab-idle {
-  12%, 72% { opacity: 0; }
-  80% { opacity: 1; }
+.gym-courier.is-right { --jab-frame: 100%; --jab-travel: 7%; }
+.gym-courier:is(.is-left, .is-right) {
+  animation: gym-jab var(--jab-duration) steps(1, end), gym-jab-lunge var(--jab-duration) ease-out;
 }
 @keyframes gym-jab {
-  0%, 10%, 80%, 100% { opacity: 0; }
-  12%, 72% { opacity: 1; }
-  30%, 58% { opacity: 1; translate: var(--jab-travel) var(--jab-lift); }
+  from { background-position: var(--jab-frame) center; }
+  75%, to { background-position: left center; }
+}
+@keyframes gym-jab-lunge {
+  30%, 58% { translate: var(--jab-travel) var(--jab-lift); }
 }
 
 #gym-countdown, #gym-feedback {

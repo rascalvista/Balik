@@ -2,7 +2,7 @@
 
 const gymAudio = (() => {
   const AudioEngine = window.AudioContext || window.webkitAudioContext;
-  const beats = new Map();
+  const beats = new WeakMap();
   const pitches = {count: [392], hit: [138, 523], miss: [170], win: [440, 554, 659], click: [294]};
   let context;
   let mixer;
@@ -52,8 +52,8 @@ const gymAudio = (() => {
     syncCabin();
   }
 
-  function workoutTrack(bpm) {
-    if (beats.has(bpm)) return beats.get(bpm);
+  function workoutTrack(bpm, punches) {
+    if (beats.has(punches)) return beats.get(punches);
     const rate = context.sampleRate;
     const beat = 60 / bpm;
     const buffer = context.createBuffer(1, Math.round(beat * 16 * rate), rate);
@@ -83,7 +83,13 @@ const gymAudio = (() => {
         return (.23 * Math.sin(phase) + .1 * Math.sin(2 * phase)) * Math.exp(-t * 8);
       });
     }
-    beats.set(bpm, buffer);
+    for (const {beat: at, lane} of punches) {
+      write(at, .092, t => {
+        const phase = 2 * Math.PI * (lane ? 580 : 420) * t;
+        return (.28 * Math.sin(phase) + .09 * Math.sin(phase * 2.31) + .045 * noise()) * Math.exp(-t * 37);
+      });
+    }
+    beats.set(punches, buffer);
     return buffer;
   }
 
@@ -105,14 +111,14 @@ const gymAudio = (() => {
     return transport.position;
   }
 
-  function play(bpm, from) {
+  function play(bpm, from, punches) {
     const wallOrigin = performance.now() - from;
     unlock();
     stop();
     const clock = {wallOrigin, position: from};
     transport = clock;
     if (!context || scene !== 'room') return;
-    const track = workoutTrack(bpm);
+    const track = workoutTrack(bpm, punches);
     const ready = context.state === 'running' ? Promise.resolve() : context.resume();
     ready.then(() => {
       if (transport !== clock || scene !== 'room' || !balikSound.isPageActive()) return;
