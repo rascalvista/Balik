@@ -3,8 +3,9 @@
 
   const AudioEngine = window.AudioContext || window.webkitAudioContext;
   const base = document.currentScript.src;
+  const menuBar = 4 * 60 / 195;
   const tracks = {
-    menu: {file: '../audio/menu-bici-kytara.mp3?v=2', loopStart: 5, loopEnd: 15, volume: .7},
+    menu: {file: '../audio/menu-bici-kytara.mp3?v=3', loopStart: 4 * menuBar, loopEnd: 12 * menuBar, volume: .7},
     intro: {file: '../audio/title-rocknroll.mp3?v=2', volume: .75}
   };
   const buffers = new Map();
