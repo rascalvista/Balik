@@ -67,7 +67,7 @@ body {
   position: absolute;
   inset: 23.35% 27.55% 43.55% 27.35%;
   overflow: hidden;
-  background: url("art/garden-preview.webp?v=2") 50% 50% / cover no-repeat;
+  background: url("art/garden-preview.webp?v=3") 50% 50% / cover no-repeat;
 }
 
 .gallery-frame::after {
@@ -267,7 +267,7 @@ body {
 
 .gallery-tray {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: clamp(2px, 1vw, 7px);
   margin: 0;
   padding: 4px;
@@ -345,7 +345,7 @@ body {
   .gallery-tray {
     grid-area: tray;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: repeat(7, minmax(0, 1fr));
+    grid-template-rows: repeat(8, minmax(0, 1fr));
     gap: 3px;
   }
   .gallery-tray li { height: auto; padding: 3px; }

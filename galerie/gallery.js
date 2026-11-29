@@ -24,7 +24,7 @@
   // Coordinates and hit sizes use each painting's native pixels.
   const paintings = [
     {
-      id: 'garden', title: 'Slavnost v zahradě', src: 'art/garden.webp?v=3',
+      id: 'garden', title: 'Slavnost v zahradě', src: 'art/garden.webp?v=4',
       description: 'Rušná slavnost v hotelové zahradě s kašnou, hudbou a hrami.',
       width: 1536, height: 1024, saveKey: 'balik.gallery.v1',
       items: [
@@ -35,10 +35,11 @@
         {id: 'sock', name: 'Ponožka', x: 1102, y: 885, hitSize: 60},
         {id: 'spoon', name: 'Lžíce', x: 250, y: 497, hitSize: 58},
         {id: 'toothbrush', name: 'Zubní kartáček', x: 1302, y: 785, hitSize: 60},
+        {id: 'wateringcan', name: 'Konev', x: 599, y: 132, hitSize: 51},
       ]
     },
     {
-      id: 'station', title: 'Čekárna za deště', src: 'art/station.webp?v=2',
+      id: 'station', title: 'Čekárna za deště', src: 'art/station.webp?v=3',
       description: 'Noční nádraží s čekajícími cestujícími, zavazadly a vlakem v dešti.',
       width: 1024, height: 1536, saveKey: 'balik.gallery.station.v1',
       items: [
@@ -49,10 +50,11 @@
         {id: 'glove', name: 'Rukavice', x: 184, y: 1417, hitSize: 70},
         {id: 'locomotive', name: 'Vláček', x: 505, y: 1210, hitSize: 76},
         {id: 'pocketwatch', previousId: 'headphones', name: 'Kapesní hodinky', x: 887, y: 1223, hitSize: 58},
+        {id: 'lantern', name: 'Lucerna', x: 667, y: 506, hitSize: 52},
       ]
     },
     {
-      id: 'picnic', title: 'Snídaně pod stromy', src: 'art/picnic.webp',
+      id: 'picnic', title: 'Snídaně pod stromy', src: 'art/picnic.webp?v=2',
       description: 'Snídaně na lesní pasece pod břízami. Obraz inspirovaný Claudem Monetem.',
       width: 1024, height: 1536, saveKey: 'balik.gallery.picnic.v1',
       items: [
@@ -63,6 +65,7 @@
         {id: 'parasol', name: 'Slunečník', x: 968, y: 621, hitSize: 75, hitHeight: 262, hitAngle: 17},
         {id: 'bread', name: 'Chléb', x: 525, y: 1219, hitSize: 130},
         {id: 'book', name: 'Kniha', x: 75, y: 716, hitSize: 95},
+        {id: 'bucket', name: 'Kbelík', x: 591, y: 392, hitSize: 54},
       ]
     },
   ];
@@ -88,19 +91,25 @@
         const saved = JSON.parse(localStorage.getItem(painting.saveKey));
         if (saved?.run === run && Array.isArray(saved.found)) {
           const previous = new Set(saved.found);
-          return new Set(painting.items
+          const found = new Set(painting.items
             .filter(({id, previousId}) => previous.has(id) || (previousId && previous.has(previousId)))
             .map(({id}) => id));
+          // Before the eighth item was added, the first seven earned the reward.
+          const completed = saved.completed === true || found.size === painting.items.length ||
+            (saved.completed === undefined && painting.items.slice(0, 7).every(({id}) => found.has(id)));
+          return {found, completed};
         }
       } catch {}
     }
-    return new Set();
+    return {found: new Set(), completed: false};
   }
 
   function saveFinds(painting) {
     if (!run || balikProgress.load()?.run !== run) return;
     try {
-      localStorage.setItem(painting.saveKey, JSON.stringify({run, found: [...painting.found]}));
+      localStorage.setItem(painting.saveKey, JSON.stringify({
+        run, found: [...painting.found], completed: painting.completed
+      }));
     } catch {}
   }
 
@@ -157,7 +166,7 @@
   function showStory(focus = false) {
     clearTimeout(returnTimer);
     imageRequest++;
-    const prize = !rewardClaimed && paintings.some(painting => painting.found.size === painting.items.length);
+    const prize = !rewardClaimed && paintings.some(painting => painting.completed);
     story.hidden = false;
     search.hidden = true;
     collect.hidden = !prize;
@@ -168,7 +177,7 @@
       progress.textContent = found.size + ' / ' + items.length;
     }
     const line = prize
-      ? '„Všech sedm! Vsadím se, že sis cestou všiml i něčeho dalšího. Tady máš tlačítko do kanceláří.“'
+      ? '„Máš hotovo! Vsadím se, že sis cestou všiml i něčeho dalšího. Tady máš tlačítko do kanceláří.“'
       : rewardClaimed ? '„Klidně si prohlédni i další obrazy. Kanceláře jsou výtahem o patro výš.“' : beginning;
     if (curator.textContent !== line) curator.textContent = line;
     if (focus) (prize ? collect : active.button).focus({preventScroll: true});
@@ -178,11 +187,13 @@
     const {items, found} = active;
     if (search.hidden || canvas.hidden || found.has(item.id)) return;
     found.add(item.id);
+    const finished = found.size === items.length;
+    if (finished) active.completed = true;
     saveFinds(active);
     renderFinds();
     announcement.textContent = item.name + ' — nalezeno. ' + count.textContent + '.';
-    galleryAudio.cue(found.size === items.length ? 'win' : 'find');
-    if (found.size === items.length) {
+    galleryAudio.cue(finished ? 'win' : 'find');
+    if (finished) {
       returnTimer = setTimeout(() => {
         if (!document.hidden && !document.querySelector('dialog[open]')) showStory(true);
       }, 1200);
@@ -322,7 +333,7 @@
   }
 
   for (const painting of paintings) {
-    painting.found = readFinds(painting);
+    Object.assign(painting, readFinds(painting));
     painting.button = choices.querySelector('[data-painting="' + painting.id + '"]');
     painting.button.addEventListener('click', () => openPainting(painting));
   }
@@ -340,6 +351,7 @@
   find('#reset').addEventListener('click', () => {
     for (const painting of paintings) {
       painting.found.clear();
+      painting.completed = false;
       saveFinds(painting);
     }
     announcement.textContent = '';
