@@ -67,7 +67,7 @@ body {
   position: absolute;
   inset: 23.35% 27.55% 43.55% 27.35%;
   overflow: hidden;
-  background: url("art/garden.webp") 50% 50% / cover no-repeat;
+  background: url("art/garden.webp?v=2") 50% 50% / cover no-repeat;
 }
 
 .gallery-frame::after {
@@ -194,8 +194,6 @@ body {
 .gallery-painting { display: block; max-width: none; pointer-events: none; }
 .gallery-level .gallery-target {
   position: absolute;
-  display: grid;
-  place-items: center;
   width: var(--target-size);
   aspect-ratio: 1;
   padding: 0;
@@ -205,16 +203,6 @@ body {
   background: transparent;
   cursor: inherit;
   touch-action: none;
-}
-
-.gallery-target img {
-  display: block;
-  width: var(--item-size);
-  height: var(--item-size);
-  object-fit: contain;
-  rotate: var(--item-angle);
-  filter: drop-shadow(1px 2px 1px #261b12a6);
-  pointer-events: none;
 }
 
 .gallery-target.is-found::after {
@@ -227,8 +215,6 @@ body {
   pointer-events: none;
   animation: gallery-found .3s ease-out both;
 }
-.gallery-target:disabled { cursor: inherit; }
-
 @keyframes gallery-found { from { opacity: 0; transform: scale(1.4); } }
 
 .gallery-tray {
