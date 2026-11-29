@@ -3,6 +3,9 @@
 
   const find = selector => document.querySelector(selector);
   const pads = [...document.querySelectorAll('.gym-pad')];
+  const lanes = [...document.querySelectorAll('.gym-lane')];
+  const tracks = lanes.map(lane => lane.querySelector('.gym-track'));
+  const strikeButtons = pads.map((pad, side) => [pad, lanes[side]]);
   const courier = find('.gym-courier');
   const modeLabel = find('#gym-mode');
   const tally = find('#gym-tally');
@@ -15,12 +18,12 @@
   const reward = find('#take-seven');
   const liftButton = find('#gym-elevator');
   const input = new Map([['a', 0], ['ArrowLeft', 0], ['d', 1], ['ArrowRight', 1]]);
-  const practice = {name: 'Rozcvička', bpm: 84, tolerance: 290, targets: [0, 1, 0, 1], goal: 0};
+  const practice = {name: 'Rozcvička', bpm: 84, tolerance: 315, targets: [0, 1, 0, 1], goal: 0};
   const training = {
-    name: 'Série na rytmus', bpm: 100, tolerance: 235,
+    name: 'Série na rytmus', bpm: 100, tolerance: 260,
     targets: [0, 1, 0, 1, 1, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 1], goal: 11
   };
-  const help = 'Klepni na terč, až se kruh dotkne jeho okraje.';
+  const help = 'Až puntík dojede k příčné čáře, klepni na jeho stranu.';
   let chart;
   let round;
   let phase;
@@ -53,41 +56,58 @@
     pauseButton.hidden = !active;
     reward.hidden = phase !== 'prize';
     liftButton.hidden = phase !== 'complete';
-    for (const pad of pads) pad.disabled = !active;
+    for (const button of strikeButtons.flat()) button.disabled = !active;
   }
 
   function showFeedback(now) {
     const current = result && now < result.until ? result : undefined;
     feedback.hidden = !current;
-    for (const [index, pad] of pads.entries()) {
-      pad.classList.toggle('is-hit', current?.lane === index && current.hit);
-      pad.classList.toggle('is-missed', current?.lane === index && !current.hit);
+    for (const [index, buttons] of strikeButtons.entries()) {
+      for (const button of buttons) {
+        button.classList.toggle('is-hit', current?.lane === index && current.hit);
+        button.classList.toggle('is-missed', current?.lane === index && !current.hit);
+      }
     }
     if (!current) return;
     feedback.dataset.result = current.hit ? 'hit' : 'miss';
     feedback.textContent = current.label;
   }
 
-  function showCue(lane, distance) {
-    for (const [index, pad] of pads.entries()) {
-      const selected = lane === index;
-      pad.classList.toggle('is-cue', selected);
-      pad.classList.toggle('is-beat', selected && Math.abs(distance) < 80);
-      if (selected) {
-        const scale = 1 + .7 * Math.min(1, Math.max(0, distance / (round.beat * .9)));
-        pad.style.setProperty('--ring-scale', scale);
-      }
+  function clearTracks() {
+    for (const track of tracks) track.replaceChildren();
+  }
+
+  function makeNotes() {
+    clearTracks();
+    return chart.targets.map(side => {
+      const note = document.createElement('span');
+      note.className = 'gym-note';
+      note.hidden = true;
+      tracks[side].append(note);
+      return note;
+    });
+  }
+
+  function showNotes(now) {
+    const leadTime = 3 * round.beat;
+    for (let index = round.index; index < round.notes.length; index++) {
+      const remaining = due(index) - now;
+      if (remaining > leadTime) break;
+      const note = round.notes[index];
+      note.style.setProperty('--travel', `${100 * (1 - remaining / leadTime)}%`);
+      note.classList.toggle('is-beat', index === round.index && Math.abs(remaining) < 80);
+      if (note.hidden) note.hidden = false;
     }
   }
 
-  function due() {
-    return round.startAt + (round.index + Math.floor(round.index / 4)) * round.beat;
+  function due(index = round.index) {
+    return round.startAt + (index + Math.floor(index / 4)) * round.beat;
   }
 
   function finish() {
     gymAudio.stop();
     countdown.hidden = true;
-    showCue();
+    clearTracks();
     result = undefined;
     showFeedback(performance.now());
     const hits = round.hits;
@@ -117,6 +137,7 @@
     }
     gymAudio.cue(hit ? 'hit' : 'miss');
     result = {hit, label, lane, until: now + 320};
+    round.notes[round.index].hidden = true;
     round.index++;
     showScore();
     if (round.index === chart.targets.length) finish();
@@ -143,8 +164,7 @@
     }
     expire(now);
     if (phase !== 'active') return;
-    const distance = due() - now;
-    showCue(untilStart <= round.beat && distance <= round.beat * .95 ? chart.targets[round.index] : undefined, distance);
+    showNotes(now);
     showFeedback(now);
     frame = requestAnimationFrame(update);
   }
@@ -166,7 +186,6 @@
     phase = 'paused';
     cancelAnimationFrame(frame);
     gymAudio.stop();
-    showCue();
     countdown.hidden = true;
     result = undefined;
     showFeedback(round.pausedAt);
@@ -181,12 +200,12 @@
       round.startAt += now - round.pausedAt;
     } else {
       const beat = 60000 / chart.bpm;
-      round = {beat, startAt: now + beat * 3, index: 0, hits: 0};
+      round = {beat, startAt: now + beat * 3, index: 0, hits: 0, notes: makeNotes()};
     }
     countdown.textContent = '';
     result = undefined;
     phase = 'active';
-    speak(chart === practice ? help : 'Tref alespoň 11 z 16 úderů.');
+    speak(chart === practice ? help : 'Klepni, jakmile puntík dorazí k čáře. Stačí 11 ze 16 zásahů.');
     showScore();
     showControls();
     gymAudio.play(chart.bpm, round.startAt);
@@ -202,7 +221,7 @@
     chart = phase === 'complete' ? training : practice;
     round = undefined;
     result = undefined;
-    showCue();
+    clearTracks();
     countdown.hidden = true;
     showFeedback(performance.now());
     const resumeLine = checkpoint === 'carrying' ? 'Mám tlačítko 7. Zacvaknu ho ve výtahu.' : 'Trénink je hotový. Výtahem můžu zpátky.';
@@ -211,7 +230,16 @@
     showControls();
   }
 
-  pads.forEach((pad, lane) => pad.addEventListener('click', () => strike(lane)));
+  for (const [side, buttons] of strikeButtons.entries()) {
+    for (const button of buttons) {
+      button.addEventListener('pointerdown', event => {
+        if (event.button === 0) strike(side);
+      });
+      button.addEventListener('click', event => {
+        if (event.detail === 0) strike(side);
+      });
+    }
+  }
   start.addEventListener('click', startRound);
   pauseButton.addEventListener('click', pauseRound);
   find('#balik-menu-toggle').addEventListener('click', pauseRound);
