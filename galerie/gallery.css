@@ -67,7 +67,7 @@ body {
   position: absolute;
   inset: 23.35% 27.55% 43.55% 27.35%;
   overflow: hidden;
-  background: url("art/garden-preview.webp") 50% 50% / cover no-repeat;
+  background: url("art/garden-preview.webp?v=2") 50% 50% / cover no-repeat;
 }
 
 .gallery-frame::after {
@@ -202,6 +202,16 @@ body {
   cursor: pointer;
 }
 .gallery-control:disabled { opacity: .45; cursor: default; }
+#gallery-back {
+  display: flex;
+  align-items: center;
+  gap: .32rem;
+  width: auto;
+  padding-inline: .5rem;
+  font-size: .76rem;
+  font-weight: 750;
+}
+#gallery-back span { font-size: 1.05rem; }
 
 .gallery-viewport {
   position: relative;

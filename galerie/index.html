@@ -15,12 +15,12 @@
   <link rel="stylesheet" href="../assets/game-name.css?v=2">
   <link rel="stylesheet" href="../assets/balik-ui.css?v=6">
   <link rel="stylesheet" href="../assets/elevator.css?v=2">
-  <link rel="stylesheet" href="gallery.css?v=3">
+  <link rel="stylesheet" href="gallery.css?v=4">
   <script src="../assets/game-name.js" defer></script>
   <script src="../assets/balik-sound.js?v=4" defer></script>
   <script src="../assets/elevator.js?v=8" defer></script>
   <script src="audio.js?v=1" defer></script>
-  <script src="gallery.js?v=3" defer></script>
+  <script src="gallery.js?v=4" defer></script>
   <script src="../assets/balik-menu.js?v=8" defer></script>
 </head>
 <body>
@@ -52,7 +52,7 @@
         </div>
         <div class="gallery-choices" id="gallery-choices" role="group" aria-label="Výběr obrazu">
           <button class="gallery-choice" type="button" data-painting="garden">
-            <img src="art/garden-preview.webp" alt="" width="420" height="280">
+            <img src="art/garden-preview.webp?v=2" alt="" width="420" height="280">
             <span>Slavnost v zahradě</span><small hidden></small>
           </button>
           <button class="gallery-choice" type="button" data-painting="station">
@@ -68,7 +68,7 @@
     <section class="gallery-search" id="gallery-search" aria-labelledby="gallery-title" hidden>
       <div class="gallery-bar">
         <div class="gallery-heading">
-          <button type="button" class="gallery-control" id="gallery-back" aria-label="Zpět k obrazům">←</button>
+          <button type="button" class="gallery-control" id="gallery-back" title="Zpět k výběru obrazů"><span aria-hidden="true">←</span> Obrazy</button>
           <div>
             <h2 id="gallery-title"></h2>
             <span id="gallery-count"></span>

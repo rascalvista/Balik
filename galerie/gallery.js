@@ -24,17 +24,17 @@
   // Coordinates and hit sizes use each painting's native pixels.
   const paintings = [
     {
-      id: 'garden', title: 'Slavnost v zahradě', src: 'art/garden.webp?v=2',
+      id: 'garden', title: 'Slavnost v zahradě', src: 'art/garden.webp?v=3',
       description: 'Rušná slavnost v hotelové zahradě s kašnou, hudbou a hrami.',
       width: 1536, height: 1024, saveKey: 'balik.gallery.v1',
       items: [
-        {id: 'mug', name: 'Hrnek', x: 684, y: 650, hitSize: 56},
+        {id: 'mug', name: 'Hrnek', x: 701, y: 642, hitSize: 58},
         {id: 'key', name: 'Klíč', x: 108, y: 925, hitSize: 58},
         {id: 'umbrella', name: 'Deštník', x: 1506, y: 600, hitSize: 66},
         {id: 'glasses', name: 'Brýle', x: 1258, y: 396, hitSize: 54},
         {id: 'sock', name: 'Ponožka', x: 1102, y: 885, hitSize: 60},
-        {id: 'spoon', name: 'Lžíce', x: 248, y: 496, hitSize: 58},
-        {id: 'toothbrush', name: 'Zubní kartáček', x: 1302, y: 784, hitSize: 58},
+        {id: 'spoon', name: 'Lžíce', x: 250, y: 497, hitSize: 58},
+        {id: 'toothbrush', name: 'Zubní kartáček', x: 1302, y: 785, hitSize: 60},
       ]
     },
     {
@@ -141,7 +141,6 @@
     const prize = !rewardClaimed && paintings.some(painting => painting.found.size === painting.items.length);
     story.hidden = false;
     search.hidden = true;
-    choices.hidden = prize;
     collect.hidden = !prize;
     lift.hidden = !rewardClaimed;
     for (const {button, found, items} of paintings) {
@@ -191,7 +190,7 @@
     const vertical = camera.height / active.height;
     camera.min = Math.min(horizontal, vertical);
     const fill = Math.max(horizontal, vertical);
-    camera.max = Math.max(1.1, fill * 1.6, camera.min * 4.15);
+    camera.max = Math.max(1.4, fill * 1.6, camera.min * 4.15);
     const entryScale = active.width < active.height ? camera.min : Math.max(fill, camera.min * 1.45);
     camera.scale = clamp(initial ? entryScale : camera.scale, camera.min, camera.max);
     camera.x = camera.width / 2 - centerX * camera.scale;
