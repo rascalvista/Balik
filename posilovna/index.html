@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="cs" data-balik-floor="6">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="BALÍČEK">
+  <meta name="theme-color" content="#241b23">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../assets/app-icon-180.png">
+  <title>BALÍČEK | 6 – Posilovna</title>
+  <script src="../assets/balik-progress.js?v=7"></script>
+  <script src="../assets/balik-touch.js?v=1" defer></script>
+  <link rel="stylesheet" href="../assets/game-name.css?v=2">
+  <link rel="stylesheet" href="../assets/balik-ui.css?v=6">
+  <link rel="stylesheet" href="../assets/elevator.css?v=2">
+  <link rel="stylesheet" href="gym.css">
+  <link rel="preload" as="image" href="art/studio.webp">
+  <script src="../assets/game-name.js" defer></script>
+  <script src="../assets/balik-sound.js?v=4" defer></script>
+  <script src="../assets/elevator.js?v=8" defer></script>
+  <script src="audio.js" defer></script>
+  <script src="gym.js" defer></script>
+  <script src="../assets/balik-menu.js?v=8" defer></script>
+</head>
+<body>
+  <main class="gym-level" data-floor="6">
+    <header class="floor-header">
+      <button class="floor-control" id="sound-toggle" type="button" aria-label="Zvuk">🔈</button>
+      <h1 class="floor-brand">
+        <span class="game-brand game-brand--floor">
+          <img class="game-brand-parcel" src="../assets/brand-parcel.png" width="120" height="101" alt="">
+          <span class="game-brand-name" data-game-name>BALÍČEK</span>
+        </span>
+        <span class="floor-label">6 – Posilovna</span>
+      </h1>
+      <button class="floor-control" id="balik-menu-toggle" type="button" aria-label="Otevřít menu hry">☰</button>
+    </header>
+
+    <section class="gym-score" aria-label="Průběh tréninku">
+      <strong id="gym-mode">Rozcvička</strong>
+      <span id="gym-tally">Zásahy 0 / 4</span>
+      <progress id="gym-progress" value="0" max="4" aria-label="Odehrané údery"></progress>
+    </section>
+
+    <div class="gym-stage">
+      <button class="gym-pad gym-pad--left" type="button" aria-label="Levý terč" aria-keyshortcuts="ArrowLeft A" disabled>
+        <span aria-hidden="true" class="gym-pad-ring"></span>
+      </button>
+      <button class="gym-pad gym-pad--right" type="button" aria-label="Pravý terč" aria-keyshortcuts="ArrowRight D" disabled>
+        <span aria-hidden="true" class="gym-pad-ring"></span>
+      </button>
+      <span class="gym-courier" aria-hidden="true"></span>
+      <span id="gym-countdown" aria-hidden="true" hidden></span>
+      <span id="gym-feedback" aria-hidden="true" hidden></span>
+      <button class="floor-button gym-reward" type="button" id="take-seven" aria-label="Převzít tlačítko 7" hidden>7</button>
+    </div>
+
+    <div class="gym-dialogue">
+      <span class="gym-portrait" aria-hidden="true"></span>
+      <p id="gym-line" role="status">Klepni na terč, až se kruh dotkne jeho okraje.</p>
+    </div>
+
+    <div class="gym-controls">
+      <button class="gym-action gym-primary balik-forward" id="gym-start" type="button">Zkusit rytmus</button>
+      <button class="gym-action" id="gym-pause" type="button" hidden>Pauza</button>
+      <button class="gym-action gym-primary balik-forward" id="gym-elevator" type="button" hidden>Nastoupit do výtahu</button>
+    </div>
+    <button id="reset" type="button" hidden>Restartovat patro</button>
+  </main>
+
+  <dialog id="shop-preview" class="hotel-menu" aria-labelledby="shop-title">
+    <header class="hotel-menu-header">
+      <h2 id="shop-title">7 – Giftshop</h2>
+      <form method="dialog"><button class="hotel-menu-close" aria-label="Zavřít">×</button></form>
+    </header>
+    <div class="hotel-menu-content">
+      <p>Tlačítko 7 je v panelu. Giftshop se připravuje.</p>
+      <a class="hotel-action" href="../">Hlavní obrazovka</a>
+    </div>
+  </dialog>
+</body>
+</html>

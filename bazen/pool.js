@@ -92,8 +92,7 @@
   const elevator = createElevatorPanel({
     floor: '5',
     destination: '6',
-    onPress: () => poolAudio.cue('click'),
-    onTravel: () => find('#gym-preview').showModal()
+    onPress: () => poolAudio.cue('click')
   });
 
   function savedCourse() {

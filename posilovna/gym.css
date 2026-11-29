@@ -1,0 +1,231 @@
+@font-face {
+  font-family: "Gym Serif";
+  src: url("../kuchyne/art/hotel-serif.ttf") format("truetype");
+  font-display: swap;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  min-height: 100dvh;
+  margin: 0;
+  background: radial-gradient(ellipse at 50% 5%, #38332b, #17161c 68%);
+  color: #f4dfb8;
+  font: 15px/1.35 system-ui, sans-serif;
+}
+
+.gym-level {
+  display: grid;
+  grid-template-areas: "header" "score" "stage" "dialogue" "controls";
+  gap: 8px;
+  width: min(100%, 680px);
+  margin: auto;
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.gym-level button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gym-level button:enabled:focus-visible { outline: 2px solid #fff1ad; outline-offset: 3px; }
+
+.gym-level .floor-header {
+  grid-area: header;
+  border-radius: 8px;
+  background: linear-gradient(#373328, #252321);
+}
+
+.gym-score {
+  grid-area: score;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: .28rem 1rem;
+  padding: .42rem .7rem .48rem;
+  border: 1px solid #81634c;
+  border-radius: 7px;
+  background: #29342e;
+}
+
+#gym-mode { font: 700 1.05rem/1.16 "Gym Serif", Georgia, serif; }
+#gym-tally { color: #f2d397; font-size: .8rem; font-variant-numeric: tabular-nums; }
+#gym-progress {
+  display: block;
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 5px;
+  border: 0;
+  border-radius: 3px;
+  background: #191c19;
+  accent-color: #e0b25f;
+  overflow: hidden;
+}
+#gym-progress::-webkit-progress-bar { background: #191c19; }
+#gym-progress::-webkit-progress-value { background: #dfb46b; }
+
+.gym-stage {
+  position: relative;
+  isolation: isolate;
+  grid-area: stage;
+  place-self: center;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border: 1px solid #926748;
+  border-radius: 8px;
+  background: #292823 url("art/studio.webp") center / 100% 100% no-repeat;
+  box-shadow: 0 3px 12px #08060ab5;
+  container-type: inline-size;
+}
+
+.gym-pad {
+  --ring: #ffe08d;
+  --fill: #fff0a045;
+  position: absolute;
+  z-index: 2;
+  left: 37.4%;
+  top: 43.9%;
+  width: 14.7%;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.gym-pad--right { --ring: #a0ffe4; --fill: #9afbe247; left: 62.8%; }
+.gym-pad:disabled { cursor: default; }
+.gym-pad-ring {
+  position: absolute;
+  inset: 12%;
+  border: clamp(2px, .55cqw, 4px) solid var(--ring);
+  border-radius: 50%;
+  box-shadow: 0 0 .6rem #000, inset 0 0 .35rem #000;
+  transform: scale(var(--ring-scale, 1));
+  opacity: 0;
+  pointer-events: none;
+}
+.gym-pad.is-cue .gym-pad-ring { opacity: 1; }
+.gym-pad.is-beat .gym-pad-ring { background: var(--fill); box-shadow: 0 0 14px var(--ring); }
+.gym-pad.is-hit .gym-pad-ring, .gym-pad.is-missed .gym-pad-ring { transform: none; opacity: 1; }
+.gym-pad.is-hit .gym-pad-ring { border-color: #d4ffb2; background: #b8f39774; box-shadow: 0 0 16px #d4ffb2; }
+.gym-pad.is-missed .gym-pad-ring { border-color: #ff9e82; background: #ff776963; }
+
+.gym-courier {
+  position: absolute;
+  left: 50%;
+  bottom: 5%;
+  z-index: 1;
+  width: 16%;
+  aspect-ratio: 88 / 112;
+  background: url("../kuchyne/art/courier-action.webp") 0 28.5714% / 800% 800%;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 2px 3px #180913e1);
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.gym-courier.is-left { animation: gym-step-left .17s ease-out; }
+.gym-courier.is-right { animation: gym-step-right .17s ease-out; }
+@keyframes gym-step-left { 45% { transform: translate(-69%, -9%) rotate(-6deg); } }
+@keyframes gym-step-right { 45% { transform: translate(-31%, -9%) rotate(6deg); } }
+
+#gym-countdown, #gym-feedback {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 25%;
+  translate: -50% -50%;
+  color: #ffedb7;
+  font: 700 clamp(1.25rem, 5.6cqw, 2.4rem)/1 "Gym Serif", Georgia, serif;
+  text-shadow: 0 2px 5px #170e0f, 0 1px 2px #100900;
+  pointer-events: none;
+  white-space: nowrap;
+}
+#gym-feedback { top: 69%; font-size: clamp(.85rem, 3.9cqw, 1.45rem); }
+#gym-feedback[data-result="hit"] { color: #d8ffc1; }
+#gym-feedback[data-result="miss"] { color: #ffbea8; }
+
+.gym-stage .gym-reward {
+  position: absolute;
+  z-index: 4;
+  right: 13%;
+  top: 56%;
+  width: clamp(2.8rem, 10cqw, 4rem);
+  animation: gym-reward .35s ease-out both;
+}
+@keyframes gym-reward { from { opacity: 0; transform: scale(.65); } }
+
+.gym-dialogue {
+  grid-area: dialogue;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+  min-height: 49px;
+  padding: 6px 8px;
+  border: 1px solid #c79c68;
+  border-radius: 7px;
+  background: #ead0a3;
+  color: #35251d;
+}
+.gym-dialogue p { margin: 0; font-size: .82rem; font-weight: 650; }
+.gym-portrait {
+  width: 100%;
+  aspect-ratio: 1;
+  background: url("../assets/reception-courier-portrait.png") center / contain no-repeat;
+  image-rendering: pixelated;
+}
+
+.gym-controls { grid-area: controls; display: grid; }
+.gym-action {
+  min-height: 46px;
+  padding: .45rem .62rem;
+  border: 1px solid #a9815d;
+  border-radius: 7px;
+  background: linear-gradient(#624834, #392b26);
+  color: #ffe5ba;
+  font: 750 .9rem/1.16 system-ui, sans-serif;
+  cursor: pointer;
+}
+.gym-primary { border-color: #e8c17b; background: linear-gradient(#f3d79f, #c98d53); color: #342018; }
+.gym-action:active { filter: brightness(1.12); }
+
+@media (orientation: portrait) and (max-height: 650px) {
+  .gym-level { gap: 5px; }
+  .gym-level .floor-header { padding-block: .3rem; }
+  .gym-level .floor-brand { grid-auto-flow: column; align-items: center; }
+  .gym-level .game-brand--floor { width: 87px; --word-size: 15px; }
+  .gym-level .floor-label { font-size: .72rem; }
+  .gym-dialogue { min-height: 42px; }
+}
+
+@media (orientation: landscape) and (min-width: 540px) {
+  .gym-level {
+    width: min(100%, 1150px);
+    min-height: 100dvh;
+    grid-template-columns: minmax(0, 1fr) clamp(185px, 31vw, 290px);
+    grid-template-areas: "stage header" "stage score" "stage dialogue" "stage controls";
+    align-content: center;
+  }
+  .gym-stage { width: min(100%, calc((100dvh - 20px) * 1.5)); }
+  .gym-level .game-brand--floor { width: min(112px, 100%); --word-size: 18px; }
+}
+@media (orientation: landscape) and (max-height: 370px) {
+  .gym-level { gap: 5px; }
+  .gym-level .game-brand--floor { display: none; }
+  .gym-level .floor-header { padding-block: .25rem; }
+  .gym-level .floor-label { font-size: .78rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gym-courier.is-left, .gym-courier.is-right, .gym-stage .gym-reward { animation: none; }
+}
