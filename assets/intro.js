@@ -5,6 +5,7 @@ const balikIntro = (() => {
   const stage = dialog.querySelector('.intro-stage');
   const viewport = dialog.querySelector('.intro-viewport');
   const images = [...viewport.querySelectorAll('.intro-shot')];
+  const skip = dialog.querySelector('#intro-skip');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const portrait = matchMedia('(orientation: portrait)');
   const scenes = [
@@ -65,7 +66,8 @@ const balikIntro = (() => {
     destination = undefined;
     clearTimeout(started);
     cancelAnimationFrame(frame);
-    dialog.close();
+    // Keep the last frame over the menu while the garage document loads.
+    skip.disabled = true;
     document.dispatchEvent(new CustomEvent('balik:intro-audio', {detail: 'silent'}));
     location.assign(next);
   }
@@ -97,10 +99,13 @@ const balikIntro = (() => {
     frame = requestAnimationFrame(animate);
   }
 
-  dialog.querySelector('#intro-skip').addEventListener('click', finish);
+  skip.addEventListener('click', finish);
   dialog.addEventListener('cancel', event => {
     event.preventDefault();
     finish();
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted && dialog.open && !destination) dialog.close();
   });
   window.addEventListener('load', () => { loadScenes().catch(() => {}); }, {once: true});
 
@@ -111,6 +116,7 @@ const balikIntro = (() => {
       elapsed = 0;
       previous = undefined;
       for (const image of images) image.hidden = true;
+      skip.disabled = false;
       dialog.showModal();
       document.dispatchEvent(new CustomEvent('balik:intro-audio', {detail: 'intro'}));
       started = setTimeout(finish, 4500);
