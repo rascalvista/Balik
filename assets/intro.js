@@ -2,6 +2,7 @@
 
 const balikIntro = (() => {
   const dialog = document.querySelector('#hotel-intro');
+  const stage = dialog.querySelector('.intro-stage');
   const viewport = dialog.querySelector('.intro-viewport');
   const images = [...viewport.querySelectorAll('.intro-shot')];
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -9,8 +10,8 @@ const balikIntro = (() => {
   const scenes = [
     {
       duration: 5650, pan: [1250, 4700],
-      portrait: [[.503, .73, 1.44], [.756, .77, 1.32]],
-      landscape: [[.475, .72, 2.10], [.740, .77, 1.76]]
+      // The supplied views show the full image height, at these horizontal crops in the original.
+      crop: [[221, 753], [726, 780]]
     },
     {
       duration: 7750, pan: [2000, 5450],
@@ -48,6 +49,16 @@ const balikIntro = (() => {
     image.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
   }
 
+  function frameCrop(image, from, to, fraction) {
+    const left = from[0] + (to[0] - from[0]) * fraction;
+    const width = from[1] + (to[1] - from[1]) * fraction;
+    const height = image.naturalHeight;
+    const scale = Math.min(stage.clientWidth / width, stage.clientHeight / height);
+    viewport.style.width = `${width * scale}px`;
+    viewport.style.height = `${height * scale}px`;
+    image.style.transform = `translateX(${-left * scale}px) scale(${scale})`;
+  }
+
   function finish() {
     if (!destination) return;
     const next = destination;
@@ -74,13 +85,15 @@ const balikIntro = (() => {
     const fraction = reducedMotion.matches ? Number(sceneTime >= panEnd)
       : Math.min(1, Math.max(0, (sceneTime - panStart) / (panEnd - panStart)));
     const ease = fraction * fraction * (3 - 2 * fraction);
-    const camera = portrait.matches ? scene.portrait : scene.landscape;
     const image = images[index];
-    frameImage(image, ...camera, ease);
     if (image.hidden) {
+      viewport.style.removeProperty('width');
+      viewport.style.removeProperty('height');
       images[1 - index].hidden = true;
       image.hidden = false;
     }
+    if (scene.crop) frameCrop(image, ...scene.crop, ease);
+    else frameImage(image, ...(portrait.matches ? scene.portrait : scene.landscape), ease);
     frame = requestAnimationFrame(animate);
   }
 
