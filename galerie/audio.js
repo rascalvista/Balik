@@ -2,8 +2,9 @@
 
 const galleryAudio = (() => {
   const AudioEngine = window.AudioContext || window.webkitAudioContext;
-  const tracks = {room: ['../audio/reception-jazz.mp3', .16], cabin: ['../audio/music.mp3', .22]};
+  const tracks = {room: ['../audio/gallery-musette.mp3', .19], cabin: ['../audio/music.mp3', .22]};
   const buffers = new Map();
+  const offsets = {room: 0, cabin: 0};
   const cues = {click: [340], find: [523, 659], win: [523, 659, 784]};
   let context;
   let mixer;
@@ -11,8 +12,12 @@ const galleryAudio = (() => {
   let scene = 'room';
 
   function stopMusic() {
-    music?.source?.stop();
+    const previous = music;
     music = undefined;
+    if (!previous?.source) return;
+    const {scene, source, startedAt} = previous;
+    offsets[scene] = (offsets[scene] + context.currentTime - startedAt) % source.buffer.duration;
+    source.stop();
   }
 
   function load(url) {
@@ -33,7 +38,7 @@ const galleryAudio = (() => {
 
   function syncMusic() {
     if (!context || !balikSound.isPageActive() || music || !tracks[scene]) return;
-    const request = {};
+    const request = {scene};
     music = request;
     const [url, volume] = tracks[scene];
     load(url).then(buffer => {
@@ -52,7 +57,8 @@ const galleryAudio = (() => {
       gain.gain.linearRampToValueAtTime(volume, now + .3);
       source.onended = () => { source.disconnect(); gain.disconnect(); };
       request.source = source;
-      source.start();
+      request.startedAt = now;
+      source.start(now, offsets[request.scene]);
     });
   }
 
