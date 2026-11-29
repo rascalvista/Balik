@@ -38,17 +38,31 @@
       ]
     },
     {
-      id: 'station', title: 'Čekárna za deště', src: 'art/station.webp',
+      id: 'station', title: 'Čekárna za deště', src: 'art/station.webp?v=2',
       description: 'Noční nádraží s čekajícími cestujícími, zavazadly a vlakem v dešti.',
       width: 1024, height: 1536, saveKey: 'balik.gallery.station.v1',
       items: [
-        {id: 'apple', name: 'Jablko', x: 140, y: 549, hitSize: 55},
+        {id: 'apple', name: 'Jablko', x: 69, y: 557, hitSize: 55},
         {id: 'newspaper', name: 'Noviny', x: 902, y: 607, hitSize: 83},
         {id: 'scarf', name: 'Šála', x: 182, y: 815, hitSize: 140},
         {id: 'thermos', name: 'Termoska', x: 671, y: 849, hitSize: 96},
-        {id: 'glove', name: 'Rukavice', x: 147, y: 1420, hitSize: 98},
+        {id: 'glove', name: 'Rukavice', x: 184, y: 1417, hitSize: 70},
         {id: 'locomotive', name: 'Vláček', x: 505, y: 1210, hitSize: 76},
-        {id: 'headphones', name: 'Sluchátka', x: 922, y: 1154, hitSize: 126},
+        {id: 'pocketwatch', previousId: 'headphones', name: 'Kapesní hodinky', x: 887, y: 1223, hitSize: 58},
+      ]
+    },
+    {
+      id: 'picnic', title: 'Snídaně pod stromy', src: 'art/picnic.webp',
+      description: 'Snídaně na lesní pasece pod břízami. Obraz inspirovaný Claudem Monetem.',
+      width: 1024, height: 1536, saveKey: 'balik.gallery.picnic.v1',
+      items: [
+        {id: 'pear', name: 'Hruška', x: 165, y: 1267, hitSize: 70},
+        {id: 'fan', name: 'Vějíř', x: 762, y: 723, hitSize: 135},
+        {id: 'ribbon', name: 'Stuha', x: 166, y: 272, hitSize: 73},
+        {id: 'jug', name: 'Džbánek', x: 526, y: 1031, hitSize: 120},
+        {id: 'parasol', name: 'Slunečník', x: 968, y: 621, hitSize: 75, hitHeight: 262, hitAngle: 17},
+        {id: 'bread', name: 'Chléb', x: 525, y: 1219, hitSize: 130},
+        {id: 'book', name: 'Kniha', x: 75, y: 716, hitSize: 95},
       ]
     },
   ];
@@ -73,7 +87,10 @@
       try {
         const saved = JSON.parse(localStorage.getItem(painting.saveKey));
         if (saved?.run === run && Array.isArray(saved.found)) {
-          return new Set(painting.items.filter(item => saved.found.includes(item.id)).map(item => item.id));
+          const previous = new Set(saved.found);
+          return new Set(painting.items
+            .filter(({id, previousId}) => previous.has(id) || (previousId && previous.has(previousId)))
+            .map(({id}) => id));
         }
       } catch {}
     }
@@ -107,6 +124,8 @@
       target.style.left = item.x + 'px';
       target.style.top = item.y + 'px';
       target.style.setProperty('--target-size', item.hitSize + 'px');
+      if (item.hitHeight) target.style.height = item.hitHeight + 'px';
+      if (item.hitAngle) target.style.rotate = item.hitAngle + 'deg';
       target.addEventListener('click', event => {
         if (event.detail === 0) discover(item);
       });
@@ -150,7 +169,7 @@
     }
     const line = prize
       ? '„Všech sedm! Vsadím se, že sis cestou všiml i něčeho dalšího. Tady máš tlačítko do kanceláří.“'
-      : rewardClaimed ? '„Klidně si prohlédni i druhý obraz. Kanceláře jsou výtahem o patro výš.“' : beginning;
+      : rewardClaimed ? '„Klidně si prohlédni i další obrazy. Kanceláře jsou výtahem o patro výš.“' : beginning;
     if (curator.textContent !== line) curator.textContent = line;
     if (focus) (prize ? collect : active.button).focus({preventScroll: true});
   }

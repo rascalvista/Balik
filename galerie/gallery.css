@@ -107,7 +107,7 @@ body {
 
 .gallery-dialogue p { margin: .3rem 0 0; font-size: clamp(.86rem, 2.5vw, 1rem); }
 
-.gallery-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.gallery-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
 .gallery-choice {
   display: grid;
   align-content: start;
@@ -131,6 +131,7 @@ body {
   object-fit: cover;
 }
 .gallery-choice[data-painting="station"] img { object-position: center 43%; }
+.gallery-choice[data-painting="picnic"] img { object-position: center 66%; }
 .gallery-choice small { color: #e7cd9b; font: 650 .67rem/1.1 system-ui, sans-serif; }
 
 .gallery-action {
@@ -329,7 +330,7 @@ body {
 
 @media (orientation: landscape) {
   .gallery-story {
-    grid-template-columns: minmax(0, 1fr) minmax(180px, 29%);
+    grid-template-columns: minmax(0, 1fr) minmax(210px, 32%);
     align-items: center;
     width: min(100%, 980px);
   }
