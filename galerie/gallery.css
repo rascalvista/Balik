@@ -67,7 +67,7 @@ body {
   position: absolute;
   inset: 23.35% 27.55% 43.55% 27.35%;
   overflow: hidden;
-  background: url("art/garden.webp?v=2") 50% 50% / cover no-repeat;
+  background: url("art/garden-preview.webp") 50% 50% / cover no-repeat;
 }
 
 .gallery-frame::after {
@@ -106,6 +106,33 @@ body {
 }
 
 .gallery-dialogue p { margin: .3rem 0 0; font-size: clamp(.86rem, 2.5vw, 1rem); }
+
+.gallery-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.gallery-choice {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  min-width: 0;
+  padding: 4px 4px 6px;
+  border: 1px solid #ac8857;
+  border-radius: 7px;
+  color: #ffe9be;
+  background: linear-gradient(#483e2b, #292c22);
+  font: 700 .84rem/1.2 "Hotel menu serif", Georgia, serif;
+  text-align: center;
+  cursor: pointer;
+}
+.gallery-choice img {
+  display: block;
+  width: 100%;
+  height: clamp(34px, 8dvh, 76px);
+  border: 1px solid #a17e49;
+  border-radius: 4px;
+  object-fit: cover;
+}
+.gallery-choice[data-painting="station"] img { object-position: center 43%; }
+.gallery-choice small { color: #e7cd9b; font: 650 .67rem/1.1 system-ui, sans-serif; }
+
 .gallery-action {
   min-height: 45px;
   padding: .45rem .74rem;
@@ -159,12 +186,13 @@ body {
 }
 
 #gallery-count { color: #e2cba0; font-size: .78rem; font-variant-numeric: tabular-nums; }
-.gallery-zoom { display: flex; gap: 4px; }
-.gallery-zoom button {
+.gallery-heading, .gallery-zoom { display: flex; align-items: center; gap: 5px; }
+.gallery-control {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
+  flex: 0 0 auto;
   padding: 0;
   border: 1px solid #998154;
   border-radius: 6px;
@@ -173,7 +201,7 @@ body {
   font: 650 1.3rem/1 system-ui, sans-serif;
   cursor: pointer;
 }
-.gallery-zoom button:disabled { opacity: .45; cursor: default; }
+.gallery-control:disabled { opacity: .45; cursor: default; }
 
 .gallery-viewport {
   position: relative;
@@ -190,6 +218,15 @@ body {
 
 .gallery-viewport.is-dragging { cursor: grabbing; }
 .gallery-viewport:focus-visible { outline-offset: -5px; }
+.gallery-load {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  padding: 12px;
+  text-align: center;
+}
 .gallery-canvas { position: absolute; inset: 0 auto auto 0; transform-origin: 0 0; }
 .gallery-painting { display: block; max-width: none; pointer-events: none; }
 .gallery-level .gallery-target {
@@ -273,6 +310,11 @@ body {
     aspect-ratio: 3 / 2;
     translate: -54% 0;
   }
+}
+
+@media (orientation: portrait) and (max-height: 650px) {
+  .gallery-room { aspect-ratio: 1.6; }
+  .gallery-room-plate { inset: 0; aspect-ratio: auto; translate: none; }
 }
 
 @media (orientation: landscape) {

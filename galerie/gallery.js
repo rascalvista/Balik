@@ -4,6 +4,9 @@
   const find = selector => document.querySelector(selector);
   const story = find('#gallery-story');
   const search = find('#gallery-search');
+  const choices = find('#gallery-choices');
+  const title = find('#gallery-title');
+  const loading = find('#gallery-load');
   const viewport = find('#gallery-viewport');
   const canvas = find('#gallery-canvas');
   const picture = find('.gallery-painting');
@@ -13,27 +16,48 @@
   const announcement = find('#gallery-announcement');
   const curator = find('#curator-line');
   const beginning = curator.textContent;
-  const begin = find('#gallery-begin');
   const collect = find('#gallery-collect');
   const lift = find('#gallery-lift');
   const returnButton = find('#gallery-return');
   const plus = find('#gallery-plus');
   const minus = find('#gallery-minus');
-  // Hotspots in the painting's native 1536 × 1024 coordinates.
-  const items = [
-    {id: 'mug', name: 'Hrnek', x: 684, y: 650, hitSize: 56},
-    {id: 'key', name: 'Klíč', x: 108, y: 925, hitSize: 58},
-    {id: 'umbrella', name: 'Deštník', x: 1506, y: 600, hitSize: 66},
-    {id: 'glasses', name: 'Brýle', x: 1258, y: 396, hitSize: 54},
-    {id: 'sock', name: 'Ponožka', x: 1102, y: 885, hitSize: 60},
-    {id: 'spoon', name: 'Lžíce', x: 248, y: 496, hitSize: 58},
-    {id: 'toothbrush', name: 'Zubní kartáček', x: 1302, y: 784, hitSize: 58},
+  // Coordinates and hit sizes use each painting's native pixels.
+  const paintings = [
+    {
+      id: 'garden', title: 'Slavnost v zahradě', src: 'art/garden.webp?v=2',
+      description: 'Rušná slavnost v hotelové zahradě s kašnou, hudbou a hrami.',
+      width: 1536, height: 1024, saveKey: 'balik.gallery.v1',
+      items: [
+        {id: 'mug', name: 'Hrnek', x: 684, y: 650, hitSize: 56},
+        {id: 'key', name: 'Klíč', x: 108, y: 925, hitSize: 58},
+        {id: 'umbrella', name: 'Deštník', x: 1506, y: 600, hitSize: 66},
+        {id: 'glasses', name: 'Brýle', x: 1258, y: 396, hitSize: 54},
+        {id: 'sock', name: 'Ponožka', x: 1102, y: 885, hitSize: 60},
+        {id: 'spoon', name: 'Lžíce', x: 248, y: 496, hitSize: 58},
+        {id: 'toothbrush', name: 'Zubní kartáček', x: 1302, y: 784, hitSize: 58},
+      ]
+    },
+    {
+      id: 'station', title: 'Čekárna za deště', src: 'art/station.webp',
+      description: 'Noční nádraží s čekajícími cestujícími, zavazadly a vlakem v dešti.',
+      width: 1024, height: 1536, saveKey: 'balik.gallery.station.v1',
+      items: [
+        {id: 'apple', name: 'Jablko', x: 140, y: 549, hitSize: 55},
+        {id: 'newspaper', name: 'Noviny', x: 902, y: 607, hitSize: 83},
+        {id: 'scarf', name: 'Šála', x: 182, y: 815, hitSize: 140},
+        {id: 'thermos', name: 'Termoska', x: 671, y: 849, hitSize: 96},
+        {id: 'glove', name: 'Rukavice', x: 147, y: 1420, hitSize: 98},
+        {id: 'locomotive', name: 'Vláček', x: 505, y: 1210, hitSize: 76},
+        {id: 'headphones', name: 'Sluchátka', x: 922, y: 1154, hitSize: 126},
+      ]
+    },
   ];
-  const saveKey = 'balik.gallery.v1';
   const run = balikProgress.load()?.run;
   const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
   const camera = {x: 0, y: 0, scale: 1, width: 0, height: 0, min: 1, max: 1};
-  let found = readFinds();
+  let active = paintings[0];
+  let rewardClaimed = ['carrying', 'installed'].includes(balikProgress.checkpoint('7'));
+  let imageRequest = 0;
   let drag;
   let returnTimer;
 
@@ -44,22 +68,22 @@
     onTravel: () => find('#office-preview').showModal()
   });
 
-  function readFinds() {
+  function readFinds(painting) {
     if (run) {
       try {
-        const saved = JSON.parse(localStorage.getItem(saveKey));
+        const saved = JSON.parse(localStorage.getItem(painting.saveKey));
         if (saved?.run === run && Array.isArray(saved.found)) {
-          return new Set(items.filter(item => saved.found.includes(item.id)).map(item => item.id));
+          return new Set(painting.items.filter(item => saved.found.includes(item.id)).map(item => item.id));
         }
       } catch {}
     }
     return new Set();
   }
 
-  function saveFinds() {
+  function saveFinds(painting) {
     if (!run || balikProgress.load()?.run !== run) return;
     try {
-      localStorage.setItem(saveKey, JSON.stringify({run, found: [...found]}));
+      localStorage.setItem(painting.saveKey, JSON.stringify({run, found: [...painting.found]}));
     } catch {}
   }
 
@@ -71,28 +95,33 @@
     return img;
   }
 
-  for (const item of items) {
-    const target = document.createElement('button');
-    target.type = 'button';
-    target.className = 'gallery-target';
-    target.dataset.item = item.id;
-    target.setAttribute('aria-label', item.name);
-    target.style.left = item.x + 'px';
-    target.style.top = item.y + 'px';
-    target.style.setProperty('--target-size', item.hitSize + 'px');
-    target.addEventListener('click', event => {
-      if (event.detail === 0) discover(item);
-    });
-    const slot = document.createElement('li');
-    slot.title = item.name;
-    slot.append(icon(item));
-    canvas.append(target);
-    tray.append(slot);
-    item.target = target;
-    item.slot = slot;
+  function placeItems() {
+    canvas.replaceChildren(picture);
+    tray.replaceChildren();
+    for (const item of active.items) {
+      const target = document.createElement('button');
+      target.type = 'button';
+      target.className = 'gallery-target';
+      target.dataset.item = item.id;
+      target.setAttribute('aria-label', item.name);
+      target.style.left = item.x + 'px';
+      target.style.top = item.y + 'px';
+      target.style.setProperty('--target-size', item.hitSize + 'px');
+      target.addEventListener('click', event => {
+        if (event.detail === 0) discover(item);
+      });
+      const slot = document.createElement('li');
+      slot.title = item.name;
+      slot.append(icon(item));
+      canvas.append(target);
+      tray.append(slot);
+      item.target = target;
+      item.slot = slot;
+    }
   }
 
   function renderFinds() {
+    const {items, found} = active;
     for (const {id, name, target, slot} of items) {
       const done = found.has(id);
       target.disabled = done;
@@ -106,38 +135,45 @@
     returnButton.hidden = !finished;
   }
 
-  function showStory(phase, focus = false) {
+  function showStory(focus = false) {
     clearTimeout(returnTimer);
+    imageRequest++;
+    const prize = !rewardClaimed && paintings.some(painting => painting.found.size === painting.items.length);
     story.hidden = false;
     search.hidden = true;
-    begin.hidden = phase !== 'intro';
-    collect.hidden = phase !== 'prize';
-    lift.hidden = phase !== 'complete';
-    begin.textContent = found.size ? 'Vrátit se k obrazu' : 'Prohlédnout obraz';
-    const line = phase === 'prize'
+    choices.hidden = prize;
+    collect.hidden = !prize;
+    lift.hidden = !rewardClaimed;
+    for (const {button, found, items} of paintings) {
+      const progress = button.querySelector('small');
+      progress.hidden = found.size === 0;
+      progress.textContent = found.size + ' / ' + items.length;
+    }
+    const line = prize
       ? '„Všech sedm! Vsadím se, že sis cestou všiml i něčeho dalšího. Tady máš tlačítko do kanceláří.“'
-      : phase === 'complete' ? '„Na ochozu se klidně zdrž. Kanceláře jsou výtahem o patro výš.“' : beginning;
+      : rewardClaimed ? '„Klidně si prohlédni i druhý obraz. Kanceláře jsou výtahem o patro výš.“' : beginning;
     if (curator.textContent !== line) curator.textContent = line;
-    if (focus) (phase === 'prize' ? collect : phase === 'complete' ? lift : begin).focus({preventScroll: true});
+    if (focus) (prize ? collect : active.button).focus({preventScroll: true});
   }
 
   function discover(item) {
-    if (search.hidden || found.has(item.id)) return;
+    const {items, found} = active;
+    if (search.hidden || canvas.hidden || found.has(item.id)) return;
     found.add(item.id);
-    saveFinds();
+    saveFinds(active);
     renderFinds();
     announcement.textContent = item.name + ' — nalezeno. ' + count.textContent + '.';
     galleryAudio.cue(found.size === items.length ? 'win' : 'find');
     if (found.size === items.length) {
       returnTimer = setTimeout(() => {
-        if (!document.hidden && !document.querySelector('dialog[open]')) showStory('prize', true);
+        if (!document.hidden && !document.querySelector('dialog[open]')) showStory(true);
       }, 1200);
     }
   }
 
   function applyCamera() {
-    const width = picture.width * camera.scale;
-    const height = picture.height * camera.scale;
+    const width = active.width * camera.scale;
+    const height = active.height * camera.scale;
     camera.x = width < camera.width ? (camera.width - width) / 2 : clamp(camera.x, camera.width - width, 0);
     camera.y = height < camera.height ? (camera.height - height) / 2 : clamp(camera.y, camera.height - height, 0);
     canvas.style.transform = 'translate(' + camera.x + 'px, ' + camera.y + 'px) scale(' + camera.scale + ')';
@@ -147,17 +183,17 @@
 
   function resizeCamera(initial = false) {
     if (search.hidden || !viewport.clientWidth || !viewport.clientHeight) return;
-    const centerX = initial ? picture.width / 2 : (camera.width / 2 - camera.x) / camera.scale;
-    const centerY = initial ? picture.height / 2 : (camera.height / 2 - camera.y) / camera.scale;
+    const centerX = initial ? active.width / 2 : (camera.width / 2 - camera.x) / camera.scale;
+    const centerY = initial ? active.height / 2 : (camera.height / 2 - camera.y) / camera.scale;
     camera.width = viewport.clientWidth;
     camera.height = viewport.clientHeight;
-    const horizontal = camera.width / picture.width;
-    const vertical = camera.height / picture.height;
+    const horizontal = camera.width / active.width;
+    const vertical = camera.height / active.height;
     camera.min = Math.min(horizontal, vertical);
     const fill = Math.max(horizontal, vertical);
     camera.max = Math.max(1.1, fill * 1.6, camera.min * 4.15);
-    camera.scale = initial ? Math.min(Math.max(fill, camera.min * 1.45), camera.max)
-      : clamp(camera.scale, camera.min, camera.max);
+    const entryScale = active.width < active.height ? camera.min : Math.max(fill, camera.min * 1.45);
+    camera.scale = clamp(initial ? entryScale : camera.scale, camera.min, camera.max);
     camera.x = camera.width / 2 - centerX * camera.scale;
     camera.y = camera.height / 2 - centerY * camera.scale;
     applyCamera();
@@ -203,7 +239,7 @@
     viewport.classList.remove('is-dragging');
     if (!tap) return;
     const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('.gallery-target');
-    const item = items.find(item => item.target === target);
+    const item = active.items.find(item => item.target === target);
     if (item) discover(item);
   }
 
@@ -226,7 +262,7 @@
   });
 
   viewport.addEventListener('focusin', event => {
-    const item = items.find(item => item.target === event.target);
+    const item = active.items.find(item => item.target === event.target);
     if (!item || !event.target.matches(':focus-visible')) return;
     const x = camera.x + item.x * camera.scale;
     const y = camera.y + item.y * camera.scale;
@@ -239,31 +275,59 @@
   minus.addEventListener('click', () => zoom(1 / 1.29));
   new ResizeObserver(() => resizeCamera()).observe(viewport);
 
-  begin.addEventListener('click', () => {
+  function openPainting(painting) {
+    active = painting;
+    const request = ++imageRequest;
+    title.textContent = painting.title;
+    picture.width = painting.width;
+    picture.height = painting.height;
+    picture.alt = painting.description;
+    canvas.hidden = true;
+    loading.hidden = false;
+    loading.textContent = 'Načítám obraz…';
+    announcement.textContent = '';
+    placeItems();
+    renderFinds();
     story.hidden = true;
     search.hidden = false;
     resizeCamera(true);
     viewport.focus({preventScroll: true});
     galleryAudio.cue('click');
-  });
-  returnButton.addEventListener('click', () => showStory('prize', true));
+    picture.src = painting.src;
+    picture.decode().then(() => {
+      if (imageRequest !== request) return;
+      canvas.hidden = false;
+      loading.hidden = true;
+    }).catch(() => {
+      if (imageRequest === request) loading.textContent = 'Obraz se nepodařilo načíst. Zkus ho otevřít znovu.';
+    });
+  }
+
+  for (const painting of paintings) {
+    painting.found = readFinds(painting);
+    painting.button = choices.querySelector('[data-painting="' + painting.id + '"]');
+    painting.button.addEventListener('click', () => openPainting(painting));
+  }
+  for (const button of [returnButton, find('#gallery-back')]) {
+    button.addEventListener('click', () => showStory(true));
+  }
   collect.addEventListener('click', () => {
     balikProgress.collect('7');
+    rewardClaimed = true;
     galleryAudio.cue('click');
-    showStory('complete', true);
+    showStory(true);
+    lift.focus({preventScroll: true});
   });
   lift.addEventListener('click', () => elevator.open());
   find('#reset').addEventListener('click', () => {
-    found.clear();
-    saveFinds();
-    renderFinds();
+    for (const painting of paintings) {
+      painting.found.clear();
+      saveFinds(painting);
+    }
     announcement.textContent = '';
     elevator.reset();
-    showStory('intro', true);
+    showStory(true);
   });
 
-  renderFinds();
-  const checkpoint = balikProgress.checkpoint('7');
-  showStory(['carrying', 'installed'].includes(checkpoint) ? 'complete'
-    : found.size === items.length ? 'prize' : 'intro');
+  showStory();
 })();

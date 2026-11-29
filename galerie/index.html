@@ -15,13 +15,12 @@
   <link rel="stylesheet" href="../assets/game-name.css?v=2">
   <link rel="stylesheet" href="../assets/balik-ui.css?v=6">
   <link rel="stylesheet" href="../assets/elevator.css?v=2">
-  <link rel="stylesheet" href="gallery.css?v=2">
-  <link rel="preload" as="image" href="art/garden.webp?v=2">
+  <link rel="stylesheet" href="gallery.css?v=3">
   <script src="../assets/game-name.js" defer></script>
   <script src="../assets/balik-sound.js?v=4" defer></script>
   <script src="../assets/elevator.js?v=8" defer></script>
   <script src="audio.js?v=1" defer></script>
-  <script src="gallery.js?v=2" defer></script>
+  <script src="gallery.js?v=3" defer></script>
   <script src="../assets/balik-menu.js?v=8" defer></script>
 </head>
 <body>
@@ -49,9 +48,18 @@
       <div class="gallery-reading">
         <div class="gallery-dialogue">
           <h2>Kurátorka</h2>
-          <p id="curator-line" role="status" data-dialogue-voice="receptionist">„Všichni se na obrazy koukají. Málokdo se na ně opravdu dívá. Zkus to. Na tomhle je schovaných sedm obyčejných věcí.“</p>
+          <p id="curator-line" role="status" data-dialogue-voice="receptionist">„Všichni se na obrazy koukají. Málokdo se na ně opravdu dívá. Vyber si obraz a najdi v něm sedm obyčejných věcí.“</p>
         </div>
-        <button class="gallery-action gallery-primary balik-forward" id="gallery-begin" type="button">Prohlédnout obraz</button>
+        <div class="gallery-choices" id="gallery-choices" role="group" aria-label="Výběr obrazu">
+          <button class="gallery-choice" type="button" data-painting="garden">
+            <img src="art/garden-preview.webp" alt="" width="420" height="280">
+            <span>Slavnost v zahradě</span><small hidden></small>
+          </button>
+          <button class="gallery-choice" type="button" data-painting="station">
+            <img src="art/station-preview.webp" alt="" width="280" height="420">
+            <span>Čekárna za deště</span><small hidden></small>
+          </button>
+        </div>
         <button class="gallery-action gallery-primary" id="gallery-collect" type="button" hidden><span class="gallery-token" aria-hidden="true">8</span> Převzít tlačítko 8</button>
         <button class="gallery-action gallery-primary balik-forward" id="gallery-lift" type="button" hidden>Nastoupit do výtahu</button>
       </div>
@@ -59,22 +67,26 @@
 
     <section class="gallery-search" id="gallery-search" aria-labelledby="gallery-title" hidden>
       <div class="gallery-bar">
-        <div>
-          <h2 id="gallery-title">Slavnost v zahradě</h2>
-          <span id="gallery-count">Nalezeno 0 / 7</span>
+        <div class="gallery-heading">
+          <button type="button" class="gallery-control" id="gallery-back" aria-label="Zpět k obrazům">←</button>
+          <div>
+            <h2 id="gallery-title"></h2>
+            <span id="gallery-count"></span>
+          </div>
         </div>
         <div class="gallery-zoom" role="group" aria-label="Přiblížení obrazu">
-          <button type="button" id="gallery-minus" aria-label="Oddálit obraz">−</button>
-          <button type="button" id="gallery-plus" aria-label="Přiblížit obraz">+</button>
+          <button type="button" class="gallery-control" id="gallery-minus" aria-label="Oddálit obraz">−</button>
+          <button type="button" class="gallery-control" id="gallery-plus" aria-label="Přiblížit obraz">+</button>
         </div>
       </div>
-      <div class="gallery-viewport" id="gallery-viewport" role="group" tabindex="0" aria-label="Obraz hotelové slavnosti" aria-describedby="gallery-guide">
-        <div class="gallery-canvas" id="gallery-canvas">
-          <img class="gallery-painting" src="art/garden.webp?v=2" width="1536" height="1024" alt="Rušná slavnost v hotelové zahradě s kašnou, hudbou a hrami." draggable="false">
+      <div class="gallery-viewport" id="gallery-viewport" role="group" tabindex="0" aria-labelledby="gallery-title" aria-describedby="gallery-guide">
+        <p class="gallery-load" id="gallery-load" role="status" hidden></p>
+        <div class="gallery-canvas" id="gallery-canvas" hidden>
+          <img class="gallery-painting" alt="" draggable="false">
         </div>
       </div>
       <ol class="gallery-tray" id="gallery-tray" aria-label="Hledané předměty"></ol>
-      <p class="gallery-guide" id="gallery-guide">Posouvej obraz. Až něco najdeš, klepni na to.</p>
+      <p class="gallery-guide" id="gallery-guide">Klepni na nalezenou věc. Obraz můžeš přiblížit a posouvat.</p>
       <p class="gallery-announcement" id="gallery-announcement" role="status"></p>
       <button class="gallery-action gallery-primary balik-forward" id="gallery-return" type="button" hidden>Zpět ke kurátorce</button>
     </section>
