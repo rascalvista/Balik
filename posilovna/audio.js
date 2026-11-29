@@ -7,17 +7,17 @@ const gymAudio = (() => {
   let context;
   let mixer;
   let source;
-  let request = 0;
+  let transport;
   let scene = 'room';
   let cabinBuffer;
 
   function stop() {
-    request++;
+    transport = undefined;
     source?.stop();
     source = undefined;
   }
 
-  function connect(buffer, delay, offset, level) {
+  function connect(buffer, when, offset, level) {
     source = context.createBufferSource();
     const gain = context.createGain();
     source.buffer = buffer;
@@ -25,7 +25,7 @@ const gymAudio = (() => {
     gain.gain.value = level;
     source.connect(gain).connect(mixer.music);
     source.onended = () => gain.disconnect();
-    source.start(context.currentTime + delay, offset);
+    source.start(when, offset);
   }
 
   function syncCabin() {
@@ -38,7 +38,7 @@ const gymAudio = (() => {
       .then(buffer => context.decodeAudioData(buffer))
       .catch(() => { cabinBuffer = undefined; });
     cabinBuffer.then(buffer => {
-      if (buffer && scene === 'cabin' && balikSound.isPageActive() && !source) connect(buffer, 0, 0, .28);
+      if (buffer && scene === 'cabin' && balikSound.isPageActive() && !source) connect(buffer, context.currentTime, 0, .28);
     });
   }
 
@@ -87,17 +87,43 @@ const gymAudio = (() => {
     return buffer;
   }
 
-  function play(bpm, startAt) {
+  function audibleTime(now) {
+    const stamp = context.getOutputTimestamp?.();
+    if (stamp?.performanceTime > 0 && Number.isFinite(stamp.contextTime)) {
+      return Math.min(context.currentTime, stamp.contextTime + (now - stamp.performanceTime) / 1000);
+    }
+    return context.currentTime - (context.baseLatency ?? 0) - (context.outputLatency ?? 0);
+  }
+
+  function position(now = performance.now()) {
+    if (!transport) return 0;
+    const {wallOrigin, audioOrigin} = transport;
+    if (audioOrigin === undefined) return now - wallOrigin;
+    if (context.state === 'running') {
+      transport.position = Math.max(transport.position, (audibleTime(now) - audioOrigin) * 1000);
+    }
+    return transport.position;
+  }
+
+  function play(bpm, from) {
+    const wallOrigin = performance.now() - from;
     unlock();
-    if (!context || scene !== 'room') return;
     stop();
-    const ticket = request;
+    const clock = {wallOrigin, position: from};
+    transport = clock;
+    if (!context || scene !== 'room') return;
     const track = workoutTrack(bpm);
     const ready = context.state === 'running' ? Promise.resolve() : context.resume();
     ready.then(() => {
-      if (ticket !== request || scene !== 'room' || !balikSound.isPageActive()) return;
-      const until = (startAt - performance.now()) / 1000;
-      connect(track, Math.max(0, until), Math.max(0, -until) % track.duration, .54);
+      if (transport !== clock || scene !== 'room' || !balikSound.isPageActive()) return;
+      const now = performance.now();
+      const elapsed = position(now);
+      // Anchor the dots to the same output clock and offset as the backing track.
+      const offset = Math.max(0, elapsed) / 1000;
+      const when = Math.max(audibleTime(now) + Math.max(0, -elapsed) / 1000, context.currentTime + .015);
+      connect(track, when, offset % track.duration, .54);
+      clock.position = elapsed;
+      clock.audioOrigin = when - offset;
     }).catch(() => {});
   }
 
@@ -129,5 +155,5 @@ const gymAudio = (() => {
   });
   balikSound.bindSpeaker(document.querySelector('#sound-toggle'));
 
-  return {play, stop, cue};
+  return {play, position, stop, cue};
 })();

@@ -89,22 +89,23 @@ body {
   position: relative;
   isolation: isolate;
   aspect-ratio: 3 / 2;
-  background: #292823 url("art/studio.webp") center / 100% 100% no-repeat;
+  background: #292823 url("art/studio.webp?v=2") center / 100% 100% no-repeat;
 }
 
 .gym-pad {
   position: absolute;
   z-index: 2;
   left: var(--left-pad);
-  top: 43.9%;
+  top: 51.2%;
   width: 14.7%;
+  height: 34.3%;
   min-width: 44px;
   min-height: 44px;
   padding: 0;
-  aspect-ratio: 1;
+  aspect-ratio: auto;
   transform: translate(-50%, -50%);
   border: 1px solid transparent;
-  border-radius: 50%;
+  border-radius: 30%;
   background: transparent;
   cursor: pointer;
 }
@@ -113,8 +114,8 @@ body {
 .gym-pad::after {
   content: "";
   position: absolute;
-  inset: 12%;
-  border-radius: 50%;
+  inset: 4% 24%;
+  border-radius: 40% / 14%;
   pointer-events: none;
 }
 .gym-pad.is-hit::after { background: #b8f39774; box-shadow: 0 0 16px #d4ffb2; }

@@ -88,10 +88,10 @@
     });
   }
 
-  function showNotes(now) {
+  function showNotes(position) {
     const leadTime = 3 * round.beat;
     for (let index = round.index; index < round.notes.length; index++) {
-      const remaining = due(index) - now;
+      const remaining = due(index) - position;
       if (remaining > leadTime) break;
       const note = round.notes[index];
       note.style.setProperty('--travel', `${100 * (1 - remaining / leadTime)}%`);
@@ -101,7 +101,7 @@
   }
 
   function due(index = round.index) {
-    return round.startAt + (index + Math.floor(index / 4)) * round.beat;
+    return (index + Math.floor(index / 4)) * round.beat;
   }
 
   function finish() {
@@ -143,17 +143,19 @@
     if (round.index === chart.targets.length) finish();
   }
 
-  function expire(now) {
-    while (phase === 'active' && now > due() + chart.tolerance) grade(now, false, 'Pozdě');
+  function expire(position, now) {
+    while (phase === 'active' && position > due() + chart.tolerance) grade(now, false, 'Pozdě');
   }
 
-  function update(now) {
+  function update() {
     if (phase !== 'active') return;
     if (blocked()) {
       pauseRound();
       return;
     }
-    const untilStart = round.startAt - now;
+    const now = performance.now();
+    const position = gymAudio.position(now);
+    const untilStart = -position;
     countdown.hidden = untilStart <= 0;
     if (untilStart > 0) {
       const count = Math.ceil(untilStart / round.beat);
@@ -162,9 +164,9 @@
         gymAudio.cue('count');
       }
     }
-    expire(now);
+    expire(position, now);
     if (phase !== 'active') return;
-    showNotes(now);
+    showNotes(position);
     showFeedback(now);
     frame = requestAnimationFrame(update);
   }
@@ -172,9 +174,10 @@
   function strike(lane) {
     if (phase !== 'active' || blocked()) return;
     const now = performance.now();
-    expire(now);
+    const position = gymAudio.position(now);
+    expire(position, now);
     if (phase !== 'active') return;
-    const distance = Math.abs(due() - now);
+    const distance = Math.abs(due() - position);
     if (distance > chart.tolerance) return;
     const hit = lane === chart.targets[round.index];
     grade(now, hit, hit ? (distance < 82 ? 'Přesně!' : 'Zásah') : 'Vedle', lane);
@@ -182,25 +185,24 @@
 
   function pauseRound() {
     if (phase !== 'active') return;
-    round.pausedAt = performance.now();
+    round.pausedAt = gymAudio.position();
+    showNotes(round.pausedAt);
     phase = 'paused';
     cancelAnimationFrame(frame);
     gymAudio.stop();
     countdown.hidden = true;
     result = undefined;
-    showFeedback(round.pausedAt);
+    showFeedback(performance.now());
     speak('Trénink je pozastavený.');
     showControls();
   }
 
   function startRound() {
     if (blocked() || (phase !== 'ready' && phase !== 'paused')) return;
-    const now = performance.now();
-    if (phase === 'paused') {
-      round.startAt += now - round.pausedAt;
-    } else {
+    const resuming = phase === 'paused';
+    if (!resuming) {
       const beat = 60000 / chart.bpm;
-      round = {beat, startAt: now + beat * 3, index: 0, hits: 0, notes: makeNotes()};
+      round = {beat, index: 0, hits: 0, notes: makeNotes()};
     }
     countdown.textContent = '';
     result = undefined;
@@ -208,7 +210,7 @@
     speak(chart === practice ? help : 'Klepni, jakmile puntík dorazí k čáře. Stačí 11 ze 16 zásahů.');
     showScore();
     showControls();
-    gymAudio.play(chart.bpm, round.startAt);
+    gymAudio.play(chart.bpm, resuming ? round.pausedAt : -round.beat * 3);
     frame = requestAnimationFrame(update);
   }
 
