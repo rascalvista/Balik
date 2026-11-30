@@ -41,6 +41,7 @@ body {
 }
 .office-room {
   --courier-left: 29%;
+  --courier-bottom: 24.7%;
   position: relative;
   aspect-ratio: 3 / 2;
   overflow: hidden;
@@ -64,7 +65,7 @@ body {
   content: "";
   position: absolute;
   left: var(--courier-left);
-  bottom: 7%;
+  bottom: calc(var(--courier-bottom) - 1%);
   width: 14%;
   height: 3%;
   transform: translateX(-50%);
@@ -75,8 +76,8 @@ body {
   position: absolute;
   z-index: 1;
   left: var(--courier-left);
-  bottom: 8%;
-  height: 54%;
+  bottom: var(--courier-bottom);
+  height: 53.2%;
   width: auto;
   transform: translateX(-50%);
   filter: drop-shadow(0 1px 2px #1a101072);
