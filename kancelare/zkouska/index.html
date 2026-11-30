@@ -81,7 +81,7 @@
   .card button { min-height: 44px; padding: 4px 13px; border: 1px solid #db9f6b; border-radius: 7px; color: #392428; background: #edbe85; }
   .card .resume { color: #f7e3bb; background: #312e3d; }
   .controls {
-    --wheel-size: clamp(74px, 23vw, 97px);
+    --wheel-size: clamp(111px, 34.5vw, 145.5px);
     grid-area: controls;
     display: grid;
     grid-template-columns: var(--wheel-size) minmax(0, 1fr) auto;
@@ -133,7 +133,16 @@
   @media (orientation: landscape) {
     .game { grid-template: "board hud" auto "board controls" minmax(0, 1fr) / minmax(0, 1fr) clamp(254px, 41%, 480px); }
     .board { place-items: stretch end; }
-    .controls { align-self: end; border-left: 2px solid #ae7f54; gap: 9px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+    .controls {
+      grid-template: "wheel pressure" auto "wheel fire" minmax(44px, 1fr) / var(--wheel-size) minmax(0, 1fr);
+      align-self: end;
+      border-left: 2px solid #ae7f54;
+      gap: 9px;
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+    .wheel { grid-area: wheel; }
+    .pressure { grid-area: pressure; }
+    #fire { grid-area: fire; align-self: end; width: min(100%, clamp(54px, 17vw, 76px)); }
   }
 </style>
 </head>
@@ -186,7 +195,7 @@ const PIVOT_X = W / 2;
 const SPEED = 350;
 const SHOTS_PER_DROP = 8;
 const MAX_DEG = 80;
-const STEERING_RATIO = 3;
+const STEERING_RATIO = 1.5;
 
 const byId = id => document.getElementById(id);
 const view = byId('view');
