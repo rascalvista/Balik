@@ -22,12 +22,13 @@
   const shootButton = byId('arcade-shoot');
   const leftButton = byId('arcade-left');
   const rightButton = byId('arcade-right');
-  const targetScore = 720;
+  const wheel = byId('arcade-wheel');
+  const targetScore = 1000;
   const shotLimit = 5;
-  const saveKey = 'balik.office.v2';
+  const saveKey = 'balik.office.v3';
   const playerRun = balikProgress.load()?.run ?? 'preview';
   const geometry = officeBubbles;
-  const {palette, bubble, field, launcher} = officeCabinet;
+  const {palette, bubble, field, launcher, nextBubble, dragons, dragonArt} = officeCabinet;
   const center = geometry.width / 2;
   const maxAngle = 1.21;
   const aimStep = .055;
@@ -37,13 +38,16 @@
     onPress: () => officeAudio.cue('click'),
     onTravel: () => byId('security-preview').showModal()
   });
-  let best = readBest(saveKey);
-  const legacyBest = readBest('balik.office.v1');
+  const previousBest = readBest('balik.office.v2');
+  const firstBest = readBest('balik.office.v1');
+  let best = Math.max(readBest(saveKey), previousBest);
+  const earnedScore = Math.max(previousBest > 720 ? previousBest : 0, firstBest > 240 ? firstBest : 0);
   let rewardClaimed = ['carrying', 'installed'].includes(balikProgress.checkpoint('8'));
   let round;
   let frame;
   let aim = 0;
   let held;
+  let turning;
   let repeatFrame;
   let floor;
   let launcherY;
@@ -64,11 +68,12 @@
   }
 
   function qualifyingScore() {
-    return Math.max(best > targetScore ? best : 0, legacyBest > 240 ? legacyBest : 0);
+    return Math.max(best > targetScore ? best : 0, earnedScore);
   }
 
   function showOffice(focus = false) {
     stopHolding();
+    stopTurning();
     cancelAnimationFrame(frame);
     round = undefined;
     arcade.hidden = true;
@@ -105,6 +110,7 @@
 
   function draw(now = performance.now()) {
     if (!round) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(backdrop, 0, 0);
     if (round.shots === shotLimit - 1) {
       ctx.fillStyle = '#ff796e';
@@ -124,18 +130,12 @@
       bubble(ctx, cell.color, x, y);
     }
 
-    launcher(ctx, center, launcherY, aim, geometry.width);
-    if (round.next) {
-      ctx.fillStyle = '#111c26';
-      ctx.fillRect(geometry.width - 89, launcherY - 27, 69, 69);
-      ctx.strokeStyle = '#528780';
-      ctx.strokeRect(geometry.width - 89, launcherY - 27, 69, 69);
-      ctx.font = 'bold 15px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#c7efdc';
-      ctx.fillText('DALŠÍ', geometry.width - 55, launcherY - 10);
-      bubble(ctx, round.next, geometry.width - 55, launcherY + 15, 37);
-    }
+    launcher(ctx, center, launcherY, aim);
+    const spark = round.effects[0];
+    const cheer = spark ? Math.max(0, Math.sin(Math.min(1, (now - spark.started) / 350) * Math.PI)) : 0;
+    const recoil = round.flight ? Math.max(0, 1 - (now - round.flight.started) / 180) : 0;
+    dragons(ctx, launcherY, cheer, recoil, geometry.width);
+    if (round.next) nextBubble(ctx, round.next, geometry.width - 62, launcherY - 21);
     if (round.flight) {
       const spot = round.flight.path[round.flight.index];
       bubble(ctx, round.color, spot.x, spot.y);
@@ -149,11 +149,22 @@
       if (spark.drop) {
         bubble(ctx, spark.color, spark.x, spark.y + 155 * elapsed ** 2, 44 - 9 * elapsed);
       } else {
-        ctx.fillStyle = palette[spark.color].shades[4];
+        const {shades} = palette[spark.color];
+        if (elapsed < .55) {
+          ctx.strokeStyle = shades[3];
+          ctx.lineWidth = 3;
+          for (const side of [0, Math.PI]) {
+            ctx.beginPath();
+            const opening = elapsed * Math.PI * .7;
+            ctx.arc(spark.x, spark.y, 16 + 21 * elapsed, side + opening, side + Math.PI - opening);
+            ctx.stroke();
+          }
+        }
         for (let i = 0; i < 8; i++) {
           const angle = i * Math.PI / 4;
-          const distance = 10 + 33 * elapsed;
-          const size = i % 2 ? 4 : 6;
+          const distance = 14 + 37 * elapsed;
+          const size = i % 2 ? 3 : 5;
+          ctx.fillStyle = shades[i % 2 ? 3 : 4];
           ctx.fillRect(Math.round(spark.x + Math.sin(angle) * distance), Math.round(spark.y + Math.cos(angle) * distance), size, size);
         }
       }
@@ -163,6 +174,10 @@
 
   function setAim(angle) {
     aim = Math.max(-maxAngle, Math.min(maxAngle, angle));
+    const degrees = Math.round(aim * 180 / Math.PI);
+    wheel.style.setProperty('--rotation', aim + 'rad');
+    wheel.setAttribute('aria-valuenow', degrees);
+    wheel.setAttribute('aria-valuetext', degrees ? Math.abs(degrees) + '° ' + (degrees < 0 ? 'doleva' : 'doprava') : 'Rovně');
     if (!round.flight) draw();
   }
 
@@ -193,6 +208,8 @@
     remainingValue.textContent = remaining;
     shootButton.disabled = Boolean(round.flight || round.finished);
     leftButton.disabled = rightButton.disabled = round.finished;
+    wheel.setAttribute('aria-disabled', String(round.finished));
+    wheel.tabIndex = round.finished ? -1 : 0;
     const label = round.color && round.next ? 'Připravená bublina ' + palette[round.color].name +
       '. Další bublina ' + palette[round.next].name + '.' : 'Hrací plocha bublin';
     canvas.setAttribute('aria-label', label);
@@ -200,9 +217,9 @@
 
   function startRound() {
     stopHolding();
+    stopTurning();
     cancelAnimationFrame(frame);
     round = {board: geometry.start(), phase: 0, score: 0, shots: 0, effects: [], bag: [], finished: false};
-    aim = 0;
     queueColors();
     story.hidden = true;
     arcade.hidden = false;
@@ -212,11 +229,13 @@
     officeAudio.stage('arcade');
     syncHud();
     sizeField();
+    setAim(0);
     canvas.focus({preventScroll: true});
   }
 
   function finish(won) {
     stopHolding();
+    stopTurning();
     round.finished = true;
     rememberBest(round.score);
     syncHud();
@@ -238,7 +257,7 @@
     const {popped, dropped} = geometry.settle(round.board, round.phase, slot, round.color);
     round.shots++;
     if (popped.length) {
-      const points = 10 * popped.length + 15 * dropped.length + (round.board.size ? 0 : 350);
+      const points = 10 * popped.length + 15 * dropped.length + (round.board.size ? 0 : 500);
       round.score += points;
       round.effects.push(...popped.map(cell => ({...geometry.point(cell, round.phase), color: cell.color, started: now, duration: 280})),
         ...dropped.map(cell => ({...geometry.point(cell, round.phase), color: cell.color, drop: true, started: now, duration: 490})));
@@ -247,6 +266,13 @@
       if (round.score > targetScore) {
         finish(true);
         return;
+      }
+      if (!round.board.size) {
+        round.board = geometry.start();
+        round.phase = 0;
+        round.shots = 0;
+        round.bag = [];
+        status.textContent = 'Plocha vyčištěna. Plus ' + points + ' bodů. Další várka bublin.';
       }
     } else {
       status.textContent = 'Bublina přichycená.';
@@ -314,6 +340,7 @@
   function holdAim(button, direction, trigger) {
     if (!active()) return;
     stopHolding();
+    stopTurning();
     setAim(aim + direction * aimStep);
     held = {button, direction, trigger, at: performance.now() + 160};
     button.classList.add('is-held');
@@ -336,18 +363,59 @@
     });
   }
 
+  function wheelAngle(event) {
+    const bounds = wheel.getBoundingClientRect();
+    const x = event.clientX - bounds.left - bounds.width / 2;
+    const y = event.clientY - bounds.top - bounds.height / 2;
+    return Math.hypot(x, y) < bounds.width * .15 ? undefined : Math.atan2(y, x);
+  }
+
+  function stopTurning(pointerId = turning?.id) {
+    if (!turning || turning.id !== pointerId) return;
+    turning = undefined;
+    wheel.classList.remove('is-turning');
+    if (wheel.hasPointerCapture(pointerId)) wheel.releasePointerCapture(pointerId);
+  }
+
+  wheel.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || !active() || turning) return;
+    stopHolding();
+    turning = {id: event.pointerId, angle: wheelAngle(event)};
+    wheel.setPointerCapture(event.pointerId);
+    wheel.classList.add('is-turning');
+  });
+  wheel.addEventListener('pointermove', event => {
+    if (!active() || turning?.id !== event.pointerId) return;
+    const angle = wheelAngle(event);
+    if (angle !== undefined && turning.angle !== undefined) {
+      const delta = angle - turning.angle;
+      setAim(aim + Math.atan2(Math.sin(delta), Math.cos(delta)));
+    }
+    turning.angle = angle;
+  });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    wheel.addEventListener(type, event => stopTurning(event.pointerId));
+  }
+
   arcade.addEventListener('keydown', event => {
     if (!active()) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       if (!event.repeat) holdAim(event.key === 'ArrowLeft' ? leftButton : rightButton, event.key === 'ArrowLeft' ? -1 : 1, event.key);
+    } else if (event.target === wheel && (event.key === 'Home' || event.key === 'End')) {
+      setAim(event.key === 'Home' ? -maxAngle : maxAngle);
     } else if ((event.key === ' ' || event.key === 'Enter') && event.target === canvas) {
       if (!event.repeat) shoot();
     } else return;
     event.preventDefault();
   });
   window.addEventListener('keyup', event => { if (held?.trigger === event.key) stopHolding(); });
-  window.addEventListener('blur', stopHolding);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stopHolding(); });
+  function releaseAim() {
+    stopHolding();
+    stopTurning();
+  }
+  window.addEventListener('blur', releaseAim);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAim(); });
+  dragonArt.addEventListener('load', () => draw());
   new ResizeObserver(sizeField).observe(canvas);
 
   shootButton.addEventListener('click', shoot);
