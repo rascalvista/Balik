@@ -150,7 +150,7 @@ const officeCabinet = (() => {
   }
 
   const dragonArt = new Image();
-  dragonArt.src = 'art/arcade-drakes.webp?v=1';
+  dragonArt.src = 'art/arcade-drakes.webp?v=2';
 
   function dragons(pen, y, cheer, recoil, width) {
     if (!dragonArt.complete || !dragonArt.naturalWidth) return;

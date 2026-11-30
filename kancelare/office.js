@@ -20,8 +20,6 @@
   const pressure = byId('arcade-pressure');
   const remainingValue = byId('arcade-remaining');
   const shootButton = byId('arcade-shoot');
-  const leftButton = byId('arcade-left');
-  const rightButton = byId('arcade-right');
   const wheel = byId('arcade-wheel');
   const targetScore = 1000;
   const shotLimit = 5;
@@ -32,6 +30,8 @@
   const center = geometry.width / 2;
   const maxAngle = 1.21;
   const aimStep = .055;
+  const steeringRatio = 3;
+  const ballSize = geometry.radius * 2 + 4;
   const elevator = createElevatorPanel({
     floor: '8',
     destination: '9',
@@ -46,9 +46,7 @@
   let round;
   let frame;
   let aim = 0;
-  let held;
   let turning;
-  let repeatFrame;
   let floor;
   let launcherY;
 
@@ -72,7 +70,6 @@
   }
 
   function showOffice(focus = false) {
-    stopHolding();
     stopTurning();
     cancelAnimationFrame(frame);
     round = undefined;
@@ -102,10 +99,16 @@
       backdrop.width = geometry.width;
       floor = height - 123;
       launcherY = height - 68;
+      round.trajectory = undefined;
       ctx.imageSmoothingEnabled = false;
       field(backdrop.getContext('2d'), geometry.width, height, floor);
     }
     draw();
+  }
+
+  function trajectory() {
+    round.trajectory ??= geometry.trace(round.board, round.phase, aim, launcherY);
+    return round.trajectory;
   }
 
   function draw(now = performance.now()) {
@@ -118,16 +121,16 @@
     }
 
     if (!round.flight && !round.finished) {
-      for (let i = 0; i < 5; i++) {
-        const reach = 70 + i * 12;
-        ctx.fillStyle = i % 2 ? '#ffd28d' : '#e7fff2';
-        ctx.fillRect(Math.round(center + Math.sin(aim) * reach) - 2,
-          Math.round(launcherY - Math.cos(aim) * reach) - 2, 4, 4);
+      const {path} = trajectory();
+      for (let i = 23; i < path.length; i += 5) {
+        const {x, y} = path[i];
+        ctx.fillStyle = i % 2 ? '#f5e3b5' : '#cef6df';
+        ctx.fillRect(Math.round(x) - 2, Math.round(y) - 2, 4, 4);
       }
     }
     for (const cell of round.board.values()) {
       const {x, y} = geometry.point(cell, round.phase);
-      bubble(ctx, cell.color, x, y);
+      bubble(ctx, cell.color, x, y, ballSize);
     }
 
     launcher(ctx, center, launcherY, aim);
@@ -138,16 +141,16 @@
     if (round.next) nextBubble(ctx, round.next, geometry.width - 62, launcherY - 21);
     if (round.flight) {
       const spot = round.flight.path[round.flight.index];
-      bubble(ctx, round.color, spot.x, spot.y);
+      bubble(ctx, round.color, spot.x, spot.y, ballSize);
     } else if (round.color) {
-      bubble(ctx, round.color, center, launcherY);
+      bubble(ctx, round.color, center, launcherY, ballSize);
     }
     for (const spark of round.effects) {
       const elapsed = (now - spark.started) / spark.duration;
       if (elapsed >= 1) continue;
       ctx.globalAlpha = 1 - elapsed;
       if (spark.drop) {
-        bubble(ctx, spark.color, spark.x, spark.y + 155 * elapsed ** 2, 44 - 9 * elapsed);
+        bubble(ctx, spark.color, spark.x, spark.y + 155 * elapsed ** 2, ballSize - 9 * elapsed);
       } else {
         const {shades} = palette[spark.color];
         if (elapsed < .55) {
@@ -175,7 +178,8 @@
   function setAim(angle) {
     aim = Math.max(-maxAngle, Math.min(maxAngle, angle));
     const degrees = Math.round(aim * 180 / Math.PI);
-    wheel.style.setProperty('--rotation', aim + 'rad');
+    round.trajectory = undefined;
+    wheel.style.setProperty('--rotation', (aim * steeringRatio) + 'rad');
     wheel.setAttribute('aria-valuenow', degrees);
     wheel.setAttribute('aria-valuetext', degrees ? Math.abs(degrees) + '° ' + (degrees < 0 ? 'doleva' : 'doprava') : 'Rovně');
     if (!round.flight) draw();
@@ -207,7 +211,6 @@
     pressure.toggleAttribute('data-urgent', remaining === 1);
     remainingValue.textContent = remaining;
     shootButton.disabled = Boolean(round.flight || round.finished);
-    leftButton.disabled = rightButton.disabled = round.finished;
     wheel.setAttribute('aria-disabled', String(round.finished));
     wheel.tabIndex = round.finished ? -1 : 0;
     const label = round.color && round.next ? 'Připravená bublina ' + palette[round.color].name +
@@ -216,7 +219,6 @@
   }
 
   function startRound() {
-    stopHolding();
     stopTurning();
     cancelAnimationFrame(frame);
     round = {board: geometry.start(), phase: 0, score: 0, shots: 0, effects: [], bag: [], finished: false};
@@ -234,7 +236,6 @@
   }
 
   function finish(won) {
-    stopHolding();
     stopTurning();
     round.finished = true;
     rememberBest(round.score);
@@ -250,6 +251,7 @@
   function arrive(now) {
     const {slot} = round.flight;
     round.flight = undefined;
+    round.trajectory = undefined;
     if (!slot) {
       finish(false);
       return;
@@ -311,56 +313,11 @@
   function shoot() {
     if (!active() || round.flight) return;
     cancelAnimationFrame(frame);
-    const path = geometry.trace(round.board, round.phase, aim, launcherY);
-    round.flight = {...path, index: 0, started: performance.now(), speed: Math.max(.26, (path.path.length - 1) / 630)};
+    const {path, slot} = trajectory();
+    round.flight = {path, slot, index: 0, started: performance.now(), speed: Math.max(.26, (path.length - 1) / 630)};
     syncHud();
     officeAudio.cue('shoot');
     frame = requestAnimationFrame(tick);
-  }
-
-  function stopHolding() {
-    if (!held) return;
-    held.button.classList.remove('is-held');
-    held = undefined;
-    cancelAnimationFrame(repeatFrame);
-  }
-
-  function repeatAim(now) {
-    if (!active() || !held) {
-      stopHolding();
-      return;
-    }
-    if (now > held.at) {
-      setAim(aim + held.direction * Math.min(now - held.at, 50) * .00165);
-      held.at = now;
-    }
-    repeatFrame = requestAnimationFrame(repeatAim);
-  }
-
-  function holdAim(button, direction, trigger) {
-    if (!active()) return;
-    stopHolding();
-    stopTurning();
-    setAim(aim + direction * aimStep);
-    held = {button, direction, trigger, at: performance.now() + 160};
-    button.classList.add('is-held');
-    repeatFrame = requestAnimationFrame(repeatAim);
-  }
-
-  for (const [button, direction] of [[leftButton, -1], [rightButton, 1]]) {
-    button.addEventListener('pointerdown', event => {
-      if (event.button !== 0 || !active()) return;
-      button.setPointerCapture(event.pointerId);
-      holdAim(button, direction, event.pointerId);
-    });
-    for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-      button.addEventListener(name, event => {
-        if (held?.trigger === event.pointerId) stopHolding();
-      });
-    }
-    button.addEventListener('click', event => {
-      if (!event.detail && active()) setAim(aim + direction * aimStep);
-    });
   }
 
   function wheelAngle(event) {
@@ -379,7 +336,6 @@
 
   wheel.addEventListener('pointerdown', event => {
     if (event.button !== 0 || !active() || turning) return;
-    stopHolding();
     turning = {id: event.pointerId, angle: wheelAngle(event)};
     wheel.setPointerCapture(event.pointerId);
     wheel.classList.add('is-turning');
@@ -389,7 +345,7 @@
     const angle = wheelAngle(event);
     if (angle !== undefined && turning.angle !== undefined) {
       const delta = angle - turning.angle;
-      setAim(aim + Math.atan2(Math.sin(delta), Math.cos(delta)));
+      setAim(aim + Math.atan2(Math.sin(delta), Math.cos(delta)) / steeringRatio);
     }
     turning.angle = angle;
   });
@@ -400,7 +356,7 @@
   arcade.addEventListener('keydown', event => {
     if (!active()) return;
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-      if (!event.repeat) holdAim(event.key === 'ArrowLeft' ? leftButton : rightButton, event.key === 'ArrowLeft' ? -1 : 1, event.key);
+      setAim(aim + (event.key === 'ArrowLeft' ? -aimStep : aimStep));
     } else if (event.target === wheel && (event.key === 'Home' || event.key === 'End')) {
       setAim(event.key === 'Home' ? -maxAngle : maxAngle);
     } else if ((event.key === ' ' || event.key === 'Enter') && event.target === canvas) {
@@ -408,13 +364,8 @@
     } else return;
     event.preventDefault();
   });
-  window.addEventListener('keyup', event => { if (held?.trigger === event.key) stopHolding(); });
-  function releaseAim() {
-    stopHolding();
-    stopTurning();
-  }
-  window.addEventListener('blur', releaseAim);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAim(); });
+  window.addEventListener('blur', () => stopTurning());
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopTurning(); });
   dragonArt.addEventListener('load', () => draw());
   new ResizeObserver(sizeField).observe(canvas);
 

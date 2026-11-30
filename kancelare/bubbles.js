@@ -2,21 +2,21 @@
 
 const officeBubbles = (() => {
   const width = 432;
-  const radius = 20;
-  const spacing = 44;
+  const radius = 17;
+  const spacing = 36;
   const rowHeight = spacing * Math.sqrt(3) / 2;
-  const left = 40;
+  const left = spacing;
   const right = width - left;
-  const ceiling = 40;
+  const ceiling = 36;
   const layouts = [
-    ['AABCBCDDG', 'AABBCCDD', 'EFAABBGDF', 'EFFCGGFF', 'EE.CG.FFA', '.G.CB.BA', '.GGCB.BAA'],
-    ['DDAACBBGG', 'DAEFFBGG', 'D.EEFFBBG', 'CEE.DFB.', 'CCE.D.FFA', 'C...DDFA', 'GG..ADFAA'],
-    ['CCBBAAFDD', 'CBBEAGFD', 'CCDEEGGFF', '.DDGGFFB', 'A.DD.EEBB', 'A..CA.EB', 'AA.CAA...']
+    ['DAABCBCDDGG', 'DAABBCCDDF', 'EEFAABBGDFF', 'EFFFCGGFFF', 'EBE.CGG.FFA', 'BBG.CB.BAA', '.BGGCB.BAAA', '.BB.ECAA..', '..F.ECC....'],
+    ['DDAACBBGGAF', 'DAEFFBGGAF', 'D.DEEFFBBGF', 'CEE.DFB.EF', 'CCE.D.FFAAE', 'C...DDFACE', 'GG..ADFAACE', 'G.DD.BAAE.', '..DD.B..EA.'],
+    ['CCBBAAFDDEG', 'CBBEAGFDEG', 'CCDEEGGFFDG', 'DDDGGFFBDD', 'A.DD.EEBBCA', 'A..CA.EBAB', 'AA.CAACB.BB', 'DA.CCF.AB.', 'DA..EE.AA..']
   ];
   const colors = 'ABCDEFG';
   const id = (row, col) => row + ':' + col;
   const offset = (row, phase) => (row + phase) & 1;
-  const columnCount = (row, phase) => 9 - offset(row, phase);
+  const columnCount = (row, phase) => (right - left) / spacing + 1 - offset(row, phase);
   const point = ({row, col}, phase) => ({
     x: left + spacing * (col + offset(row, phase) / 2),
     y: ceiling + rowHeight * row
@@ -45,6 +45,8 @@ const officeBubbles = (() => {
 
   function trace(board, phase, angle, launcherY) {
     const obstacles = Array.from(board.values(), cell => ({cell, ...point(cell, phase)}));
+    const diameter = radius * 2;
+    const lowest = obstacles.reduce((bottom, spot) => Math.max(bottom, spot.y), ceiling);
     let x = width / 2;
     let y = launcherY;
     let dx = Math.sin(angle) * 3;
@@ -59,7 +61,9 @@ const officeBubbles = (() => {
         dx = -dx;
       }
       path.push({x, y});
-      hits = obstacles.filter(spot => (spot.x - x) ** 2 + (spot.y - y) ** 2 <= (radius * 2) ** 2);
+      if (y - diameter <= lowest) {
+        hits = obstacles.filter(spot => (spot.x - x) ** 2 + (spot.y - y) ** 2 <= diameter ** 2);
+      }
     }
     const slots = hits.length ? hits.flatMap(hit => neighbors(hit.cell, phase))
       : Array.from({length: columnCount(0, phase)}, (_, col) => ({row: 0, col}));

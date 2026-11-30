@@ -127,7 +127,7 @@ body.office-playing {
 .office-arcade {
   --metal: #201929;
   --brass: #bd8b60;
-  --wheel-size: clamp(68px, 20vw, 84px);
+  --wheel-size: clamp(84px, 25vw, 106px);
   --cream: #fff3d3;
   --mint: #b6f7d8;
   --rail: clamp(6px, 2.25vw, 13px);
@@ -229,8 +229,10 @@ body.office-playing {
 .arcade-controls {
   grid-area: controls;
   display: grid;
-  align-content: end;
-  gap: 6px;
+  grid-template: "wheel pressure" auto "wheel shoot" minmax(44px, 1fr) / var(--wheel-size) minmax(0, 1fr);
+  align-self: end;
+  align-content: center;
+  gap: 5px clamp(9px, 3vw, 18px);
   padding: 7px clamp(6px, 2vw, 10px) max(8px, env(safe-area-inset-bottom));
   border-top: 3px solid var(--brass);
   background:
@@ -240,15 +242,16 @@ body.office-playing {
 }
 .arcade-pressure {
   display: grid;
-  grid-template-columns: auto minmax(40px, 1fr) 1ch;
+  grid-area: pressure;
+  grid-template-columns: auto minmax(0, 1fr) 1ch;
   align-items: center;
-  gap: 8px;
+  gap: clamp(4px, 1.5vw, 8px);
   color: #ffdbab;
   padding: 3px 6px;
   border-radius: 3px;
   background: #171b2c;
   box-shadow: inset 0 0 0 1px #98715e;
-  font-size: .73rem;
+  font-size: .69rem;
   text-transform: uppercase;
 }
 .arcade-pressure meter { display: block; width: 100%; height: 11px; appearance: none; }
@@ -257,12 +260,6 @@ body.office-playing {
 .arcade-pressure meter::-moz-meter-bar { background: #efac60; }
 .arcade-pressure meter[data-urgent]::-webkit-meter-optimum-value { background: #ff796e; }
 .arcade-pressure meter[data-urgent]::-moz-meter-bar { background: #ff796e; }
-.arcade-buttons {
-  display: grid;
-  align-items: center;
-  grid-template-columns: var(--wheel-size) minmax(44px, .7fr) minmax(44px, .7fr) minmax(52px, 1.24fr);
-  gap: clamp(4px, 1.2vw, 8px);
-}
 .arcade-switch {
   display: grid;
   place-items: center;
@@ -279,19 +276,14 @@ body.office-playing {
   cursor: pointer;
 }
 .arcade-switch:disabled { opacity: .65; cursor: default; }
-.arcade-switch:active, .arcade-switch.is-held {
+.arcade-switch:active {
   box-shadow: inset 0 3px #20162c, inset 0 -1px #261b31;
   filter: brightness(.85);
 }
 #arcade-back, #arcade-sound { font: 800 1.26rem/1 system-ui, sans-serif; }
-.arcade-buttons .arcade-switch { min-height: clamp(51px, 8dvh, 73px); }
-.arcade-aim {
-  color: #e9fae8;
-  background: linear-gradient(#35575e, #263749);
-  box-shadow: inset 0 2px #779d9b, inset 0 -4px #151f35, 0 1px #a07064;
-  font-size: clamp(1rem, 4.8vw, 1.55rem);
-}
 .arcade-wheel {
+  grid-area: wheel;
+  align-self: center;
   position: relative;
   width: var(--wheel-size);
   aspect-ratio: 1;
@@ -314,6 +306,17 @@ body.office-playing {
   transform: rotate(var(--rotation, 0deg));
   pointer-events: none;
 }
+.arcade-wheel-rim::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  width: 14%;
+  height: 10%;
+  border-radius: 3px;
+  border: 1px solid #fddea4;
+  background: #f8d088bb;
+  z-index: 1;
+}
 .arcade-wheel-rim::after {
   content: "";
   width: 22%;
@@ -335,6 +338,7 @@ body.office-playing {
 .arcade-wheel-rim i:nth-child(3) { --spoke: 2; }
 .arcade-wheel-rim i:nth-child(4) { --spoke: 3; }
 #arcade-shoot {
+  grid-area: shoot;
   background: linear-gradient(#d78858, #ad5047 58%, #913d48);
   border-color: #402031;
   box-shadow: inset 0 2px #ffcc8e, inset 0 -5px #713246, 0 1px #be8a6c;
@@ -380,7 +384,7 @@ body.office-playing {
 }
 
 @media (max-height: 640px) and (orientation: portrait) {
-  .arcade-controls { gap: 3px; padding-block: 5px max(5px, env(safe-area-inset-bottom)); }
+  .arcade-controls { row-gap: 3px; padding-block: 5px max(5px, env(safe-area-inset-bottom)); }
   .arcade-pressure { padding-block: 2px; }
 }
 
@@ -399,11 +403,10 @@ body.office-playing {
   .arcade-bezel { place-items: stretch end; }
   .arcade-hud { padding-top: max(7px, env(safe-area-inset-top)); border-left: 3px solid var(--brass); }
   .arcade-controls {
-    gap: 8px;
+    column-gap: 10px;
     padding: 8px 8px max(14px, env(safe-area-inset-bottom));
     border-top: 0;
     border-left: 3px solid var(--brass);
     box-shadow: inset 2px 0 #e6a679, inset 5px 0 #332234;
   }
-  .arcade-buttons .arcade-switch { min-height: clamp(58px, 16dvh, 96px); }
 }
