@@ -85,7 +85,7 @@
     lift.hidden = !rewardClaimed;
     launch.textContent = rewardClaimed ? 'Zahrát si znovu' : 'Zahrát si';
     line.textContent = canCollect
-      ? '„' + score + ' bodů? Tak to klobouk dolů. Tady máš devítku, jak jsem slíbila.“'
+      ? '„Tak to jsem teď nazlobíkovaná, dneska už nejsme kamarádi.“'
       : rewardClaimed
         ? '„Rekord je tvůj. Kdybys to chtěl ještě zkusit, automat je volný. Výtah tě vezme dál.“'
         : '„Práce počká. Mám rekord ' + targetScore + ' bodů. Překonej ho a tlačítko 9 je tvoje.“';
