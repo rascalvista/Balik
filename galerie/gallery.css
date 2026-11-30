@@ -67,7 +67,7 @@ body {
   position: absolute;
   inset: 23.35% 27.55% 43.55% 27.35%;
   overflow: hidden;
-  background: url("art/garden-preview.webp?v=3") 50% 50% / cover no-repeat;
+  background: url("art/garden-preview.webp?v=4") 50% 50% / cover no-repeat;
 }
 
 .gallery-frame::after {

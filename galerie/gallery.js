@@ -24,7 +24,7 @@
   // Coordinates and hit sizes use each painting's native pixels.
   const paintings = [
     {
-      id: 'garden', title: 'Slavnost v zahradě', src: 'art/garden.webp?v=4',
+      id: 'garden', title: 'Slavnost v zahradě', src: 'art/garden.webp?v=5',
       description: 'Rušná slavnost v hotelové zahradě s kašnou, hudbou a hrami.',
       width: 1536, height: 1024, saveKey: 'balik.gallery.v1',
       items: [

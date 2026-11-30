@@ -6,6 +6,7 @@
   const arcade = byId('office-arcade');
   const canvas = byId('arcade-board');
   const ctx = canvas.getContext('2d');
+  const backdrop = document.createElement('canvas');
   const result = byId('arcade-result');
   const retry = byId('arcade-retry');
   const claim = byId('arcade-claim');
@@ -17,41 +18,39 @@
   const scoreValue = byId('arcade-score');
   const bestValue = byId('arcade-best');
   const pressure = byId('arcade-pressure');
+  const remainingValue = byId('arcade-remaining');
   const shootButton = byId('arcade-shoot');
-  const swapButton = byId('arcade-swap');
   const leftButton = byId('arcade-left');
   const rightButton = byId('arcade-right');
-  const targetScore = 240;
-  const missLimit = 4;
-  const saveKey = 'balik.office.v1';
+  const targetScore = 720;
+  const shotLimit = 5;
+  const saveKey = 'balik.office.v2';
   const playerRun = balikProgress.load()?.run ?? 'preview';
   const geometry = officeBubbles;
+  const {palette, bubble, field, launcher} = officeCabinet;
   const center = geometry.width / 2;
   const maxAngle = 1.21;
-  const palette = {
-    A: {name: 'korálová', shade: '#ad3d55', base: '#ef7a86', light: '#ffb8aa'},
-    B: {name: 'mátová', shade: '#147568', base: '#4dc7a7', light: '#b9f4cb'},
-    C: {name: 'modrá', shade: '#3b51a6', base: '#7894ed', light: '#bdd7ff'},
-    D: {name: 'žlutá', shade: '#9f6233', base: '#ebaf51', light: '#ffe2a0'},
-    E: {name: 'fialová', shade: '#733978', base: '#b779c3', light: '#edb4ed'},
-  };
-  const sprites = Object.fromEntries(Object.entries(palette).map(([color, tones]) => [color, bubbleSprite(color, tones)]));
+  const aimStep = .055;
   const elevator = createElevatorPanel({
     floor: '8',
     destination: '9',
     onPress: () => officeAudio.cue('click'),
     onTravel: () => byId('security-preview').showModal()
   });
-  let best = readBest();
+  let best = readBest(saveKey);
+  const legacyBest = readBest('balik.office.v1');
   let rewardClaimed = ['carrying', 'installed'].includes(balikProgress.checkpoint('8'));
   let round;
   let frame;
   let aim = 0;
-  let pointer;
+  let held;
+  let repeatFrame;
+  let floor;
+  let launcherY;
 
-  function readBest() {
+  function readBest(key) {
     try {
-      const saved = JSON.parse(localStorage.getItem(saveKey));
+      const saved = JSON.parse(localStorage.getItem(key));
       if (saved?.run === playerRun && Number.isInteger(saved.best) && saved.best >= 0) return saved.best;
     } catch {}
     return 0;
@@ -64,195 +63,160 @@
     try { localStorage.setItem(saveKey, JSON.stringify({run: playerRun, best})); } catch {}
   }
 
+  function qualifyingScore() {
+    return Math.max(best > targetScore ? best : 0, legacyBest > 240 ? legacyBest : 0);
+  }
+
   function showOffice(focus = false) {
+    stopHolding();
     cancelAnimationFrame(frame);
-    pointer = undefined;
     round = undefined;
     arcade.hidden = true;
+    document.body.classList.remove('office-playing');
     story.hidden = false;
     officeAudio.stage('room');
-    const canCollect = best > targetScore && !rewardClaimed;
+    const score = qualifyingScore();
+    const canCollect = score > 0 && !rewardClaimed;
     collect.hidden = !canCollect;
     launch.hidden = canCollect;
     lift.hidden = !rewardClaimed;
     launch.textContent = rewardClaimed ? 'Zahrát si znovu' : 'Zahrát si';
     line.textContent = canCollect
-      ? '„' + best + ' bodů? Tak to klobouk dolů. Tady máš devítku, jak jsem slíbil.“'
+      ? '„' + score + ' bodů? Tak to klobouk dolů. Tady máš devítku, jak jsem slíbil.“'
       : rewardClaimed
         ? '„Rekord je tvůj. Kdybys to chtěl ještě zkusit, automat je volný. Výtah tě vezme dál.“'
         : '„Práce počká. Mám rekord ' + targetScore + ' bodů. Překonej ho a tlačítko 9 je tvoje.“';
     if (focus) (canCollect ? collect : rewardClaimed ? lift : launch).focus({preventScroll: true});
   }
 
-  function bubbleSprite(color, tones) {
-    const sprite = document.createElement('canvas');
-    sprite.width = sprite.height = 44;
-    const pen = sprite.getContext('2d');
-    const glow = pen.createRadialGradient(15, 12, 2, 24, 25, 23);
-    glow.addColorStop(0, tones.light);
-    glow.addColorStop(.53, tones.base);
-    glow.addColorStop(1, tones.shade);
-    pen.beginPath();
-    pen.arc(22, 22, 20, 0, Math.PI * 2);
-    pen.fillStyle = glow;
-    pen.fill();
-    pen.lineWidth = 2;
-    pen.strokeStyle = tones.shade;
-    pen.stroke();
-    pen.fillStyle = '#fff8dbb5';
-    pen.beginPath();
-    pen.ellipse(15, 12, 5.4, 2.4, -.52, 0, Math.PI * 2);
-    pen.fill();
-    pen.fillStyle = '#24243c91';
-    pen.strokeStyle = '#24243c91';
-    pen.lineWidth = 2;
-    pen.beginPath();
-    if (color === 'A') {
-      pen.arc(22, 24, 3.6, 0, Math.PI * 2);
-      pen.fill();
-    } else if (color === 'B') {
-      pen.moveTo(22, 19);
-      pen.lineTo(27, 28);
-      pen.lineTo(17, 28);
-      pen.closePath();
-      pen.fill();
-    } else if (color === 'C') {
-      pen.fillRect(18, 20, 8, 8);
-    } else if (color === 'D') {
-      pen.moveTo(21, 19);
-      pen.lineTo(21, 29);
-      pen.moveTo(16, 24);
-      pen.lineTo(26, 24);
-      pen.stroke();
-    } else {
-      pen.arc(22, 24, 4.5, 0, Math.PI * 2);
-      pen.stroke();
+  function sizeField() {
+    if (!round || !canvas.clientWidth) return;
+    const height = Math.round(canvas.clientHeight * geometry.width / canvas.clientWidth);
+    if (backdrop.height !== height || backdrop.width !== geometry.width) {
+      canvas.height = backdrop.height = height;
+      backdrop.width = geometry.width;
+      floor = height - 123;
+      launcherY = height - 68;
+      ctx.imageSmoothingEnabled = false;
+      field(backdrop.getContext('2d'), geometry.width, height, floor);
     }
-    return sprite;
-  }
-
-  function drawBubble(color, x, y, size = 44) {
-    ctx.drawImage(sprites[color], x - size / 2, y - size / 2, size, size);
+    draw();
   }
 
   function draw(now = performance.now()) {
-    ctx.clearRect(0, 0, geometry.width, geometry.height);
     if (!round) return;
-    ctx.fillStyle = '#16182f';
-    ctx.fillRect(geometry.left - geometry.radius - 5, 0,
-      geometry.right - geometry.left + (geometry.radius + 5) * 2, geometry.height);
-    ctx.strokeStyle = '#77627b66';
-    ctx.lineWidth = 1.5;
-    for (const x of [geometry.left - geometry.radius - 2, geometry.right + geometry.radius + 2]) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, geometry.floor);
-      ctx.stroke();
+    ctx.drawImage(backdrop, 0, 0);
+    if (round.shots === shotLimit - 1) {
+      ctx.fillStyle = '#ff796e';
+      ctx.fillRect(10, 10, geometry.width - 20, 2);
     }
-    ctx.fillStyle = '#524660';
-    ctx.fillRect(geometry.left - 21, 8, geometry.right - geometry.left + 42, 5);
-    ctx.strokeStyle = '#edba7973';
-    ctx.setLineDash([6, 6]);
-    ctx.beginPath();
-    ctx.moveTo(geometry.left - geometry.radius, geometry.floor);
-    ctx.lineTo(geometry.right + geometry.radius, geometry.floor);
-    ctx.stroke();
-    ctx.setLineDash([]);
 
     if (!round.flight && !round.finished) {
-      ctx.fillStyle = '#ecdbc490';
-      for (let i = 6; i < round.guide.path.length; i += 5) {
-        const spot = round.guide.path[i];
-        ctx.beginPath();
-        ctx.arc(spot.x, spot.y, 2.3, 0, 2 * Math.PI);
-        ctx.fill();
+      for (let i = 0; i < 5; i++) {
+        const reach = 70 + i * 12;
+        ctx.fillStyle = i % 2 ? '#ffd28d' : '#e7fff2';
+        ctx.fillRect(Math.round(center + Math.sin(aim) * reach) - 2,
+          Math.round(launcherY - Math.cos(aim) * reach) - 2, 4, 4);
       }
     }
     for (const cell of round.board.values()) {
       const {x, y} = geometry.point(cell, round.phase);
-      drawBubble(cell.color, x, y);
+      bubble(ctx, cell.color, x, y);
+    }
+
+    launcher(ctx, center, launcherY, aim, geometry.width);
+    if (round.next) {
+      ctx.fillStyle = '#111c26';
+      ctx.fillRect(geometry.width - 89, launcherY - 27, 69, 69);
+      ctx.strokeStyle = '#528780';
+      ctx.strokeRect(geometry.width - 89, launcherY - 27, 69, 69);
+      ctx.font = 'bold 15px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#c7efdc';
+      ctx.fillText('DALŠÍ', geometry.width - 55, launcherY - 10);
+      bubble(ctx, round.next, geometry.width - 55, launcherY + 15, 37);
+    }
+    if (round.flight) {
+      const spot = round.flight.path[round.flight.index];
+      bubble(ctx, round.color, spot.x, spot.y);
+    } else if (round.color) {
+      bubble(ctx, round.color, center, launcherY);
     }
     for (const spark of round.effects) {
       const elapsed = (now - spark.started) / spark.duration;
       if (elapsed >= 1) continue;
       ctx.globalAlpha = 1 - elapsed;
       if (spark.drop) {
-        drawBubble(spark.color, spark.x, spark.y + 115 * elapsed * elapsed, 44 - 10 * elapsed);
+        bubble(ctx, spark.color, spark.x, spark.y + 155 * elapsed ** 2, 44 - 9 * elapsed);
       } else {
-        ctx.strokeStyle = palette[spark.color].light;
-        ctx.lineWidth = 3 - 2 * elapsed;
-        ctx.beginPath();
-        ctx.arc(spark.x, spark.y, 8 + 26 * elapsed, 0, 2 * Math.PI);
-        ctx.stroke();
+        ctx.fillStyle = palette[spark.color].shades[4];
+        for (let i = 0; i < 8; i++) {
+          const angle = i * Math.PI / 4;
+          const distance = 10 + 33 * elapsed;
+          const size = i % 2 ? 4 : 6;
+          ctx.fillRect(Math.round(spark.x + Math.sin(angle) * distance), Math.round(spark.y + Math.cos(angle) * distance), size, size);
+        }
       }
     }
     ctx.globalAlpha = 1;
-
-    ctx.fillStyle = '#362943';
-    ctx.beginPath();
-    ctx.roundRect(center - 40, 393, 80, 36, 10);
-    ctx.fill();
-    ctx.strokeStyle = '#a77758';
-    ctx.stroke();
-    if (round.flight) {
-      const spot = round.flight.path[round.flight.index];
-      drawBubble(round.color, spot.x, spot.y);
-    } else if (round.color) {
-      drawBubble(round.color, center, geometry.launcherY);
-    }
-    if (round.next) {
-      drawBubble(round.next, 374, 400, 32);
-      ctx.font = 'bold 11px system-ui';
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#dec4a5';
-      ctx.fillText('DALŠÍ', 374, 427);
-    }
   }
 
   function setAim(angle) {
     aim = Math.max(-maxAngle, Math.min(maxAngle, angle));
-    round.guide = geometry.trace(round.board, round.phase, aim);
-    draw();
+    if (!round.flight) draw();
   }
 
-  function takeColor() {
-    const available = [...new Set(Array.from(round.board.values(), ({color}) => color))];
-    return available[Math.floor(Math.random() * available.length)];
+  function takeColor(available) {
+    round.bag = round.bag.filter(color => available.has(color));
+    if (!round.bag.length) {
+      round.bag = [...available];
+      for (let i = round.bag.length - 1; i > 0; i--) {
+        const choice = Math.floor(Math.random() * (i + 1));
+        [round.bag[i], round.bag[choice]] = [round.bag[choice], round.bag[i]];
+      }
+    }
+    return round.bag.pop();
   }
 
   function queueColors() {
     const available = new Set(Array.from(round.board.values(), ({color}) => color));
-    round.color = available.has(round.next) ? round.next : takeColor();
-    round.next = takeColor();
+    round.color = available.has(round.next) ? round.next : takeColor(available);
+    round.next = takeColor(available);
   }
 
   function syncHud() {
     scoreValue.textContent = round.score;
     bestValue.textContent = Math.max(best, round.score);
-    const remaining = missLimit - round.misses;
-    pressure.textContent = remaining + (remaining === 1 ? ' chybu' : ' chyby');
-    const busy = Boolean(round.flight || round.finished);
-    for (const button of [shootButton, swapButton, leftButton, rightButton]) button.disabled = busy;
-    const label = round.color ? 'Připravená bublina ' + palette[round.color].name +
+    const remaining = shotLimit - round.shots;
+    pressure.value = remaining;
+    pressure.toggleAttribute('data-urgent', remaining === 1);
+    remainingValue.textContent = remaining;
+    shootButton.disabled = Boolean(round.flight || round.finished);
+    leftButton.disabled = rightButton.disabled = round.finished;
+    const label = round.color && round.next ? 'Připravená bublina ' + palette[round.color].name +
       '. Další bublina ' + palette[round.next].name + '.' : 'Hrací plocha bublin';
     canvas.setAttribute('aria-label', label);
   }
 
   function startRound() {
+    stopHolding();
     cancelAnimationFrame(frame);
-    round = {board: geometry.start(), phase: 0, score: 0, misses: 0, effects: [], finished: false};
+    round = {board: geometry.start(), phase: 0, score: 0, shots: 0, effects: [], bag: [], finished: false};
+    aim = 0;
     queueColors();
     story.hidden = true;
     arcade.hidden = false;
+    document.body.classList.add('office-playing');
     status.textContent = '';
     result.hidden = true;
     officeAudio.stage('arcade');
     syncHud();
-    setAim(0);
+    sizeField();
     canvas.focus({preventScroll: true});
   }
 
   function finish(won) {
+    stopHolding();
     round.finished = true;
     rememberBest(round.score);
     syncHud();
@@ -272,12 +236,12 @@
       return;
     }
     const {popped, dropped} = geometry.settle(round.board, round.phase, slot, round.color);
+    round.shots++;
     if (popped.length) {
-      const points = 10 * popped.length + 15 * dropped.length;
+      const points = 10 * popped.length + 15 * dropped.length + (round.board.size ? 0 : 350);
       round.score += points;
-      round.misses = 0;
-      round.effects = [...popped.map(cell => ({...geometry.point(cell, round.phase), color: cell.color, started: now, duration: 280})),
-        ...dropped.map(cell => ({...geometry.point(cell, round.phase), color: cell.color, drop: true, started: now, duration: 430}))];
+      round.effects.push(...popped.map(cell => ({...geometry.point(cell, round.phase), color: cell.color, started: now, duration: 280})),
+        ...dropped.map(cell => ({...geometry.point(cell, round.phase), color: cell.color, drop: true, started: now, duration: 490})));
       status.textContent = 'Plus ' + points + ' bodů.';
       officeAudio.cue('pop');
       if (round.score > targetScore) {
@@ -285,31 +249,28 @@
         return;
       }
     } else {
-      round.misses++;
-      if (round.misses === missLimit) {
-        round.phase = geometry.lower(round.board, round.phase);
-        round.misses = 0;
-        status.textContent = 'Strop klesl.';
-        officeAudio.cue('drop');
-      } else {
-        status.textContent = 'Bublina přichycená.';
-        officeAudio.cue('land');
-      }
-      if ([...round.board.values()].some(cell => geometry.point(cell, round.phase).y >= geometry.floor)) {
-        finish(false);
-        return;
-      }
+      status.textContent = 'Bublina přichycená.';
+      officeAudio.cue('land');
+    }
+    if (round.shots === shotLimit) {
+      round.phase = geometry.lower(round.board, round.phase);
+      round.shots = 0;
+      status.textContent = 'Strop klesl.';
+      officeAudio.cue('drop');
+    }
+    if ([...round.board.values()].some(cell => geometry.point(cell, round.phase).y >= floor)) {
+      finish(false);
+      return;
     }
     queueColors();
     syncHud();
-    setAim(aim);
   }
 
   function tick(now) {
     if (!round) return;
     if (round.flight) {
       const flight = round.flight;
-      flight.index = Math.min(flight.path.length - 1, Math.floor((now - flight.started) * .235));
+      flight.index = Math.min(flight.path.length - 1, Math.floor((now - flight.started) * flight.speed));
       if (flight.index === flight.path.length - 1) arrive(now);
     }
     round.effects = round.effects.filter(spark => now - spark.started < spark.duration);
@@ -318,66 +279,83 @@
   }
 
   function active() {
-    return round && !round.finished && !round.flight && !document.querySelector('dialog[open]');
+    return round && !round.finished && !document.querySelector('dialog[open]');
   }
 
   function shoot() {
-    if (!active()) return;
+    if (!active() || round.flight) return;
     cancelAnimationFrame(frame);
-    round.flight = {...round.guide, index: 0, started: performance.now()};
+    const path = geometry.trace(round.board, round.phase, aim, launcherY);
+    round.flight = {...path, index: 0, started: performance.now(), speed: Math.max(.26, (path.path.length - 1) / 630)};
     syncHud();
     officeAudio.cue('shoot');
     frame = requestAnimationFrame(tick);
   }
 
-  function aimAt(event) {
-    const bounds = canvas.getBoundingClientRect();
-    const x = (event.clientX - bounds.left) * geometry.width / bounds.width;
-    const y = (event.clientY - bounds.top) * geometry.height / bounds.height;
-    setAim(Math.atan2(x - center, Math.max(24, geometry.launcherY - y)));
+  function stopHolding() {
+    if (!held) return;
+    held.button.classList.remove('is-held');
+    held = undefined;
+    cancelAnimationFrame(repeatFrame);
   }
 
-  canvas.addEventListener('pointerdown', event => {
-    if (!active() || !event.isPrimary || event.button !== 0) return;
-    pointer = event.pointerId;
-    canvas.setPointerCapture(pointer);
-    aimAt(event);
-  });
-  canvas.addEventListener('pointermove', event => {
-    if (active() && (pointer === event.pointerId || event.pointerType === 'mouse')) aimAt(event);
-  });
-  canvas.addEventListener('pointerup', event => {
-    if (pointer !== event.pointerId) return;
-    pointer = undefined;
-    if (!active()) return;
-    aimAt(event);
-    shoot();
-  });
-  for (const name of ['pointercancel', 'lostpointercapture']) {
-    canvas.addEventListener(name, event => { if (pointer === event.pointerId) pointer = undefined; });
+  function repeatAim(now) {
+    if (!active() || !held) {
+      stopHolding();
+      return;
+    }
+    if (now > held.at) {
+      setAim(aim + held.direction * Math.min(now - held.at, 50) * .00165);
+      held.at = now;
+    }
+    repeatFrame = requestAnimationFrame(repeatAim);
   }
-  canvas.addEventListener('keydown', event => {
+
+  function holdAim(button, direction, trigger) {
     if (!active()) return;
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') setAim(aim + (event.key === 'ArrowLeft' ? -.065 : .065));
-    else if (event.key === ' ' || event.key === 'Enter') shoot();
-    else return;
+    stopHolding();
+    setAim(aim + direction * aimStep);
+    held = {button, direction, trigger, at: performance.now() + 160};
+    button.classList.add('is-held');
+    repeatFrame = requestAnimationFrame(repeatAim);
+  }
+
+  for (const [button, direction] of [[leftButton, -1], [rightButton, 1]]) {
+    button.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || !active()) return;
+      button.setPointerCapture(event.pointerId);
+      holdAim(button, direction, event.pointerId);
+    });
+    for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      button.addEventListener(name, event => {
+        if (held?.trigger === event.pointerId) stopHolding();
+      });
+    }
+    button.addEventListener('click', event => {
+      if (!event.detail && active()) setAim(aim + direction * aimStep);
+    });
+  }
+
+  arcade.addEventListener('keydown', event => {
+    if (!active()) return;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      if (!event.repeat) holdAim(event.key === 'ArrowLeft' ? leftButton : rightButton, event.key === 'ArrowLeft' ? -1 : 1, event.key);
+    } else if ((event.key === ' ' || event.key === 'Enter') && event.target === canvas) {
+      if (!event.repeat) shoot();
+    } else return;
     event.preventDefault();
   });
+  window.addEventListener('keyup', event => { if (held?.trigger === event.key) stopHolding(); });
+  window.addEventListener('blur', stopHolding);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopHolding(); });
+  new ResizeObserver(sizeField).observe(canvas);
+
   shootButton.addEventListener('click', shoot);
-  leftButton.addEventListener('click', () => { if (active()) setAim(aim - .065); });
-  rightButton.addEventListener('click', () => { if (active()) setAim(aim + .065); });
-  swapButton.addEventListener('click', () => {
-    if (!active()) return;
-    [round.next, round.color] = [round.color, round.next];
-    syncHud();
-    draw();
-    officeAudio.cue('click');
-  });
   launch.addEventListener('click', startRound);
   retry.addEventListener('click', startRound);
   for (const button of [byId('arcade-back'), claim]) button.addEventListener('click', () => showOffice(true));
   collect.addEventListener('click', () => {
-    if (rewardClaimed || best <= targetScore) return;
+    if (rewardClaimed || !qualifyingScore()) return;
     balikProgress.collect('8');
     rewardClaimed = true;
     officeAudio.cue('click');
@@ -388,6 +366,9 @@
     elevator.reset();
     showOffice(true);
   });
+  pressure.max = shotLimit;
   byId('arcade-record').textContent = targetScore;
+  balikSound.bindSpeaker(byId('arcade-sound'));
+  officeCabinet.standby(byId('office-monitor'));
   showOffice();
 })();

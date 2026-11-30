@@ -2,21 +2,18 @@
 
 const officeBubbles = (() => {
   const width = 432;
-  const height = 440;
   const radius = 20;
   const spacing = 44;
   const rowHeight = spacing * Math.sqrt(3) / 2;
   const left = 40;
   const right = width - left;
-  const ceiling = 35;
-  const floor = 350;
-  const launcherY = 405;
+  const ceiling = 40;
   const layouts = [
-    ['AABBBCCDD', 'AAABBCCD', 'EAA..CDDD', 'EE...CDD'],
-    ['BBAACCEED', 'BBAACCEE', 'DBB..EEAD', 'DD...AAD'],
-    ['AAABBCCDD', 'AABBCCDD', 'EAAB..DDE', 'EAA...EE']
+    ['AABCBCDDG', 'AABBCCDD', 'EFAABBGDF', 'EFFCGGFF', 'EE.CG.FFA', '.G.CB.BA', '.GGCB.BAA'],
+    ['DDAACBBGG', 'DAEFFBGG', 'D.EEFFBBG', 'CEE.DFB.', 'CCE.D.FFA', 'C...DDFA', 'GG..ADFAA'],
+    ['CCBBAAFDD', 'CBBEAGFD', 'CCDEEGGFF', '.DDGGFFB', 'A.DD.EEBB', 'A..CA.EB', 'AA.CAA...']
   ];
-  const colors = 'ABCDE';
+  const colors = 'ABCDEFG';
   const id = (row, col) => row + ':' + col;
   const offset = (row, phase) => (row + phase) & 1;
   const columnCount = (row, phase) => 9 - offset(row, phase);
@@ -46,15 +43,15 @@ const officeBubbles = (() => {
     return board;
   }
 
-  function trace(board, phase, angle) {
+  function trace(board, phase, angle, launcherY) {
     const obstacles = Array.from(board.values(), cell => ({cell, ...point(cell, phase)}));
     let x = width / 2;
     let y = launcherY;
     let dx = Math.sin(angle) * 3;
     const dy = -Math.cos(angle) * 3;
     const path = [{x, y}];
-    let hit;
-    while (y > ceiling && !hit) {
+    let hits = [];
+    while (y > ceiling && !hits.length) {
       x += dx;
       y += dy;
       if (x < left || x > right) {
@@ -62,9 +59,9 @@ const officeBubbles = (() => {
         dx = -dx;
       }
       path.push({x, y});
-      hit = obstacles.find(spot => (spot.x - x) ** 2 + (spot.y - y) ** 2 <= (radius * 2) ** 2);
+      hits = obstacles.filter(spot => (spot.x - x) ** 2 + (spot.y - y) ** 2 <= (radius * 2) ** 2);
     }
-    const slots = hit ? neighbors(hit.cell, phase)
+    const slots = hits.length ? hits.flatMap(hit => neighbors(hit.cell, phase))
       : Array.from({length: columnCount(0, phase)}, (_, col) => ({row: 0, col}));
     let slot;
     let nearest = Infinity;
@@ -129,5 +126,5 @@ const officeBubbles = (() => {
     return next;
   }
 
-  return {width, height, radius, left, right, ceiling, floor, launcherY, point, start, trace, settle, lower};
+  return {width, radius, left, right, ceiling, point, start, trace, settle, lower};
 })();
