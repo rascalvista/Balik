@@ -40,6 +40,7 @@ body {
   margin-inline: auto;
 }
 .office-room {
+  --courier-left: 35.5%;
   position: relative;
   aspect-ratio: 3 / 2;
   overflow: hidden;
@@ -48,7 +49,7 @@ body {
   background: #30231b;
   box-shadow: 0 7px 24px #0b0d0b80;
 }
-.office-room > img { display: block; width: 100%; height: 100%; }
+.office-room-art { display: block; width: 100%; height: 100%; }
 .office-monitor {
   position: absolute;
   left: 68.95%;
@@ -59,15 +60,26 @@ body {
   image-rendering: pixelated;
   pointer-events: none;
 }
+.office-room::after {
+  content: "";
+  position: absolute;
+  left: var(--courier-left);
+  bottom: 7%;
+  width: 12%;
+  height: 3%;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse, #200e15bd, #200e1500 70%);
+  pointer-events: none;
+}
 .office-courier {
   position: absolute;
-  left: 39%;
+  z-index: 1;
+  left: var(--courier-left);
   bottom: 8%;
-  width: 16%;
-  aspect-ratio: 88 / 112;
-  background: url("../kuchyne/art/courier-action.webp") 0 28.5714% / 800% 800% no-repeat;
+  height: 43%;
+  width: auto;
   transform: translateX(-50%);
-  filter: drop-shadow(0 2px 3px #1a10109b);
+  filter: drop-shadow(0 1px 2px #1a101072);
   image-rendering: pixelated;
   pointer-events: none;
 }
