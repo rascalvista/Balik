@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#17272c">
+<title>Bublinová dílna | BALÍČEK</title>
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; min-height: 100%; background: #10191e; color: #fff3d4; }
+  body { font: 650 14px/1.35 system-ui, sans-serif; overflow: hidden; overscroll-behavior: none; user-select: none; -webkit-user-select: none; }
+  button, .wheel, canvas { touch-action: none; }
+  button { color: inherit; font: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid #fff3ae; outline-offset: -3px; }
+  .game {
+    display: grid;
+    grid-template: "hud" auto "board" minmax(0, 1fr) "controls" auto / minmax(0, 1fr);
+    height: 100dvh;
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    background: radial-gradient(ellipse at 60% 8%, #35474a, #152027 66%);
+  }
+  .hud {
+    grid-area: hud;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) repeat(2, 44px);
+    align-items: stretch;
+    gap: 5px;
+    padding: max(6px, env(safe-area-inset-top)) 7px 6px;
+    border-bottom: 2px solid #976949;
+    background: linear-gradient(#33474a, #1d2e33);
+  }
+  .hud div {
+    display: grid;
+    align-content: center;
+    border: 1px solid #61827a;
+    border-radius: 4px;
+    padding: 3px 4px;
+    color: #a7cbbd;
+    background: #121f26;
+    text-align: center;
+    font: 700 clamp(.61rem, 2.45vw, .73rem)/1.07 ui-monospace, monospace;
+  }
+  .hud output { margin-top: 3px; color: #ffda92; font-size: clamp(.86rem, 3.8vw, 1.12rem); }
+  .switch {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    border: 1px solid #53746f;
+    border-radius: 6px;
+    background: linear-gradient(#335459, #1e3a42);
+    box-shadow: inset 0 1px #8eada2, inset 0 -3px #16252b;
+    font-size: 1.12rem;
+  }
+  #pause::before {
+    content: "";
+    width: 10px;
+    height: 13px;
+    border-inline: 3px solid currentColor;
+  }
+  .switch:disabled { opacity: .58; }
+  .switch:active { filter: brightness(.87); }
+  .board { grid-area: board; container-type: size; display: grid; place-items: stretch center; overflow: hidden; min-height: 0; }
+  .screen { position: relative; width: min(100%, calc(100cqh * .75)); min-height: 0; }
+  canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; background: #102a36; }
+  .cover { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; padding: 15px; background: #0c2029bf; }
+  .card {
+    width: min(100%, 300px);
+    display: grid;
+    justify-items: center;
+    gap: 9px;
+    padding: 17px 13px;
+    border: 2px solid #926154;
+    border-radius: 9px;
+    background: linear-gradient(#402e41, #20232f);
+    box-shadow: inset 0 1px #ce946b, 0 5px 16px #09151ccd;
+    text-align: center;
+  }
+  .card h1 { margin: 0; text-wrap: balance; color: #ffdc9c; font: 800 clamp(1.13rem, 4.5vw, 1.5rem)/1.06 Georgia, serif; }
+  .card p { margin: 0; color: #eedec0; font-size: .79rem; }
+  .card button { min-height: 44px; padding: 4px 13px; border: 1px solid #db9f6b; border-radius: 7px; color: #392428; background: #edbe85; }
+  .card .resume { color: #f7e3bb; background: #312e3d; }
+  .controls {
+    --wheel-size: clamp(74px, 23vw, 97px);
+    grid-area: controls;
+    display: grid;
+    grid-template-columns: var(--wheel-size) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(8px, 4vw, 18px);
+    padding: 6px 12px max(7px, env(safe-area-inset-bottom));
+    border-top: 2px solid #ae7f54;
+    background: linear-gradient(#2c3c40, #182a31);
+  }
+  .pressure { display: grid; gap: 4px; color: #b7d0bc; text-align: center; font: 700 .63rem ui-monospace, monospace; }
+  .pressure meter { width: 100%; height: 10px; min-width: 0; accent-color: #e6b278; }
+  .wheel {
+    position: relative;
+    width: var(--wheel-size);
+    aspect-ratio: 1;
+    border: 1px solid #997a62;
+    border-radius: 50%;
+    cursor: grab;
+    background: radial-gradient(circle, #24434d, #162a32 64%, #5d4d47 69%);
+  }
+  .rim {
+    position: absolute;
+    inset: 7%;
+    display: grid;
+    place-items: center;
+    border: 4px solid #ddb181ba;
+    border-radius: 50%;
+    transform: rotate(var(--turn, 0deg));
+    pointer-events: none;
+  }
+  .rim::before { content: ""; position: absolute; top: -4px; width: 15%; height: 8%; border-radius: 2px; background: #ffd78b; }
+  .rim::after { content: ""; z-index: 1; width: 20%; aspect-ratio: 1; border-radius: 50%; border: 1px solid #e8c79b; background: #9c7658; }
+  .rim i { position: absolute; height: 100%; width: 10%; border-radius: 2px; background: #e0b48fb5; }
+  .rim i:nth-child(2) { transform: rotate(60deg); }
+  .rim i:nth-child(3) { transform: rotate(120deg); }
+  #fire {
+    justify-self: end;
+    width: clamp(54px, 17vw, 76px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border-color: #f29d72;
+    background: radial-gradient(circle at 35% 20%, #ed985c, #a8464a 62%);
+    box-shadow: inset 0 2px #efb78d, inset 0 -4px #6c2b42;
+  }
+  .shot { position: relative; width: 28px; height: 28px; transform: rotate(34deg); }
+  .shot::before { content: ""; position: absolute; top: 0; left: 6px; width: 15px; height: 15px; border: 2px solid #fff0bc; border-radius: 50%; background: #d7a47e; }
+  .shot::after { content: ""; position: absolute; top: 18px; left: 13px; width: 2px; height: 9px; background: #fff0bc; box-shadow: -4px -2px #fff0bc, 4px -2px #fff0bc; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (orientation: landscape) {
+    .game { grid-template: "board hud" auto "board controls" minmax(0, 1fr) / minmax(0, 1fr) clamp(254px, 41%, 480px); }
+    .board { place-items: stretch end; }
+    .controls { align-self: end; border-left: 2px solid #ae7f54; gap: 9px; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+  }
+</style>
+</head>
+<body>
+<main class="game">
+  <header class="hud">
+    <div>Skóre<output id="score">0</output></div>
+    <div>Kolo<output id="round">1</output></div>
+    <div>Nejlepší<output id="best">0</output></div>
+    <button class="switch" id="pause" type="button" aria-label="Pauza"></button>
+    <button class="switch" id="sound" type="button" aria-label="Zvuk">🔈</button>
+  </header>
+  <section class="board" aria-label="Bublinová dílna">
+    <div class="screen">
+      <canvas id="view" width="216" height="300" aria-label="Hrací plocha bublin" tabindex="0"></canvas>
+      <div class="cover" id="cover">
+        <div class="card">
+          <h1 id="title">Bublinová dílna</h1>
+          <p id="message">Kormidlem zamiř a vystřel. Spoj tři bubliny stejné barvy.</p>
+          <button type="button" id="continue">Hrát</button>
+          <button type="button" class="resume" id="resume" hidden>Pokračovat</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="controls">
+    <div class="wheel" id="wheel" role="slider" tabindex="0" aria-label="Kormidlo míření"
+      aria-valuemin="-80" aria-valuemax="80" aria-valuenow="0" aria-valuetext="Rovně">
+      <span class="rim" aria-hidden="true"><i></i><i></i><i></i></span>
+    </div>
+    <div class="pressure">
+      <span id="pressure-text">Pokles stropu</span>
+      <meter id="pressure" value="8" min="0" max="8" aria-labelledby="pressure-text"></meter>
+    </div>
+    <button class="switch" id="fire" type="button" aria-label="Vystřelit"><span class="shot" aria-hidden="true"></span></button>
+  </div>
+  <p class="sr" id="status" role="status"></p>
+</main>
+<script>
+'use strict';
+
+const W = 216;
+const PX = 8;
+const PW = W - 2 * PX;
+const PTOP = 20;
+const RADIUS = 10;
+const RH = 17.32;
+const ROWS = 13;
+const PIVOT_X = W / 2;
+const SPEED = 350;
+const SHOTS_PER_DROP = 8;
+const MAX_DEG = 80;
+const STEERING_RATIO = 3;
+
+const byId = id => document.getElementById(id);
+const view = byId('view');
+const g = view.getContext('2d');
+const wheel = byId('wheel');
+const fireButton = byId('fire');
+const nextButton = byId('continue');
+const resume = byId('resume');
+const pauseButton = byId('pause');
+const cover = byId('cover');
+const status = byId('status');
+const bestLabel = byId('best');
+const scoreLabel = byId('score');
+const roundLabel = byId('round');
+const pressure = byId('pressure');
+
+const palette = [
+  ['#172f6c', '#3185dd', '#a8ecfe'], ['#802445', '#eb4564', '#ffd4bd'],
+  ['#7a4d16', '#f4bc40', '#fff4bd'], ['#1a5d44', '#5daf51', '#d2f3a5'],
+  ['#50316d', '#a26cce', '#efd5fb'], ['#903b28', '#f1824a', '#ffedb9'],
+  ['#22516a', '#409b9e', '#c4f6e5'], ['#596884', '#a4b9d1', '#fffdf0'],
+];
+const dragon = new Image();
+dragon.src = '../art/arcade-drakes.webp?v=2';
+const saveKey = 'balik.bubbleLab.v1';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(saveKey)) ?? {}; } catch {}
+let best = Math.max(0, Number(saved.best) || 0);
+let checkpoint = Math.max(1, Number(saved.round) || 1);
+let muted = saved.muted === true;
+function save() {
+  try { localStorage.setItem(saveKey, JSON.stringify({best, round: checkpoint, muted})); } catch {}
+}
+
+let audio;
+function cue(pitches, type = 'triangle') {
+  if (muted) return;
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!Audio) return;
+  try { audio ??= new Audio(); } catch { return; }
+  if (audio.state === 'suspended') audio.resume().catch(() => {});
+  for (const [i, pitch] of pitches.entries()) {
+    const start = audio.currentTime + i * .06;
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(pitch, start);
+    gain.gain.setValueAtTime(.065, start);
+    gain.gain.exponentialRampToValueAtTime(.001, start + .14);
+    oscillator.connect(gain).connect(audio.destination);
+    oscillator.onended = () => { oscillator.disconnect(); gain.disconnect(); };
+    oscillator.start(start);
+    oscillator.stop(start + .15);
+  }
+}
+
+function rng(seed) {
+  let s = seed >>> 0;
+  return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+}
+const cols = row => PW / (2 * RADIUS) - (row & 1);
+const templates = [
+  (r, c, n) => r < n,
+  (r, c, n) => r < n && c >= (r >> 1) && c < cols(r) - (r >> 1),
+  (r, c, n) => r < n && ((r & 1) || c % 3 !== 2),
+  (r, c, n) => r < n && Math.abs(c * 2 + (r & 1) - 9) <= r + 2,
+  (r, c, n) => r < n + 1 && (r < 2 || (r & 1 ? c === 2 || c === 6 : c >= 2 && c <= 3 || c >= 6 && c <= 7)),
+  (r, c, n) => r < n && Math.abs(c * 2 + (r & 1) - 9) + Math.abs(r * 2 - n) <= n + 3,
+  (r, c, n) => r < n && (c + (r >> 1)) % 4 !== 3,
+  (r, c, n) => r < n && (r < 2 || c < 2 || c > cols(r) - 3),
+];
+const opening = ['0011122233', '001112233', '.14422..33', '.1442..33', '..444...3.'];
+function makeGrid(number) {
+  const rand = rng(number * 7919 + 13);
+  const colorCount = Math.min(8, 3 + Math.floor((number - 1) / 12) + (number > 4 && rand() < .5 ? 1 : 0));
+  const colors = palette.map((_, color) => color);
+  for (let i = colors.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [colors[i], colors[j]] = [colors[j], colors[i]];
+  }
+  const depth = Math.min(9, 4 + Math.floor(number / 10) + Math.floor(rand() * 2));
+  const shape = templates[Math.floor(rand() * templates.length)];
+  const mode = Math.floor(rand() * 3);
+  return Array.from({length: ROWS}, (_, row) => Array.from({length: cols(row)}, (_, col) => {
+    if (number === 1) {
+      const spot = opening[row]?.[col];
+      return spot && spot !== '.' ? Number(spot) : -1;
+    }
+    if (!shape(row, col, depth)) return -1;
+    const index = mode === 2 || rand() < .12 ? Math.floor(rand() * colorCount)
+      : mode === 1 ? Math.floor(row / 2 + (col > 4 ? 1 : 0)) % colorCount
+      : (Math.floor(col / 2) + Math.floor(row / 2)) % colorCount;
+    return colors[index];
+  }));
+}
+
+let height = 300;
+let pivotY = height - 46;
+let state = 'title';
+let round = 1;
+let score = 0;
+let drops = 0;
+let shots = 0;
+let angle = 0;
+let wheelAngle = 0;
+let crankAt = -Infinity;
+let grid = makeGrid(1);
+let color = 0;
+let next = 1;
+let flight;
+let guide;
+let turning;
+let effects = [];
+let frame;
+let clock = 0;
+
+const ceilY = () => PTOP + drops * RH;
+const cx = (row, col) => PX + RADIUS + (col * 2 + (row & 1)) * RADIUS;
+const cy = row => ceilY() + RADIUS + row * RH;
+
+function neighbors(row, col) {
+  const shift = row & 1;
+  return [[row, col - 1], [row, col + 1], [row - 1, col + shift - 1], [row - 1, col + shift],
+    [row + 1, col + shift - 1], [row + 1, col + shift]]
+    .filter(([r, c]) => r >= 0 && r < ROWS && c >= 0 && c < cols(r));
+}
+function cells() {
+  return grid.flatMap((line, r) => line.flatMap((color, c) => color < 0 ? [] : [{r, c, color}]));
+}
+function connected(starts, accept) {
+  const queue = [...starts];
+  const found = new Set(queue.map(([r, c]) => r * 16 + c));
+  for (const [r, c] of queue) {
+    for (const [a, b] of neighbors(r, c)) {
+      const key = a * 16 + b;
+      if (found.has(key) || !accept(grid[a][b])) continue;
+      found.add(key);
+      queue.push([a, b]);
+    }
+  }
+  return found;
+}
+function removeFloating(animate) {
+  const roots = grid[0].flatMap((color, col) => color < 0 ? [] : [[0, col]]);
+  const anchored = connected(roots, color => color >= 0);
+  let removed = 0;
+  for (const {r, c, color} of cells()) {
+    if (anchored.has(r * 16 + c)) continue;
+    if (animate) effects.push({x: cx(r, c), y: cy(r), color, started: clock, drop: true});
+    grid[r][c] = -1;
+    removed++;
+  }
+  return removed;
+}
+function takeColor(available) {
+  return available[Math.floor(Math.random() * available.length)];
+}
+function queueColors() {
+  const available = [...new Set(cells().map(({color}) => color))];
+  color = available.includes(next) ? next : takeColor(available);
+  next = takeColor(available);
+}
+
+function trace() {
+  const balls = cells().map(({r, c}) => ({r, c, x: cx(r, c), y: cy(r)}));
+  const radians = angle * Math.PI / 180;
+  let x = PIVOT_X;
+  let y = pivotY;
+  let dx = Math.sin(radians) * 2;
+  const dy = -Math.cos(radians) * 2;
+  const path = [{x, y}];
+  let hit;
+  while (y > ceilY() + RADIUS && !hit) {
+    x += dx;
+    y += dy;
+    const min = PX + RADIUS;
+    const max = PX + PW - RADIUS;
+    if (x < min || x > max) {
+      x = x < min ? 2 * min - x : 2 * max - x;
+      dx = -dx;
+    }
+    path.push({x, y});
+    hit = balls.find(ball => (ball.x - x) ** 2 + (ball.y - y) ** 2 < (RADIUS * 1.86) ** 2);
+  }
+  const slots = hit ? neighbors(hit.r, hit.c) : grid[0].map((_, col) => [0, col]);
+  let slot;
+  let bestDistance = Infinity;
+  for (const [r, c] of slots) {
+    if (grid[r][c] !== -1) continue;
+    const distance = (cx(r, c) - x) ** 2 + (cy(r) - y) ** 2;
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      slot = [r, c];
+    }
+  }
+  return {path, slot};
+}
+function trajectory() {
+  guide ??= trace();
+  return guide;
+}
+
+function sync() {
+  roundLabel.value = round;
+  scoreLabel.value = score;
+  bestLabel.value = Math.max(best, score);
+  pressure.value = SHOTS_PER_DROP - shots;
+  fireButton.disabled = state !== 'play' || Boolean(flight);
+  pauseButton.disabled = state !== 'play' && state !== 'pause';
+  pauseButton.setAttribute('aria-label', state === 'pause' ? 'Pokračovat' : 'Pauza');
+  wheel.setAttribute('aria-disabled', String(state !== 'play'));
+  wheel.tabIndex = state === 'play' ? 0 : -1;
+}
+
+function show(nextState, title, message, action) {
+  state = nextState;
+  stopTurn();
+  cover.hidden = nextState === 'play';
+  if (!cover.hidden) {
+    byId('title').textContent = title;
+    byId('message').textContent = message;
+    nextButton.textContent = action;
+    resume.hidden = nextState !== 'title' || checkpoint <= 1;
+    if (!resume.hidden) resume.textContent = 'Pokračovat od kola ' + checkpoint;
+  }
+  sync();
+  requestDraw();
+}
+
+function startRound(number, keepScore) {
+  round = number;
+  if (!keepScore) score = 0;
+  grid = makeGrid((round - 1) % 100 + 1);
+  drops = shots = 0;
+  flight = guide = next = undefined;
+  effects = [];
+  removeFloating(false);
+  queueColors();
+  setAim(0);
+  show('play');
+  view.focus({preventScroll: true});
+  cue([494, 659]);
+}
+
+function saveBest() {
+  best = Math.max(best, score);
+  save();
+}
+
+function finish(won) {
+  if (won) {
+    score += 400;
+    checkpoint = Math.max(checkpoint, round + 1);
+    saveBest();
+    show('clear', 'Kolo hotové', 'Za čistou plochu získáváš 400 bodů.', 'Další kolo →');
+    cue([523, 659, 784, 1047]);
+  } else {
+    saveBest();
+    show('over', 'Strop je dole', 'Skóre ' + score, 'Zkusit znovu');
+    cue([392, 330, 262, 196]);
+  }
+  nextButton.focus({preventScroll: true});
+}
+
+function settle(landed) {
+  flight = guide = undefined;
+  if (!landed.slot) {
+    finish(false);
+    return;
+  }
+  const [r, c] = landed.slot;
+  grid[r][c] = landed.color;
+  const group = connected([[r, c]], value => value === landed.color);
+  if (group.size >= 3) {
+    for (const key of group) {
+      const row = Math.floor(key / 16);
+      const col = key % 16;
+      effects.push({x: cx(row, col), y: cy(row), color: landed.color, started: clock});
+      grid[row][col] = -1;
+    }
+    const detached = removeFloating(true);
+    const points = group.size * 20 + detached * 35;
+    score += points;
+    status.textContent = 'Plus ' + points + ' bodů.';
+    cue(detached ? [660, 880, 1175] : [740, 988], 'sine');
+  } else {
+    status.textContent = 'Bublina přichycená.';
+    cue([230]);
+  }
+  if (!cells().length) {
+    finish(true);
+    return;
+  }
+  if (++shots === SHOTS_PER_DROP) {
+    drops++;
+    shots = 0;
+    status.textContent = 'Strop klesl.';
+    cue([170, 105]);
+  }
+  if (cells().some(({r}) => cy(r) + RADIUS >= pivotY - 38)) {
+    finish(false);
+    return;
+  }
+  queueColors();
+  sync();
+}
+
+function fire() {
+  if (state !== 'play' || flight) return;
+  const {path, slot} = trajectory();
+  flight = {path, slot, at: 0, color, speed: Math.max(SPEED / 2, (path.length - 1) / .92)};
+  sync();
+  cue([530, 675], 'sine');
+  requestDraw();
+}
+
+const sphereSprites = palette.map(([shadow, base, light]) => {
+  const icon = document.createElement('canvas');
+  icon.width = icon.height = 20;
+  const pen = icon.getContext('2d');
+  for (let y = 0; y < 20; y++) {
+    for (let x = 0; x < 20; x++) {
+      const d = Math.hypot(x - 9.5, y - 9.5);
+      if (d >= 9.65) continue;
+      pen.fillStyle = d >= 8.6 ? shadow : x + y < 13 && d > 5.2 ? light : base;
+      pen.fillRect(x, y, 1, 1);
+    }
+  }
+  pen.fillStyle = light;
+  pen.fillRect(5, 5, 4, 2);
+  pen.fillRect(5, 7, 2, 1);
+  pen.fillStyle = shadow + 'b0';
+  pen.fillRect(13, 14, 3, 1);
+  return icon;
+});
+function bubble(tint, x, y, size = 20) {
+  g.drawImage(sphereSprites[tint], Math.round(x - size / 2), Math.round(y - size / 2), size, size);
+}
+
+function drawField() {
+  g.fillStyle = '#141d2a';
+  g.fillRect(0, 0, W, height);
+  g.fillStyle = '#173744';
+  g.fillRect(5, 5, W - 10, height - 10);
+  g.fillStyle = '#20434e';
+  for (let y = 8; y < height; y += 14) {
+    for (let x = 12; x < W - 9; x += 16) g.fillRect(x + (y % 4 ? 1 : 7), y, 1, 1);
+  }
+  for (const x of [3, W - 6]) {
+    g.fillStyle = '#50374a';
+    g.fillRect(x, 0, 3, height);
+    g.fillStyle = '#b47856';
+    g.fillRect(x + 1, 0, 1, height);
+  }
+  g.fillStyle = '#493247';
+  g.fillRect(PX, 5, PW, ceilY() - 5);
+  for (let y = 8; y < ceilY(); y += 8) {
+    g.fillStyle = '#674958';
+    g.fillRect(PX, y, PW, 2);
+  }
+  g.fillStyle = shots === SHOTS_PER_DROP - 1 ? '#ef7c6d' : '#dbab69';
+  g.fillRect(PX, ceilY() - 2, PW, 2);
+  g.fillStyle = '#d4a970';
+  for (let x = PX; x < PX + PW; x += 7) g.fillRect(x, pivotY - 38, 4, 1);
+}
+
+function segment(x, y, toX, toY, width, tint) {
+  g.strokeStyle = tint;
+  g.lineWidth = width;
+  g.lineCap = 'round';
+  g.beginPath();
+  g.moveTo(x, y);
+  g.lineTo(toX, toY);
+  g.stroke();
+}
+function disk(x, y, radius, tint) {
+  g.fillStyle = tint;
+  g.beginPath();
+  g.arc(x, y, radius, 0, Math.PI * 2);
+  g.fill();
+}
+
+function drawCrank() {
+  const x = PIVOT_X - 34;
+  const y = pivotY + 13;
+  const rim = 11;
+  const th = wheelAngle * Math.PI / 180;
+  const walking = Math.max(0, 1 - (clock - crankAt) / 140);
+  // One of four handles stays in reach as the pinion makes a full turn.
+  const grip = Math.PI + Math.atan2(Math.sin(th * 4), Math.cos(th * 4)) / 4;
+  const handX = x + rim * Math.cos(grip);
+  const handY = y + rim * Math.sin(grip);
+  const w = dragon.naturalWidth / 2;
+  const step = Math.round(Math.sin(th * 2) * walking * 2);
+  if (w) {
+    g.drawImage(dragon, 0, 0, w, dragon.naturalHeight, x - 49 + step, y - 26 + step, 40, 35);
+  }
+
+  disk(x, y, 13, '#362c39');
+  disk(x, y, 11, '#9a624d');
+  disk(x, y, 8, '#312d3a');
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 2 + th;
+    const tipX = x + Math.cos(a) * rim;
+    const tipY = y + Math.sin(a) * rim;
+    segment(x, y, tipX, tipY, 2, '#c78b5e');
+    disk(tipX, tipY, 2.4, i === 0 ? '#ffdb91' : '#b77f66');
+  }
+  disk(x, y, 3.2, '#ffd183');
+  segment(x - 17 + step, y - 6 + step, handX, handY, 5.6, '#314831');
+  segment(x - 17 + step, y - 6 + step, handX, handY, 3.4, '#a0bf59');
+  disk(handX, handY, 2.4, '#e8d891');
+}
+
+function drawLauncher() {
+  g.fillStyle = '#13272f';
+  g.fillRect(5, pivotY + 23, W - 10, height - pivotY - 23);
+  g.fillStyle = '#78514b';
+  g.fillRect(PIVOT_X - 41, pivotY + 20, 74, 7);
+  g.fillStyle = '#ce9866';
+  g.fillRect(PIVOT_X - 34, pivotY + 18, 60, 3);
+  segment(PIVOT_X - 36, pivotY + 14, PIVOT_X, pivotY + 8, 4, '#92604f');
+  g.save();
+  g.translate(PIVOT_X, pivotY);
+  g.rotate(angle * Math.PI / 180);
+  g.fillStyle = '#422d45';
+  g.fillRect(-8, -24, 16, 29);
+  g.fillStyle = '#68aaa0';
+  g.fillRect(-5, -24, 10, 25);
+  g.fillStyle = '#cc956a';
+  g.fillRect(-8, -27, 16, 6);
+  g.fillStyle = '#fdd594';
+  g.fillRect(-8, -27, 16, 2);
+  g.restore();
+  disk(PIVOT_X, pivotY, 12, '#a27358');
+  disk(PIVOT_X, pivotY, 10.2, '#382c45');
+  drawCrank();
+  if (state !== 'title') {
+    g.fillStyle = '#cee4d2';
+    g.font = 'bold 7px monospace';
+    g.textAlign = 'center';
+    g.fillText('DALŠÍ', W - 35, pivotY - 12);
+    bubble(next, W - 35, pivotY + 1, 15);
+  }
+}
+
+function paint() {
+  g.imageSmoothingEnabled = false;
+  drawField();
+  if (state === 'play' && !flight) {
+    const {path} = trajectory();
+    g.fillStyle = '#ffedba';
+    for (let i = 15; i < path.length; i += 5) {
+      const {x, y} = path[i];
+      g.fillRect(Math.round(x) - 1, Math.round(y) - 1, 2, 2);
+    }
+  }
+  for (const {r, c, color} of cells()) bubble(color, cx(r, c), cy(r));
+  drawLauncher();
+  if (flight) {
+    const {x, y} = flight.path[Math.floor(flight.at)];
+    bubble(flight.color, x, y);
+  } else if (state !== 'title') {
+    bubble(color, PIVOT_X, pivotY);
+  }
+  for (const effect of effects) {
+    const time = (clock - effect.started) / 450;
+    g.globalAlpha = 1 - time;
+    if (effect.drop) bubble(effect.color, effect.x, effect.y + 110 * time ** 2, 20 - 7 * time);
+    else {
+      g.fillStyle = palette[effect.color][2];
+      for (let i = 0; i < 8; i++) {
+        const a = i * Math.PI / 4;
+        const r = 6 + 23 * time;
+        g.fillRect(effect.x + r * Math.cos(a), effect.y + r * Math.sin(a), 2, 2);
+      }
+    }
+  }
+  g.globalAlpha = 1;
+}
+
+function tick(now) {
+  const dt = Math.min(.05, (now - clock) / 1000);
+  clock = now;
+  frame = undefined;
+  if (state === 'play' && flight) {
+    flight.at = Math.min(flight.path.length - 1, flight.at + flight.speed * dt);
+    if (flight.at === flight.path.length - 1) settle(flight);
+  }
+  effects = effects.filter(effect => now - effect.started < 450);
+  paint();
+  if ((state === 'play' && flight) || effects.length || now - crankAt < 140) requestDraw();
+}
+function requestDraw() {
+  frame ??= requestAnimationFrame(tick);
+}
+
+function setAim(nextAngle) {
+  angle = Math.max(-MAX_DEG, Math.min(MAX_DEG, nextAngle));
+  wheelAngle = angle * STEERING_RATIO;
+  guide = undefined;
+  crankAt = performance.now();
+  wheel.style.setProperty('--turn', wheelAngle + 'deg');
+  const degrees = Math.round(angle);
+  wheel.setAttribute('aria-valuenow', degrees);
+  wheel.setAttribute('aria-valuetext', degrees ? Math.abs(degrees) + '° ' + (degrees < 0 ? 'doleva' : 'doprava') : 'Rovně');
+  requestDraw();
+}
+
+function fingerAngle(event) {
+  const box = wheel.getBoundingClientRect();
+  const x = event.clientX - box.left - box.width / 2;
+  const y = event.clientY - box.top - box.height / 2;
+  return Math.hypot(x, y) < box.width * .15 ? undefined : Math.atan2(y, x);
+}
+function stopTurn(id = turning?.id) {
+  if (!turning || id !== turning.id) return;
+  turning = undefined;
+  if (wheel.hasPointerCapture(id)) wheel.releasePointerCapture(id);
+}
+wheel.addEventListener('pointerdown', event => {
+  if (event.button !== 0 || state !== 'play' || turning) return;
+  turning = {id: event.pointerId, angle: fingerAngle(event)};
+  wheel.setPointerCapture(event.pointerId);
+});
+wheel.addEventListener('pointermove', event => {
+  if (turning?.id !== event.pointerId) return;
+  const at = fingerAngle(event);
+  if (at !== undefined && turning.angle !== undefined) {
+    const delta = at - turning.angle;
+    setAim(angle + Math.atan2(Math.sin(delta), Math.cos(delta)) * 180 / Math.PI / STEERING_RATIO);
+  }
+  turning.angle = at;
+});
+for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+  wheel.addEventListener(name, event => stopTurn(event.pointerId));
+}
+
+function togglePause() {
+  if (state === 'play') {
+    show('pause', 'Pauza', 'Až budeš chtít, pokračuj ve stejném kole.', 'Pokračovat');
+    nextButton.focus({preventScroll: true});
+  } else if (state === 'pause') {
+    show('play');
+    view.focus({preventScroll: true});
+  }
+}
+function nextAction() {
+  if (state === 'pause') togglePause();
+  else if (state === 'clear') startRound(round + 1, true);
+  else if (state === 'title' || state === 'over') startRound(round, false);
+}
+nextButton.addEventListener('click', nextAction);
+resume.addEventListener('click', () => startRound(checkpoint, false));
+fireButton.addEventListener('pointerdown', event => {
+  if (event.button !== 0 || state !== 'play') return;
+  event.preventDefault();
+  fire();
+});
+fireButton.addEventListener('click', event => { if (!event.detail) fire(); });
+pauseButton.addEventListener('click', togglePause);
+const sound = byId('sound');
+function updateSound() {
+  sound.textContent = muted ? '🔇' : '🔈';
+  sound.setAttribute('aria-pressed', String(muted));
+}
+sound.addEventListener('click', () => {
+  muted = !muted;
+  save();
+  updateSound();
+});
+addEventListener('keydown', event => {
+  if (state === 'play' && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+    setAim(angle + (event.key === 'ArrowRight' ? 2 : -2));
+  } else if (state === 'play' && event.target === wheel && (event.key === 'Home' || event.key === 'End')) {
+    setAim(event.key === 'Home' ? -MAX_DEG : MAX_DEG);
+  } else if (event.key === 'Escape') {
+    if (!event.repeat) togglePause();
+  } else if ((event.key === ' ' || event.key === 'Enter') && event.target.tagName !== 'BUTTON') {
+    if (!event.repeat) state === 'play' ? fire() : nextAction();
+  } else return;
+  event.preventDefault();
+});
+addEventListener('blur', () => stopTurn());
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && state === 'play') togglePause();
+});
+
+function fit() {
+  if (!view.clientWidth) return;
+  height = Math.round(view.clientHeight * W / view.clientWidth);
+  view.height = height;
+  pivotY = height - 46;
+  guide = undefined;
+  requestDraw();
+}
+new ResizeObserver(fit).observe(view);
+dragon.addEventListener('load', requestDraw);
+updateSound();
+show('title', 'Bublinová dílna', 'Kormidlem zamiř, kulatým tlačítkem vystřel. Spoj tři bubliny stejné barvy.', 'Hrát');
+fit();
+</script>
+</body>
+</html>
