@@ -21,9 +21,9 @@
   const remainingValue = byId('arcade-remaining');
   const shootButton = byId('arcade-shoot');
   const wheel = byId('arcade-wheel');
-  const targetScore = 1000;
+  const targetScore = 2000;
   const shotLimit = 5;
-  const saveKey = 'balik.office.v3';
+  const saveKey = 'balik.office.v4';
   const playerRun = balikProgress.load()?.run ?? 'preview';
   const geometry = officeBubbles;
   const {palette, bubble, field, launcher, nextBubble, dragons, dragonArt} = officeCabinet;
@@ -38,10 +38,11 @@
     onPress: () => officeAudio.cue('click'),
     onTravel: () => byId('security-preview').showModal()
   });
-  const previousBest = readBest('balik.office.v2');
-  const firstBest = readBest('balik.office.v1');
-  let best = Math.max(readBest(saveKey), previousBest);
-  const earnedScore = Math.max(previousBest > 720 ? previousBest : 0, firstBest > 240 ? firstBest : 0);
+  const pastScores = [1000, 720, 240].map((record, version) => ({
+    record, points: readBest('balik.office.v' + (3 - version))
+  }));
+  let best = Math.max(readBest(saveKey), ...pastScores.map(({points}) => points));
+  const earnedScore = Math.max(0, ...pastScores.filter(({record, points}) => points > record).map(({points}) => points));
   let rewardClaimed = ['carrying', 'installed'].includes(balikProgress.checkpoint('8'));
   let round;
   let frame;
@@ -259,7 +260,7 @@
     const {popped, dropped} = geometry.settle(round.board, round.phase, slot, round.color);
     round.shots++;
     if (popped.length) {
-      const points = 10 * popped.length + 15 * dropped.length + (round.board.size ? 0 : 500);
+      const points = 10 * popped.length + 15 * dropped.length + (round.board.size ? 0 : 850);
       round.score += points;
       round.effects.push(...popped.map(cell => ({...geometry.point(cell, round.phase), color: cell.color, started: now, duration: 280})),
         ...dropped.map(cell => ({...geometry.point(cell, round.phase), color: cell.color, drop: true, started: now, duration: 490})));

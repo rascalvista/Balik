@@ -15,14 +15,14 @@
   <link rel="stylesheet" href="../assets/game-name.css?v=2">
   <link rel="stylesheet" href="../assets/balik-ui.css?v=6">
   <link rel="stylesheet" href="../assets/elevator.css?v=2">
-  <link rel="stylesheet" href="office.css?v=4">
+  <link rel="stylesheet" href="office.css?v=5">
   <script src="../assets/game-name.js" defer></script>
   <script src="../assets/balik-sound.js?v=4" defer></script>
   <script src="../assets/elevator.js?v=8" defer></script>
   <script src="audio.js?v=2" defer></script>
   <script src="bubbles.js?v=3" defer></script>
   <script src="cabinet.js?v=3" defer></script>
-  <script src="office.js?v=4" defer></script>
+  <script src="office.js?v=5" defer></script>
   <script src="../assets/balik-menu.js?v=8" defer></script>
 </head>
 <body>
@@ -47,7 +47,7 @@
       </div>
       <div class="office-reading">
         <div class="office-dialogue">
-          <h2>Pavel</h2>
+          <h2>Cyril</h2>
           <p id="office-line" role="status" data-dialogue-voice="courier"></p>
         </div>
         <button class="office-action office-primary balik-forward" id="office-start" type="button">Zahrát si</button>
@@ -62,7 +62,7 @@
         <button class="arcade-switch" id="arcade-back" type="button" aria-label="Zpět do kanceláře">←</button>
         <dl class="arcade-scores">
           <div><dt>Skóre</dt><dd id="arcade-score">0</dd></div>
-          <div><dt>Pavlův rekord</dt><dd id="arcade-record"></dd></div>
+          <div><dt>Cyrilův rekord</dt><dd id="arcade-record"></dd></div>
           <div><dt>Nejlepší</dt><dd id="arcade-best">0</dd></div>
         </dl>
         <button class="arcade-switch" id="arcade-sound" type="button" aria-label="Zvuk">🔈</button>
@@ -73,7 +73,7 @@
           <div class="arcade-result" id="arcade-result" hidden>
             <strong id="arcade-result-text"></strong>
             <button class="office-action office-primary balik-forward" type="button" id="arcade-retry">Zkusit znovu</button>
-            <button class="office-action office-primary balik-forward" type="button" id="arcade-claim" hidden>Zpět za Pavlem</button>
+            <button class="office-action office-primary balik-forward" type="button" id="arcade-claim" hidden>Zpět za Cyrilem</button>
           </div>
         </div>
       </div>
