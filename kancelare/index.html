@@ -22,7 +22,7 @@
   <script src="audio.js?v=2" defer></script>
   <script src="bubbles.js?v=3" defer></script>
   <script src="cabinet.js?v=3" defer></script>
-  <script src="office.js?v=5" defer></script>
+  <script src="office.js?v=6" defer></script>
   <script src="../assets/balik-menu.js?v=8" defer></script>
 </head>
 <body>
@@ -41,13 +41,13 @@
 
     <section class="office-story" id="office-story" aria-label="Kancelář s arkádou">
       <div class="office-room">
-        <img src="art/office.webp" width="1536" height="1024" alt="Kolegové se v noční kanceláři sešli u arkádového automatu.">
+        <img src="art/office.webp" width="1536" height="1024" alt="Cyrila a kolegové se v noční kanceláři sešli u arkádového automatu.">
         <canvas class="office-monitor" id="office-monitor" width="100" height="110" aria-hidden="true"></canvas>
         <span class="office-courier" aria-hidden="true"></span>
       </div>
       <div class="office-reading">
         <div class="office-dialogue">
-          <h2>Cyril</h2>
+          <h2>Cyrila</h2>
           <p id="office-line" role="status" data-dialogue-voice="courier"></p>
         </div>
         <button class="office-action office-primary balik-forward" id="office-start" type="button">Zahrát si</button>
@@ -62,7 +62,7 @@
         <button class="arcade-switch" id="arcade-back" type="button" aria-label="Zpět do kanceláře">←</button>
         <dl class="arcade-scores">
           <div><dt>Skóre</dt><dd id="arcade-score">0</dd></div>
-          <div><dt>Cyrilův rekord</dt><dd id="arcade-record"></dd></div>
+          <div><dt>Cyrilin rekord</dt><dd id="arcade-record"></dd></div>
           <div><dt>Nejlepší</dt><dd id="arcade-best">0</dd></div>
         </dl>
         <button class="arcade-switch" id="arcade-sound" type="button" aria-label="Zvuk">🔈</button>
@@ -73,7 +73,7 @@
           <div class="arcade-result" id="arcade-result" hidden>
             <strong id="arcade-result-text"></strong>
             <button class="office-action office-primary balik-forward" type="button" id="arcade-retry">Zkusit znovu</button>
-            <button class="office-action office-primary balik-forward" type="button" id="arcade-claim" hidden>Zpět za Cyrilem</button>
+            <button class="office-action office-primary balik-forward" type="button" id="arcade-claim" hidden>Zpět za Cyrilou</button>
           </div>
         </div>
       </div>
