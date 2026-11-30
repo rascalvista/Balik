@@ -384,7 +384,7 @@
   lift.addEventListener('click', () => elevator.open());
   byId('reset').addEventListener('click', () => {
     elevator.reset();
-    showOffice(true);
+    startRound();
   });
   pressure.max = shotLimit;
   byId('arcade-record').textContent = targetScore;
