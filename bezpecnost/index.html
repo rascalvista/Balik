@@ -8,12 +8,13 @@
   <title>Heslo dne – BALÍČEK</title>
   <link rel="icon" href="../assets/app-icon-192.png">
   <link rel="stylesheet" href="security.css?v=3">
-  <link rel="stylesheet" href="finale.css?v=2">
+  <link rel="stylesheet" href="finale.css?v=3">
   <script src="../assets/balik-progress.js?v=10"></script>
   <script src="../assets/balik-sound.js?v=5" defer></script>
   <script src="slovnik-cs.js?v=1" defer></script>
   <script src="words.js?v=2" defer></script>
-  <script src="finale.js?v=2" defer></script>
+  <script src="finale-audio.js?v=1" defer></script>
+  <script src="finale.js?v=3" defer></script>
   <script src="security.js?v=3" defer></script>
 </head>
 <body>
@@ -79,6 +80,10 @@
           <canvas id="roof-bird" width="64" height="45"></canvas>
         </div>
         <div id="roof-grains" class="roof-grains" aria-hidden="true" hidden><i></i><i></i><i></i></div>
+        <div id="roof-end-card" class="roof-end-card" hidden>
+          <img id="roof-end-title" class="roof-end-title" width="980" height="327" alt="The End">
+          <canvas id="roof-end-clouds" class="roof-end-clouds" width="942" height="373" aria-hidden="true"></canvas>
+        </div>
       </div>
       <div class="roof-reading">
         <div class="roof-dialogue" role="status" aria-atomic="true">

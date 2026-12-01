@@ -9,12 +9,14 @@ const roofFinale = (() => {
   const flight = byId('roof-flight');
   const bird = byId('roof-bird');
   const grains = byId('roof-grains');
+  const endCard = byId('roof-end-card');
+  const endTitle = byId('roof-end-title');
+  const endClouds = byId('roof-end-clouds');
   const speaker = byId('roof-speaker');
   const line = byId('roof-line');
   const next = byId('roof-next');
   const back = byId('roof-back');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const AudioEngine = window.AudioContext || window.webkitAudioContext;
   const pictureSources = JSON.parse(byId('roof-picture-sources')?.textContent ?? '{}');
 
   const pictures = {
@@ -23,8 +25,8 @@ const roofFinale = (() => {
     corridor: ['00-terasa', 'Za otevřenými dveřmi na terasu sedí na parapetu holub.'],
     wave: ['01-holub-mava', 'Holub na parapetu mává na kurýra s balíčkem.'],
     sealed: ['02-zavreny-balicek', 'Kurýr položí zavřený balíček před holuba.'],
-    open: ['03-otevreny-balicek', 'V otevřené krabici je plno zrní.'],
-    peck: ['04-holub-zobe', 'Holub zobe zrní a kurýr se mračí.'],
+    open: ['03-otevreny-balicek', 'V otevřené krabici je plno zrní.', 2],
+    peck: ['04-holub-zobe', 'Holub zobe zrní a kurýr se mračí.', 2],
     drop: ['05-parapet-opraveno', 'Holub shodí krabici i se zrním a pokálí parapet.'],
     flight: ['06-odlet-opraveno', 'Kurýr schová tvář do dlaně. Holub odlétá nad Prahou.']
   };
@@ -37,21 +39,13 @@ const roofFinale = (() => {
     {art: 'wave', time: 2850, speaker: 'Holub', line: 'Tady! To je pro mě.'},
     {art: 'sealed', time: 1950, speaker: 'Kurýr', line: 'Pro vás?'},
     {art: 'sealed', time: 3300, speaker: 'Holub', line: 'Jo. Rozbalil byste mi to, prosím?'},
-    {art: 'open', time: 5700, speaker: 'Kurýr', line: 'Zrní? Já kvůli tomu prošel celej hotel. To jste si pro něj nemohl sletět dolů?'},
+    {art: 'open', time: 5700, speaker: 'Kurýr', line: 'Zrní? Já kvůli tomu prošel celej hotel. To jste si pro něj nemohl sletět dolů?', sounds: [[90, 'tape']]},
     {art: 'open', time: 1700, speaker: 'Holub', line: 'Mohl.'},
     {art: 'peck', time: 2250, sounds: [[440, 'peck'], [1060, 'peck'], [1680, 'peck']]},
     {art: 'drop', time: 2050, sounds: [[200, 'drop'], [850, 'splat']]},
-    {art: 'flight', time: 4650, sounds: [[480, 'wing'], [980, 'wing'], [1480, 'wing']]},
+    {art: 'flight', time: 4650, sounds: [[480, 'wing'], [980, 'wing'], [1480, 'wing'], [1980, 'wing']]},
     {art: 'flight', line: 'Balíček doručen', finished: true}
   ];
-
-  const effects = {
-    step: [142, 70, .105, .11],
-    peck: [1250, 670, .075, .12],
-    drop: [176, 53, .28, .12],
-    splat: [450, 180, .14, .09],
-    wing: [280, 114, .14, .05]
-  };
 
   const frames = new Map();
   const loading = new Map();
@@ -64,65 +58,15 @@ const roofFinale = (() => {
   let previous;
   let nextSound;
   let frame;
-  let context;
-  let mixer;
-  let sounding;
-
-  function warmAudio() {
-    if (!AudioEngine) return;
-    try {
-      if (!context) {
-        context = new AudioEngine();
-        mixer = balikSound.createMixer(context, stopEffect, () => {
-          if (dialog.open) context.resume().catch(() => {});
-        });
-      }
-      context.resume().catch(() => {});
-    } catch {}
-  }
-
-  function stopEffect() {
-    if (!sounding) return;
-    sounding.stop();
-    sounding = undefined;
-  }
-
-  function stopSound() {
-    balikSound.stopSpeaking();
-    stopEffect();
-  }
-
-  function playEffect(name) {
-    if (context?.state !== 'running' || !mixer || !balikSound.isPageActive()) return;
-    stopEffect();
-    const [high, low, duration, volume] = effects[name];
-    const time = context.currentTime;
-    const source = context.createOscillator();
-    const envelope = context.createGain();
-    source.type = 'triangle';
-    source.frequency.setValueAtTime(high, time);
-    source.frequency.exponentialRampToValueAtTime(low, time + duration);
-    envelope.gain.setValueAtTime(.001, time);
-    envelope.gain.exponentialRampToValueAtTime(volume, time + .008);
-    envelope.gain.exponentialRampToValueAtTime(.001, time + duration);
-    source.connect(envelope).connect(mixer.effects);
-    source.onended = () => {
-      if (sounding === source) sounding = undefined;
-      source.disconnect();
-      envelope.disconnect();
-    };
-    sounding = source;
-    source.start(time);
-    source.stop(time + duration);
-  }
 
   function loadPicture(name) {
     if (frames.has(name)) return Promise.resolve(frames.get(name));
     if (loading.has(name)) return loading.get(name);
 
-    const [file] = pictures[name];
+    const [file, , version] = pictures[name];
     const failed = failures.get(name) ?? 0;
     const url = new URL('art/finale/' + file + '.webp', document.baseURI);
+    if (version) url.searchParams.set('v', version);
     if (failed) url.searchParams.set('retry', failed);
     const request = new Promise((resolve, reject) => {
       const image = new Image();
@@ -163,6 +107,19 @@ const roofFinale = (() => {
     flight.hidden = false;
   }
 
+  function paintEndClouds() {
+    const cloudContext = endClouds.getContext('2d');
+    if (!cloudContext || reducedMotion.matches) return;
+    const {width, height} = endClouds;
+    // Keep only the bright cloud pixels from the same part of the closing shot.
+    cloudContext.drawImage(frames.get('flight'), 90, 0, width, height, 0, 0, width, height);
+    const pixels = cloudContext.getImageData(0, 0, width, height);
+    for (let offset = 0; offset < pixels.data.length; offset += 4) {
+      pixels.data[offset + 3] = 255 * Math.min(1, Math.max(0, (pixels.data[offset] - 141) / 78));
+    }
+    cloudContext.putImageData(pixels, 0, 0);
+  }
+
   function setNext(label, icon) {
     next.firstChild.nodeValue = label + ' ';
     next.lastElementChild.textContent = icon;
@@ -174,7 +131,7 @@ const roofFinale = (() => {
     cueIndex = index;
     retrying = false;
     cancelAnimationFrame(frame);
-    stopSound();
+    roofAudio.stopCues();
 
     if (frames.has(art)) {
       render(index);
@@ -204,6 +161,7 @@ const roofFinale = (() => {
     previous = undefined;
     nextSound = 0;
     dialog.toggleAttribute('data-finished', Boolean(current.finished));
+    endCard.hidden = !current.finished;
     flight.hidden = true;
     sky.hidden = !leaveSky;
     grains.hidden = current.art !== 'peck';
@@ -217,14 +175,23 @@ const roofFinale = (() => {
     setNext(current.finished ? 'Přehrát znovu' : 'Další', current.finished ? '↻' : '→');
     next.disabled = false;
     back.textContent = current.finished ? 'Hotovo' : 'Zpět';
+    roofAudio.dialogue(Boolean(current.speaker));
+    if (index === 0) roofAudio.music('score');
     if (current.speaker) {
       balikSound.speak(current.line, current.speaker === 'Holub' ? 'pigeon' : 'courier');
     }
-    if (current.finished) return;
+    if (current.finished) {
+      paintEndClouds();
+      roofAudio.music('resolve');
+      return;
+    }
 
     const following = beats.slice(index + 1).find(({art}) => art !== current.art);
     if (following) loadPicture(following.art).catch(() => {});
-    if (current.art === 'flight' && !reducedMotion.matches) paintFlight();
+    if (current.art === 'flight') {
+      roofAudio.prepareEnding();
+      if (!reducedMotion.matches) paintFlight();
+    }
     frame = requestAnimationFrame(time => update(time, index));
   }
 
@@ -233,7 +200,7 @@ const roofFinale = (() => {
     previous = time;
     const cues = beat.sounds;
     while (cues?.[nextSound]?.[0] <= elapsed) {
-      playEffect(cues[nextSound][1]);
+      roofAudio.effect(cues[nextSound][1], nextSound);
       nextSound += 1;
     }
     if (elapsed >= beat.time) show(index + 1);
@@ -246,6 +213,8 @@ const roofFinale = (() => {
     sky.hidden = true;
     flight.hidden = true;
     grains.hidden = true;
+    endCard.hidden = true;
+    if (!endTitle.hasAttribute('src')) endTitle.src = pictureSources['the-end'] ?? 'art/finale/the-end.webp';
     dialog.removeAttribute('data-finished');
     setNext('Další', '→');
     back.textContent = 'Zpět';
@@ -254,7 +223,7 @@ const roofFinale = (() => {
 
   function advance() {
     if (next.disabled) return;
-    warmAudio();
+    roofAudio.enable();
     if (retrying) show(cueIndex);
     else if (beat.finished) start();
     else show(cueIndex + 1);
@@ -271,7 +240,7 @@ const roofFinale = (() => {
     if (dialog.open) return;
     generation += 1;
     cancelAnimationFrame(frame);
-    stopSound();
+    roofAudio.close();
   });
   document.addEventListener('visibilitychange', () => {
     previous = undefined;
@@ -283,7 +252,7 @@ const roofFinale = (() => {
     open() {
       if (dialog.open) return;
       dialog.showModal();
-      warmAudio();
+      roofAudio.enable();
       start();
     }
   };
