@@ -3,11 +3,13 @@
 const roofAudio = (() => {
   const AudioEngine = window.AudioContext || window.webkitAudioContext;
   const audioSources = JSON.parse(document.getElementById('roof-audio-sources')?.textContent ?? '{}');
+  const score = document.getElementById('roof-score');
   const files = {
-    score: 'finale-score.mp3',
-    resolve: 'finale-resolve.mp3',
+    music: 'finale-music.mp3',
     effects: 'finale-foley.mp3'
   };
+  const scoreEnd = 34.28;
+  const endingStart = 36;
   const cues = {
     step: [0, .37, .68],
     tape: [1, .50, .59],
@@ -16,93 +18,43 @@ const roofAudio = (() => {
     splat: [4, .29, .59],
     wing: [5, .32, .43]
   };
-  const buffers = new Map();
   const sounding = new Set();
   let context;
   let mixer;
   let section;
-  let score;
-  let offset = 0;
-  let scoreRequest = 0;
-  let loadingScore = false;
+  let position = null;
+  let effects;
   let effectRequest = 0;
   let ducked = false;
+  let settings;
 
-  function load(name) {
-    if (!buffers.has(name)) {
-      const file = files[name];
-      const url = audioSources[file] ?? new URL('../audio/' + file, document.baseURI);
-      const buffer = fetch(url).then(response => {
-        if (!response.ok) throw new Error('Could not load ' + file);
-        return response.arrayBuffer();
-      }).then(bytes => context.decodeAudioData(bytes)).catch(error => {
-        buffers.delete(name);
-        throw error;
-      });
-      buffers.set(name, buffer);
-    }
-    return buffers.get(name);
+  function url(name) {
+    const file = files[name];
+    return audioSources[file] ?? new URL('../audio/' + file, document.baseURI).href;
   }
 
-  function canPlay() {
-    return mixer && context.state === 'running' && balikSound.isPageActive();
-  }
-
-  function level() {
-    if (section === 'resolve') return .72;
-    return ducked ? .29 : .51;
+  function loadEffects() {
+    effects ??= fetch(url('effects')).then(response => {
+      if (!response.ok) throw new Error('Could not load finale sound effects');
+      return response.arrayBuffer();
+    }).then(bytes => context.decodeAudioData(bytes)).catch(error => {
+      effects = undefined;
+      throw error;
+    });
+    return effects;
   }
 
   function playScore() {
-    if (!canPlay() || !section || score || loadingScore) return;
-    const name = section;
-    const request = ++scoreRequest;
-    loadingScore = true;
-    load(name).then(buffer => {
-      if (request !== scoreRequest) return;
-      loadingScore = false;
-      if (!canPlay() || offset >= buffer.duration) return;
-
-      const source = context.createBufferSource();
-      const gain = context.createGain();
-      const now = context.currentTime;
-      source.buffer = buffer;
-      source.loop = name === 'score';
-      const track = {source, gain, started: now};
-      score = track;
-      gain.gain.setValueAtTime(0, now);
-      gain.gain.linearRampToValueAtTime(level(), now + .19);
-      source.connect(gain).connect(mixer.music);
-      source.onended = () => {
-        if (score === track) {
-          score = undefined;
-          offset = buffer.duration;
-        }
-        source.disconnect();
-        gain.disconnect();
-      };
-      source.start(now, offset);
-    }).catch(() => {
-      if (request === scoreRequest) loadingScore = false;
-    });
+    if (!section || !balikSound.isPageActive() || score.muted || score.ended) return;
+    if (score.paused) score.play().catch(() => {});
   }
 
-  function stopScore(remember = false, fade = 0) {
-    scoreRequest += 1;
-    loadingScore = false;
-    if (!score) return;
-    const {source, gain, started} = score;
-    score = undefined;
-    const now = context.currentTime;
-    if (remember) {
-      offset += now - started;
-      if (source.loop) offset %= source.buffer.duration;
-    }
-    if (fade) {
-      gain.gain.cancelScheduledValues(now);
-      gain.gain.setTargetAtTime(0, now, fade / 5);
-    }
-    source.stop(now + fade);
+  function updateScore() {
+    const level = section === 'resolve' ? 1 : ducked ? .62 : .9;
+    try { score.volume = settings.music * level / 100; } catch {}
+    score.muted = settings.muted || settings.music === 0;
+    if (score.muted) score.pause();
+    else playScore();
   }
 
   function stopCues() {
@@ -112,47 +64,51 @@ const roofAudio = (() => {
     sounding.clear();
   }
 
-  function pause() {
-    stopScore(true);
-    stopCues();
-  }
-
-  function resume() {
-    if (context.state === 'running') playScore();
-    else context.resume().then(playScore).catch(() => {});
-  }
-
   function enable() {
+    playScore();
     if (!AudioEngine) return;
     try {
       if (!context) {
         context = new AudioEngine();
-        mixer = balikSound.createMixer(context, pause, () => {
-          if (section) resume();
+        mixer = balikSound.createMixer(context, stopCues, () => {
+          if (section) context.resume().catch(() => {});
         });
-        load('effects').catch(() => {});
+        loadEffects().catch(() => {});
       }
-      resume();
+      context.resume().catch(() => {});
     } catch {}
   }
 
+  function seekScore() {
+    if (position === null || !score.readyState) return;
+    if (Math.abs(score.currentTime - position) > .01) score.currentTime = position;
+    position = null;
+  }
+
   function music(name) {
-    stopScore(false, .23);
-    offset = 0;
+    // Both cues are in one file, so the ending needs no second autoplay permission.
     section = name;
-    playScore();
+    position = name === 'resolve' ? endingStart : 0;
+    if (!score.hasAttribute('src')) score.src = url('music');
+    seekScore();
+    updateScore();
   }
 
   function dialogue(active) {
+    if (ducked === active) return;
     ducked = active;
-    if (score) score.gain.gain.setTargetAtTime(level(), context.currentTime, .14);
+    updateScore();
+  }
+
+  function canPlayEffect() {
+    return mixer && context.state === 'running' && balikSound.isPageActive();
   }
 
   function effect(name, take) {
-    if (!canPlay()) return;
+    if (!canPlayEffect()) return;
     const request = effectRequest;
-    load('effects').then(buffer => {
-      if (!canPlay() || request !== effectRequest) return;
+    loadEffects().then(buffer => {
+      if (!canPlayEffect() || request !== effectRequest) return;
       const [start, duration, volume] = cues[name];
       const source = context.createBufferSource();
       const gain = context.createGain();
@@ -170,15 +126,33 @@ const roofAudio = (() => {
     }).catch(() => {});
   }
 
+  balikSound.subscribe(state => {
+    settings = state;
+    updateScore();
+  });
+  score.addEventListener('loadedmetadata', seekScore);
+  score.addEventListener('timeupdate', () => {
+    if (section === 'score' && score.currentTime >= scoreEnd) score.currentTime = 0;
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) score.pause();
+    else playScore();
+  });
+  window.addEventListener('pagehide', () => score.pause());
+  window.addEventListener('pageshow', playScore);
+  window.addEventListener('focus', playScore);
+
   return {
     enable, music, dialogue, effect, stopCues,
-    prepareEnding() {
-      if (context) load('resolve').catch(() => {});
+    retryMusic() {
+      if (!section || score.muted || score.ended || !score.paused) return false;
+      playScore();
+      return true;
     },
     close() {
       section = undefined;
-      offset = 0;
-      stopScore();
+      position = null;
+      score.pause();
       stopCues();
     }
   };

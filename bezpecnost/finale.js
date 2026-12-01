@@ -176,7 +176,6 @@ const roofFinale = (() => {
     next.disabled = false;
     back.textContent = current.finished ? 'Hotovo' : 'Zpět';
     roofAudio.dialogue(Boolean(current.speaker));
-    if (index === 0) roofAudio.music('score');
     if (current.speaker) {
       balikSound.speak(current.line, current.speaker === 'Holub' ? 'pigeon' : 'courier');
     }
@@ -189,7 +188,6 @@ const roofFinale = (() => {
     const following = beats.slice(index + 1).find(({art}) => art !== current.art);
     if (following) loadPicture(following.art).catch(() => {});
     if (current.art === 'flight') {
-      roofAudio.prepareEnding();
       if (!reducedMotion.matches) paintFlight();
     }
     frame = requestAnimationFrame(time => update(time, index));
@@ -208,6 +206,7 @@ const roofFinale = (() => {
   }
 
   function start() {
+    roofAudio.music('score');
     beat = undefined;
     shot.hidden = true;
     sky.hidden = true;
@@ -229,7 +228,10 @@ const roofFinale = (() => {
     else show(cueIndex + 1);
   }
 
-  balikSound.bindSpeaker(byId('roof-sound'));
+  const sound = byId('roof-sound');
+  balikSound.bindSpeaker(sound);
+  sound.addEventListener('click', roofAudio.enable);
+  balikSound.bindMusic(byId('roof-music'), roofAudio.retryMusic);
   next.addEventListener('click', advance);
   dialog.addEventListener('keydown', event => {
     if (event.key !== 'ArrowRight' || event.repeat) return;

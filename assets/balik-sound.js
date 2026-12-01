@@ -71,6 +71,20 @@ const balikSound = (() => {
     button.addEventListener('click', toggleMute);
   }
 
+  function bindMusic(button, retry) {
+    let audibleLevel = 75;
+    subscribe(({music, muted}) => {
+      if (music > 0) audibleLevel = music;
+      const enabled = music > 0 && !muted;
+      button.title = enabled ? 'Ztlumit hudbu' : 'Zapnout hudbu';
+      button.setAttribute('aria-pressed', String(enabled));
+    });
+    button.addEventListener('click', () => {
+      if (settings.muted || settings.music === 0) update({muted: false, music: audibleLevel});
+      else if (!retry()) update({music: 0});
+    });
+  }
+
   function speak(text, speaker = 'courier') {
     const line = {text: text.trim(), speaker};
     if (!line.text) return;
@@ -259,5 +273,5 @@ const balikSound = (() => {
     stopLine?.();
   }
 
-  return {bindSpeaker, createMixer, isPageActive, mountSettings, speak, stopSpeaking, toggleMute};
+  return {bindSpeaker, bindMusic, createMixer, isPageActive, mountSettings, speak, stopSpeaking, subscribe, toggleMute};
 })();
