@@ -44,6 +44,7 @@ const roofFinale = (() => {
     {art: 'peck', time: 2250, sounds: [[440, 'peck'], [1060, 'peck'], [1680, 'peck']]},
     {art: 'drop', time: 2050, sounds: [[200, 'drop'], [850, 'splat']]},
     {art: 'flight', time: 4650, sounds: [[480, 'wing'], [980, 'wing'], [1480, 'wing'], [1980, 'wing']]},
+    {art: 'flight', time: 2700, speaker: balikT("Kurýr"), line: balikT("A i podpis máme.")},
     {art: 'flight', line: balikT("Balíček doručen"), finished: true}
   ];
 
@@ -154,7 +155,7 @@ const roofFinale = (() => {
 
   function render(index) {
     const current = beats[index];
-    const leaveSky = current.finished && beat?.art === 'flight' && !sky.hidden;
+    const leaveSky = current.art === 'flight' && beat?.art === 'flight' && !sky.hidden;
 
     beat = current;
     elapsed = 0;
@@ -188,7 +189,7 @@ const roofFinale = (() => {
 
     const following = beats.slice(index + 1).find(({art}) => art !== current.art);
     if (following) loadPicture(following.art).catch(() => {});
-    if (current.art === 'flight') {
+    if (current.art === 'flight' && !current.speaker) {
       if (!reducedMotion.matches) paintFlight();
     }
     frame = requestAnimationFrame(time => update(time, index));
