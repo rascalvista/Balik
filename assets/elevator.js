@@ -12,7 +12,7 @@ const elevatorFloors = [
 function createElevatorPanel({floor, destination, onPress, onTravel}) {
   const dialog = document.createElement('dialog');
   dialog.className = 'elevator-panel';
-  dialog.setAttribute('aria-label', 'Výtah');
+  dialog.setAttribute('aria-label', balikT("Výtah"));
   dialog.innerHTML = `
     <div class="elevator-cabin">
       <div class="elevator-gate" aria-hidden="true"><div class="elevator-grille"></div></div>
@@ -35,7 +35,7 @@ function createElevatorPanel({floor, destination, onPress, onTravel}) {
     </div>`;
   const display = dialog.querySelector('.elevator-display');
   display.textContent = floor;
-  display.setAttribute('aria-label', 'Aktuální patro ' + floor);
+  display.setAttribute('aria-label', balikT("Aktuální patro ") + floor);
   const buttons = dialog.querySelector('.elevator-buttons');
   const instruction = dialog.querySelector('.elevator-instruction');
   const closePanel = dialog.querySelector('.elevator-close');
@@ -72,14 +72,14 @@ function createElevatorPanel({floor, destination, onPress, onTravel}) {
       const level = balikProgress.floors.find(({id}) => id === label);
       const hasDestination = Boolean(level?.path || (label === destination && onTravel));
       button.disabled = traveling || label === floor || (!pending && (!available || !hasDestination));
-      button.setAttribute('aria-label', pending ? 'Zasadit tlačítko ' + label : available && !hasDestination
-        ? level.name + ' · připravuje se' : label === floor
-        ? 'Aktuální patro ' + label
-        : available ? (label === '0' ? 'Jet do přízemí' : 'Jet do ' + label) : 'Zamčené patro ' + label);
+      button.setAttribute('aria-label', pending ? balikT("Zasadit tlačítko ") + label : available && !hasDestination
+        ? level.name + balikT(" · připravuje se") : label === floor
+        ? balikT("Aktuální patro ") + label
+        : available ? (label === '0' ? balikT("Jet do přízemí") : balikT("Jet do ") + label) : balikT("Zamčené patro ") + label);
     }
     instruction.textContent = checkpoint === 'carrying' && !balikProgress.isUnlocked(destination)
-      ? 'Zasaď tlačítko ' + destination + ' do panelu.'
-      : 'Vyber patro.';
+      ? balikT('Zasaď tlačítko {0} do panelu.', destination)
+      : balikT("Vyber patro.");
   }
 
   function setDoors(closed) {
@@ -95,7 +95,7 @@ function createElevatorPanel({floor, destination, onPress, onTravel}) {
     dialog.classList.add('is-traveling');
     button.classList.add('is-selected');
     closePanel.disabled = true;
-    instruction.textContent = 'Výtah jede do ' + (label === '0' ? 'přízemí.' : label + '.');
+    instruction.textContent = balikT("Výtah jede do ") + (label === '0' ? balikT("přízemí.") : label + '.');
     arrivalTimer = setTimeout(() => {
       if (balikProgress.canVisit(label)) {
         setAudioScene('departing');
@@ -117,9 +117,9 @@ function createElevatorPanel({floor, destination, onPress, onTravel}) {
     if (button.classList.contains('empty-slot')) {
       if (balikProgress.isUnlocked(label) || balikProgress.install(floor, label)) {
         syncButtons();
-        instruction.textContent = 'Stiskni ' + label + '.';
+        instruction.textContent = balikT("Stiskni ") + label + '.';
       } else {
-        instruction.textContent = 'Postup se nepodařilo uložit. Otevři hru z hlavní obrazovky.';
+        instruction.textContent = balikT("Postup se nepodařilo uložit. Otevři hru z hlavní obrazovky.");
       }
       return;
     }

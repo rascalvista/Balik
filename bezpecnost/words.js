@@ -3,10 +3,11 @@
 const securityWords = (() => {
   const size = 5;
   const maxGuesses = 6;
+  const english = balikLanguage.english;
   const dateParts = new Intl.DateTimeFormat('sv-SE', {
     timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit', day: '2-digit',
   });
-  const dateLabel = new Intl.DateTimeFormat('cs-CZ', {
+  const dateLabel = new Intl.DateTimeFormat(english ? 'en-GB' : 'cs-CZ', {
     timeZone: 'Europe/Prague', year: 'numeric', month: 'long', day: 'numeric',
   });
 
@@ -18,7 +19,41 @@ const securityWords = (() => {
     return list.trim().split(/\s+/).map(normalize).filter(word => /^[A-Z]{5}$/.test(word));
   }
 
-  const answers = [...new Set(words(`
+  const englishAnswers = `
+    acorn actor adapt adore after aisle alarm album alert alley alone amber angel angle
+    apple apron arena arrow atlas audio awake badge baker beach beard beast bench berry
+    blade blank blend bloom board boast bonus bound brace brain brand brass bread
+    break brick bride brief bring broad broom brown brush cabin cable candy canoe cargo
+    carve catch cause chain chair chalk charm chart chase cheek cheer chess chest chick
+    chief chill chime chips choir civil claim class clean clear climb clock close cloth
+    cloud coast color coral couch count court craft crane crate cream creek crisp crowd
+    crown dance diary diner dough draft drama dream dress drift drill drive eagle early
+    earth elbow email enjoy entry equal error event faith fancy ferry field final first
+    flame flash fleet flock floor flour flown flute focus force forge frame fresh front
+    frost fruit funny ghost giant glass globe glove grace grade grain grape grass green
+    grill group guard guest habit happy haste hatch haven heart herb heavy honey horse
+    hotel house human humor ivory jewel judge juice kayak kneel knife label labor
+    latch later layer learn lease lemon light lilac linen local lodge logic lunch lyric
+    maple march medal melon mercy metal meter might model money month motor mouse movie
+    music night noble noise north novel nurse ocean offer olive onion opera orbit order
+    organ other otter ounce paint panel paper party pasta pearl pedal peach phone piano
+    pilot pinch pitch pizza place plaid plane plant plate plaza pluck point porch pound
+    press price pride print prize proof proud pulse punch purse queen quick quiet quilt
+    radio raise rally ranch range reach react relax relay rhyme ridge river roast
+    robot rocky rough round route royal ruler salad salty scale scarf scene scent score
+    scout sense serve shade shake shale share shark sharp sheep sheet shelf shell shine
+    shirt shore short shout shrug sight skate skill skirt slate sleep slice slope small
+    smart smile smoke snack snail snake solar solid sound south space spare spark speed
+    spice spill spoon sport spray squad staff stage stain stair stamp stand start steam
+    steel steep stick still sting stock stone store storm story stove straw stripe style
+    sugar sunny sweet swing table teach thank theme there thick thing think thorn three
+    throw thyme tiger timer title toast today token torch towel tower trace track trade
+    trail train treat trend trial trick trout truck trunk trust tulip twist under
+    union unity usher usual value vault verse visit vocal voice voter watch water weave
+    whale wheat wheel where which white whole width witch woman world worry
+    woven wrist write yacht years yeast zebra
+  `;
+  const answers = [...new Set(words(english ? englishAnswers : `
     alarm album anděl balík balon barva batoh bazén brána břehy cihla cípek
     čepel čidlo činka dárek dávka deník deset dílek divák dívka dojem domek dráha dřevo
     duben filtr forma fotka halda herna hlava hlína hotel houba hrana hrnek hroch hřbet
@@ -43,7 +78,7 @@ const securityWords = (() => {
     zrnko zvony zvrat žebro želva živel život žlutý
   `))];
 
-  const guesses = new Set([...answers, ...words(`
+  const guesses = english ? new Set([...answers, ...securityEnglishWords]) : new Set([...answers, ...words(`
     akcie aktér akord alias altán améba aréna atlas aukce autor babka balit banán
     banka barák barel básně bázeň bavit běhat běžet bílek bičík biják blána blíže
     bludy bobek bobry bomba botka boxem božím brada brady braní brčka brzda
@@ -85,7 +120,7 @@ const securityWords = (() => {
     žádný ženou
   `), ...words('Alena Cyril David Karel Petra')]);
 
-  if (typeof securityCzechWords !== 'undefined') {
+  if (!english && typeof securityCzechWords !== 'undefined') {
     for (const word of securityCzechWords) guesses.add(word);
   }
 

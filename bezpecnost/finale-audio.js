@@ -16,7 +16,8 @@ const roofAudio = (() => {
     peck: [2, .18, .67],
     drop: [3, .70, .69],
     splat: [4, .29, .59],
-    wing: [5, .32, .43]
+    wing: [5, .32, .43],
+    coo: [6, 1.65, .77]
   };
   const sounding = new Set();
   let context;
@@ -30,7 +31,7 @@ const roofAudio = (() => {
 
   function url(name) {
     const file = files[name];
-    return audioSources[file] ?? new URL('../audio/' + file, document.baseURI).href;
+    return audioSources[file] ?? new URL('../audio/' + file + (name === 'effects' ? '?v=2' : ''), document.baseURI).href;
   }
 
   function loadEffects() {

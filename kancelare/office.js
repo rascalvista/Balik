@@ -82,12 +82,12 @@
     collect.hidden = !canCollect;
     launch.hidden = canCollect;
     lift.hidden = !rewardClaimed;
-    launch.textContent = rewardClaimed ? 'Zahrát si znovu' : 'Zahrát si';
+    launch.textContent = rewardClaimed ? balikT("Zahrát si znovu") : balikT("Zahrát si");
     line.textContent = canCollect
-      ? '„Tak to jsem teď nazlobíkovaná, dneska už nejsme kamarádi.“'
+      ? balikT("„Tak to jsem teď nazlobíkovaná, dneska už nejsme kamarádi.“")
       : rewardClaimed
-        ? '„Rekord je tvůj. Kdybys to chtěl ještě zkusit, automat je volný. Výtah tě vezme dál.“'
-        : '„Práce počká. Mám rekord ' + targetScore + ' bodů. Překonej ho a tlačítko 9 je tvoje.“';
+        ? balikT("„Rekord je tvůj. Kdybys to chtěl ještě zkusit, automat je volný. Výtah tě vezme dál.“")
+        : balikT("„Práce počká. Mám rekord ") + targetScore + balikT(" bodů. Překonej ho a tlačítko 9 je tvoje.“");
     if (focus) (canCollect ? collect : rewardClaimed ? lift : launch).focus({preventScroll: true});
   }
 
@@ -181,7 +181,7 @@
     round.trajectory = undefined;
     wheel.style.setProperty('--rotation', (aim * steeringRatio) + 'rad');
     wheel.setAttribute('aria-valuenow', degrees);
-    wheel.setAttribute('aria-valuetext', degrees ? Math.abs(degrees) + '° ' + (degrees < 0 ? 'doleva' : 'doprava') : 'Rovně');
+    wheel.setAttribute('aria-valuetext', degrees ? Math.abs(degrees) + '° ' + (degrees < 0 ? balikT('doleva') : balikT('doprava')) : balikT("Rovně"));
     if (!round.flight) draw();
   }
 
@@ -213,8 +213,8 @@
     shootButton.disabled = Boolean(round.flight || round.finished);
     wheel.setAttribute('aria-disabled', String(round.finished));
     wheel.tabIndex = round.finished ? -1 : 0;
-    const label = round.color && round.next ? 'Připravená bublina ' + palette[round.color].name +
-      '. Další bublina ' + palette[round.next].name + '.' : 'Hrací plocha bublin';
+    const label = round.color && round.next ? balikT("Připravená bublina ") + palette[round.color].name +
+      '. Další bublina ' + palette[round.next].name + '.' : balikT("Hrací plocha bublin");
     canvas.setAttribute('aria-label', label);
   }
 
@@ -240,7 +240,7 @@
     round.finished = true;
     rememberBest(round.score);
     syncHud();
-    byId('arcade-result-text').textContent = won ? 'Nový rekord! ' + round.score + ' bodů.' : 'Strop je dole. Skóre ' + round.score + '.';
+    byId('arcade-result-text').textContent = won ? balikT("Nový rekord! ") + round.score + balikT(" bodů.") : balikT("Strop je dole. Skóre ") + round.score + '.';
     retry.hidden = won;
     claim.hidden = !won;
     result.hidden = false;
@@ -263,7 +263,7 @@
       round.score += points;
       round.effects.push(...popped.map(cell => ({...geometry.point(cell, round.phase), color: cell.color, started: now, duration: 280})),
         ...dropped.map(cell => ({...geometry.point(cell, round.phase), color: cell.color, drop: true, started: now, duration: 490})));
-      status.textContent = 'Plus ' + points + ' bodů.';
+      status.textContent = balikT("Plus ") + points + balikT(" bodů.");
       officeAudio.cue('pop');
       if (round.score > targetScore) {
         finish(true);
@@ -274,16 +274,16 @@
         round.phase = 0;
         round.shots = 0;
         round.bag = [];
-        status.textContent = 'Plocha vyčištěna. Plus ' + points + ' bodů. Další várka bublin.';
+        status.textContent = balikT("Plocha vyčištěna. Plus ") + points + balikT(" bodů. Další várka bublin.");
       }
     } else {
-      status.textContent = 'Bublina přichycená.';
+      status.textContent = balikT("Bublina přichycená.");
       officeAudio.cue('land');
     }
     if (round.shots === shotLimit) {
       round.phase = geometry.lower(round.board, round.phase);
       round.shots = 0;
-      status.textContent = 'Strop klesl.';
+      status.textContent = balikT("Strop klesl.");
       officeAudio.cue('drop');
     }
     if ([...round.board.values()].some(cell => geometry.point(cell, round.phase).y >= floor)) {

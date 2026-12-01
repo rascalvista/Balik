@@ -222,6 +222,23 @@
 }
 
 .home-hit:active { background: #ffcf7240; }
+.home-language {
+  position: absolute;
+  z-index: 1;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 .45rem;
+  border: 1px solid #c59351;
+  border-radius: 6px;
+  background: #211b24e8;
+  color: #ffe4b7;
+  font: 800 .8rem system-ui, sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.home-language:focus-visible { outline: 2px solid #ffe4b7; outline-offset: 3px; }
 .home-hit:disabled { background: #171522a6; cursor: default; }
 .home-hit.balik-forward:enabled::before,
 .home-hit.balik-forward:enabled::after {

@@ -40,10 +40,10 @@ const carInset = 3;
 const laneLeft = 109;
 const exitDistance = (board.x - laneLeft) / board.cell;
 const laneTop = board.y + 2 * board.cell;
-const parkedMessage = 'Ve výtahu chybí tlačítka do dalších pater. Portýr říkal, že správce má vždycky jedno rezervní v kufru auta. ' +
-  'Jenže auta jsou tak těsně zaparkovaná, že kufr nejde otevřít. A já strašně spěchám! ' +
-  'Odsuň ostatní auta a vyjeď červeným vozem doleva.';
-const compactMessage = 'Odsuň auta a vyjeď červeným vozem doleva. Tlačítko B1 je v jeho kufru.';
+const parkedMessage = balikT("Ve výtahu chybí tlačítka do dalších pater. Portýr říkal, že správce má vždycky jedno rezervní v kufru auta. ") +
+  balikT("Jenže auta jsou tak těsně zaparkovaná, že kufr nejde otevřít. A já strašně spěchám! ") +
+  balikT("Odsuň ostatní auta a vyjeď červeným vozem doleva.");
+const compactMessage = balikT("Odsuň auta a vyjeď červeným vozem doleva. Tlačítko B1 je v jeho kufru.");
 
 const canvas = document.getElementById('parking');
 const context = canvas.getContext('2d');
@@ -182,7 +182,7 @@ function point(event) {
 }
 
 function updateControls() {
-  count.textContent = 'Tahů: ' + history.length;
+  count.textContent = balikT("Tahů: ") + history.length;
   undo.disabled = phase !== 'parking' || !history.length || Boolean(drag || snap);
   trunk.hidden = phase !== 'trunk';
   pickup.hidden = phase !== 'pickup';
@@ -305,7 +305,7 @@ trunk.addEventListener('click', () => {
   if (phase !== 'trunk') return;
   phase = 'pickup';
   garageAudio.play('trunk');
-  message.textContent = 'Tlačítko B1! Vyzvedni ho z kufru.';
+  message.textContent = balikT("Tlačítko B1! Vyzvedni ho z kufru.");
   updateControls();
   pickup.focus({preventScroll: true});
 });
@@ -315,7 +315,7 @@ pickup.addEventListener('click', () => {
   balikProgress.collect('B2');
   doorStarted = performance.now();
   garageAudio.play('ding');
-  message.textContent = 'Mám tlačítko B1. Výtah se otevírá.';
+  message.textContent = balikT("Mám tlačítko B1. Výtah se otevírá.");
   updateControls();
   requestDraw();
 });
@@ -406,7 +406,7 @@ function draw(time) {
     carOffset = -exitDistance * progress;
     if (phase === 'exiting' && progress === 1) {
       phase = 'trunk';
-      message.textContent = 'Auto je venku. Otevři zvýrazněný kufr.';
+      message.textContent = balikT("Auto je venku. Otevři zvýrazněný kufr.");
       updateControls();
       trunk.focus({preventScroll: true});
     }
@@ -418,7 +418,7 @@ function draw(time) {
     doorProgress = Math.min(1, Math.max(0, (time - doorStarted) / duration));
     if (phase === 'opening' && doorProgress === 1) {
       phase = 'elevator';
-      message.textContent = 'Nastup do výtahu a zasaď tlačítko B1.';
+      message.textContent = balikT("Nastup do výtahu a zasaď tlačítko B1.");
       updateControls();
       elevatorEntry.focus({preventScroll: true});
     }
@@ -449,7 +449,7 @@ if (checkpoint === 'carrying' || checkpoint === 'installed') {
   phase = 'elevator';
   exitStarted = doorStarted = -Infinity;
   message.textContent = checkpoint === 'carrying'
-    ? 'Nastup do výtahu a zasaď tlačítko B1.'
-    : 'Garáže jsou hotové. Nastup do výtahu.';
+    ? balikT("Nastup do výtahu a zasaď tlačítko B1.")
+    : balikT("Garáže jsou hotové. Nastup do výtahu.");
   updateControls();
 }

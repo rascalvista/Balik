@@ -76,8 +76,8 @@
   const run = balikProgress.load()?.run;
   const storageKey = 'balik.pool-course.v1';
   const count = courses[0].map.length;
-  const handoff = 'Plavčík tu šestku vylovil ze dna. Teď mi ji podává.';
-  const received = 'Mám tlačítko 6 od plavčíka. Výtahem do posilovny.';
+  const handoff = balikT("Plavčík tu šestku vylovil ze dna. Teď mi ji podává.");
+  const received = balikT("Mám tlačítko 6 od plavčíka. Výtahem do posilovny.");
 
   let index;
   let tiles;
@@ -148,11 +148,11 @@
       tile.button.classList.toggle('is-next', isNext && !atFinalLadder);
       tile.button.classList.toggle('is-player', isCourier);
       const details = [
-        tile.type === '#' ? 'bóje' : tile.type === 'G' ? 'výstup' : tile.type === 'S' ? 'start' : '',
-        isCourier ? 'kurýr' : '', hasSwimmer ? 'plavec' : '', isNext ? 'příští tah plavce' : ''
+        tile.type === '#' ? balikT("bóje") : tile.type === 'G' ? balikT("výstup") : tile.type === 'S' ? 'start' : '',
+        isCourier ? balikT("kurýr") : '', hasSwimmer ? balikT('plavec') : '', isNext ? balikT("příští tah plavce") : ''
       ].filter(Boolean).join(', ');
       tile.button.setAttribute('aria-label',
-        `Řada ${tile.y + 1}, sloupec ${tile.x + 1}${details ? ', ' + details : ''}`);
+        balikT("Řada {0}, sloupec {1}{2}", tile.y + 1, tile.x + 1, details ? ', ' + details : ''));
     }
 
     position(courier, frame.x, frame.y);
@@ -166,11 +166,11 @@
     controls.hidden = phase === 'reward';
     undo.disabled = history.length === 0;
     next.hidden = phase !== 'clear' && phase !== 'finished';
-    next.textContent = phase === 'finished' ? 'Nastoupit do výtahu' : 'Další dráha';
+    next.textContent = phase === 'finished' ? balikT("Nastoupit do výtahu") : balikT("Další dráha");
     prize.hidden = index !== courses.length - 1 || phase === 'finished';
     prize.disabled = phase !== 'reward';
-    tally.textContent = `Tahů: ${frame.turn}`;
-    courseLabel.textContent = `Dráha ${index + 1} / ${courses.length}`;
+    tally.textContent = balikT("Tahů: {0}", frame.turn);
+    courseLabel.textContent = balikT("Dráha {0} / {1}", index + 1, courses.length);
   }
 
   function tell(text) { line.textContent = text; }
@@ -215,9 +215,9 @@
     render();
     if (phase === 'finished') tell(received);
     else if (phase === 'reward') tell(handoff);
-    else if (index === 0) tell('Ochoz je zavřený. Plavčík s tlačítkem 6 čeká u posledního žebříku. Balíček musí zůstat suchý.');
-    else if (index === courses.length - 1) tell('Tamhle u žebříku na mě čeká plavčík s tlačítkem 6.');
-    else tell('Dostaň se k hornímu žebříku. Světlé značky ukazují, kam plavci pojedou.');
+    else if (index === 0) tell(balikT("Ochoz je zavřený. Plavčík s tlačítkem 6 čeká u posledního žebříku. Balíček musí zůstat suchý."));
+    else if (index === courses.length - 1) tell(balikT("Tamhle u žebříku na mě čeká plavčík s tlačítkem 6."));
+    else tell(balikT("Dostaň se k hornímu žebříku. Světlé značky ukazují, kam plavci pojedou."));
   }
 
   function blocked() { return Boolean(find('dialog[open]')); }
@@ -228,7 +228,7 @@
     const x = frame.x + dx;
     const y = frame.y + dy;
     if (x < 0 || x >= count || y < 0 || y >= count || cellAt(x,y).type === '#') {
-      tell('Tudy to nepůjde. Zkus volné políčko.');
+      tell(balikT("Tudy to nepůjde. Zkus volné políčko."));
       return;
     }
     const collision = patrols.some(at => [at(frame.turn), at(frame.turn + 1)]
@@ -238,7 +238,7 @@
     if (collision) {
       phase = 'collision';
       poolAudio.cue('splash');
-      tell('Šplouch! Plavec zkřížil cestu. Vrať poslední tah nebo zkus dráhu znovu.');
+      tell(balikT("Šplouch! Plavec zkřížil cestu. Vrať poslední tah nebo zkus dráhu znovu."));
     } else if (cellAt(x,y).type === 'G') {
       poolAudio.cue('ding');
       if (index + 1 === courses.length) {
@@ -248,11 +248,11 @@
       } else {
         saveCourse(index + 1);
         phase = 'clear';
-        tell('Dráha hotová. Můžu na další.');
+        tell(balikT("Dráha hotová. Můžu na další."));
       }
     } else {
       if (direction !== 'wait') poolAudio.cue('ripple');
-      if (frame.turn === 1 || frame.turn === 2) tell('Plavci se pohnou s každým tahem. Sleduj světlé značky. Když ti plavec míří do cesty, počkej.');
+      if (frame.turn === 1 || frame.turn === 2) tell(balikT("Plavci se pohnou s každým tahem. Sleduj světlé značky. Když ti plavec míří do cesty, počkej."));
     }
     render();
     if (phase === 'reward') prize.focus({preventScroll: true});
@@ -262,7 +262,7 @@
     if (!history.length || blocked() || (phase !== 'active' && phase !== 'collision')) return;
     phase = 'active';
     frame = history.pop();
-    tell('Tah vrácen. Najdi volnou cestu k žebříku.');
+    tell(balikT("Tah vrácen. Najdi volnou cestu k žebříku."));
     render();
   }
 

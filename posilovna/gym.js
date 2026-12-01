@@ -26,9 +26,9 @@
     [[0, 0], [1, 0], [2.5, 1], [3, 0]],
     [[0, 1], [1.5, 0], [2, 1], [3.5, 0]],
   ];
-  const practice = {name: 'Rozcvička', bpm: 84, tolerance: 315, count: warmup.length, goal: 0};
-  const training = {name: 'Série na rytmus', bpm: 100, tolerance: 260, count: 16, goal: 11};
-  const help = 'Až puntík dojede k příčné čáře, stiskni tlačítko na stejné straně.';
+  const practice = {name: balikT("Rozcvička"), bpm: 84, tolerance: 315, count: warmup.length, goal: 0};
+  const training = {name: balikT("Série na rytmus"), bpm: 100, tolerance: 260, count: 16, goal: 11};
+  const help = balikT("Až puntík dojede k příčné čáře, stiskni tlačítko na stejné straně.");
   let chart;
   let round;
   let phase;
@@ -48,8 +48,8 @@
 
   function showScore() {
     const done = phase === 'complete' && !round;
-    modeLabel.textContent = done ? 'Trénink hotový' : chart.name;
-    tally.textContent = done ? 'Tlačítko 7 získáno' : `Zásahy ${round?.hits ?? 0} / ${chart.count}`;
+    modeLabel.textContent = done ? balikT("Trénink hotový") : chart.name;
+    tally.textContent = done ? balikT("Tlačítko 7 získáno") : balikT("Zásahy {0} / {1}", round?.hits ?? 0, chart.count);
     progress.max = chart.count;
     progress.value = done ? chart.count : round?.index ?? 0;
   }
@@ -57,8 +57,8 @@
   function showControls() {
     const active = phase === 'active';
     start.hidden = active || phase === 'prize' || phase === 'complete';
-    start.textContent = phase === 'paused' ? 'Pokračovat v tréninku'
-      : chart === practice ? 'Zkusit rytmus' : round?.hits < chart.goal ? 'Zkusit sérii znovu' : 'Spustit sérii';
+    start.textContent = phase === 'paused' ? balikT("Pokračovat v tréninku")
+      : chart === practice ? balikT("Zkusit rytmus") : round?.hits < chart.goal ? balikT("Zkusit sérii znovu") : balikT("Spustit sérii");
     pauseButton.hidden = !active;
     reward.hidden = phase !== 'prize';
     liftButton.hidden = phase !== 'complete';
@@ -137,14 +137,14 @@
       round = undefined;
       phase = 'ready';
       showScore();
-      speak('Rozcvička hotová. Na tlačítko 7 potřebuješ trefit alespoň 11 ze 16 úderů.');
+      speak(balikT("Rozcvička hotová. Na tlačítko 7 potřebuješ trefit alespoň 11 ze 16 úderů."));
     } else if (hits >= chart.goal) {
       phase = 'prize';
       gymAudio.cue('win');
-      speak(`Trenér přikývl. ${hits} ze 16 zásahů! Podává mi tlačítko 7.`);
+      speak(balikT("Trenér přikývl. {0} ze 16 zásahů! Podává mi tlačítko 7.", hits));
     } else {
       phase = 'ready';
-      speak(`Trefil ses ${hits}× ze 16. Zkus sérii znovu. Stačí 11 zásahů.`);
+      speak(balikT("Trefil ses {0}× ze 16. Zkus sérii znovu. Stačí 11 zásahů.", hits));
     }
     showControls();
   }
@@ -160,7 +160,7 @@
   }
 
   function expire(position, now) {
-    while (phase === 'active' && position > due() + timingWindow(1)) grade(now, false, 'Pozdě');
+    while (phase === 'active' && position > due() + timingWindow(1)) grade(now, false, balikT("Pozdě"));
   }
 
   function update() {
@@ -200,7 +200,7 @@
     const early = due() - position;
     if (early > timingWindow(-1)) return;
     const hit = lane === round.punches[round.index].lane;
-    grade(now, hit, hit ? (Math.abs(early) < 82 ? 'Přesně!' : 'Zásah') : 'Vedle', lane);
+    grade(now, hit, hit ? (Math.abs(early) < 82 ? balikT("Přesně!") : balikT("Zásah")) : balikT("Vedle"), lane);
   }
 
   function pauseRound() {
@@ -213,7 +213,7 @@
     countdown.hidden = true;
     result = undefined;
     showFeedback(performance.now());
-    speak('Trénink je pozastavený.');
+    speak(balikT("Trénink je pozastavený."));
     showControls();
   }
 
@@ -228,7 +228,7 @@
     countdown.textContent = '';
     result = undefined;
     phase = 'active';
-    speak(chart === practice ? help : 'Klepni, jakmile puntík dorazí k čáře. Stačí 11 ze 16 zásahů.');
+    speak(chart === practice ? help : balikT("Klepni, jakmile puntík dorazí k čáře. Stačí 11 ze 16 zásahů."));
     showScore();
     showControls();
     gymAudio.play(chart.bpm, resuming ? round.pausedAt : -round.beat * 3, round.punches);
@@ -247,7 +247,7 @@
     clearTracks();
     countdown.hidden = true;
     showFeedback(performance.now());
-    const resumeLine = checkpoint === 'carrying' ? 'Mám tlačítko 7. Zacvaknu ho ve výtahu.' : 'Trénink je hotový. Výtahem můžu zpátky.';
+    const resumeLine = checkpoint === 'carrying' ? balikT("Mám tlačítko 7. Zacvaknu ho ve výtahu.") : balikT("Trénink je hotový. Výtahem můžu zpátky.");
     speak(phase === 'complete' ? resumeLine : help);
     showScore();
     showControls();
@@ -280,7 +280,7 @@
     balikProgress.collect('6');
     phase = 'complete';
     gymAudio.cue('click');
-    speak('Tohle v popisu práce rozhodně nebylo. Mám tlačítko 7!');
+    speak(balikT("Tohle v popisu práce rozhodně nebylo. Mám tlačítko 7!"));
     showControls();
     liftButton.focus({preventScroll: true});
   });

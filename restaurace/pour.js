@@ -54,19 +54,19 @@ function createPourGame(onFinished) {
   function judge() {
     const [low, high] = layer().goal;
     if (amount < low) {
-      feedback.textContent = 'Ještě trochu. Můžeš dolít krátkým stiskem.';
+      feedback.textContent = balikT("Ještě trochu. Můžeš dolít krátkým stiskem.");
       return;
     }
     if (amount > high) {
       overflow = true;
-      feedback.textContent = 'Přelito. Zkus to znovu a pusť tlačítko dřív.';
+      feedback.textContent = balikT("Přelito. Zkus to znovu a pusť tlačítko dřív.");
       return;
     }
     if (layerIndex + 1 < order.item.layers.length) {
       lowerLayer = amount;
       layerIndex++;
       showLayer();
-      feedback.textContent = `První vrstva hotová. Teď ${layer().name.toLocaleLowerCase('cs')}.`;
+      feedback.textContent = balikT("První vrstva hotová. Teď {0}.", layer().name.toLocaleLowerCase('cs'));
       return;
     }
     const drink = order;
@@ -85,7 +85,7 @@ function createPourGame(onFinished) {
         amount = settling.from + settling.tail;
         settling = undefined;
         hold.classList.remove('is-settling');
-        hold.textContent = 'Podrž pro nalévání';
+        hold.textContent = balikT("Podrž pro nalévání");
         restaurantAudio.pour(false);
         judge();
         return;
@@ -106,7 +106,7 @@ function createPourGame(onFinished) {
   function cancel() {
     cancelAnimationFrame(animation);
     hold.classList.remove('is-pouring', 'is-settling');
-    hold.textContent = 'Podrž pro nalévání';
+    hold.textContent = balikT("Podrž pro nalévání");
     if (start !== undefined || settling) restaurantAudio.pour(false);
     start = settling = undefined;
     pointer = null;
@@ -122,8 +122,8 @@ function createPourGame(onFinished) {
     keyboard = false;
     hold.classList.remove('is-pouring');
     hold.classList.add('is-settling');
-    hold.textContent = 'Dotéká…';
-    feedback.textContent = 'Počkej, až se hladina ustálí.';
+    hold.textContent = balikT("Dotéká…");
+    feedback.textContent = balikT("Počkej, až se hladina ustálí.");
   }
 
   hold.addEventListener('pointerdown', event => {
@@ -171,7 +171,7 @@ function createPourGame(onFinished) {
       hold.focus({preventScroll: true});
     },
     updateTime(seconds) {
-      const text = `Zbývá ${seconds} s`;
+      const text = balikT("Zbývá {0} s", seconds);
       if (deadline.textContent !== text) deadline.textContent = text;
       deadline.classList.toggle('is-late', seconds <= 12);
     },

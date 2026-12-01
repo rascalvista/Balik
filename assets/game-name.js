@@ -1,8 +1,8 @@
 'use strict';
 
-const gameName = /^en(?:-|$)/i.test(document.documentElement.lang) ? 'BALICZECH' : 'BALÍČEK';
+const gameName = balikT('BALÍČEK');
 
-document.title = document.title.replace(/^BALÍČEK/, gameName);
+document.title = balikT(document.title);
 for (const wordmark of document.querySelectorAll('[data-game-name]')) {
   wordmark.textContent = gameName;
 }

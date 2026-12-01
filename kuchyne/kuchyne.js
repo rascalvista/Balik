@@ -35,37 +35,37 @@
   const statusMessage = find('.status-message');
 
   const ingredients = {
-    egg: ['Vejce', 'raw-egg'], pasta: ['Těstoviny', 'pasta'], sauce: ['Omáčka', 'sauce'],
-    water: ['Voda', 'water'], veg: ['Zelenina', 'tomato'], choppedVeg: ['Nakrájená zelenina', 'chopped-veg'],
-    beef: ['Hovězí', 'beef'], spice: ['Koření', 'spice'], ham: ['Šunka', 'ham'], choppedHam: ['Nakrájená šunka', 'chopped-ham'],
-    cheese: ['Sýr', 'cheese'], choppedCheese: ['Nakrájený sýr', 'chopped-cheese'],
-    rice: ['Rýže', 'rice'], chicken: ['Kuřecí', 'chicken'], choppedChicken: ['Nakrájené kuřecí', 'chopped-chicken']
+    egg: [balikT("Vejce"), 'raw-egg'], pasta: [balikT("Těstoviny"), 'pasta'], sauce: [balikT("Omáčka"), 'sauce'],
+    water: [balikT("Voda"), 'water'], veg: [balikT("Zelenina"), 'tomato'], choppedVeg: [balikT("Nakrájená zelenina"), 'chopped-veg'],
+    beef: [balikT("Hovězí"), 'beef'], spice: [balikT("Koření"), 'spice'], ham: [balikT("Šunka"), 'ham'], choppedHam: [balikT("Nakrájená šunka"), 'chopped-ham'],
+    cheese: [balikT("Sýr"), 'cheese'], choppedCheese: [balikT("Nakrájený sýr"), 'chopped-cheese'],
+    rice: [balikT("Rýže"), 'rice'], chicken: [balikT("Kuřecí"), 'chicken'], choppedChicken: [balikT("Nakrájené kuřecí"), 'chopped-chicken']
   };
   const chopped = {veg: 'choppedVeg', ham: 'choppedHam', chicken: 'choppedChicken', cheese: 'choppedCheese'};
-  const prepNames = {choppedVeg: 'zeleninu', choppedHam: 'šunku', choppedChicken: 'kuřecí', choppedCheese: 'sýr'};
+  const prepNames = {choppedVeg: balikT('zeleninu'), choppedHam: balikT("šunku"), choppedChicken: balikT("kuřecí"), choppedCheese: balikT("sýr")};
   const recipes = {
-    egg: {name: 'Smažené vejce', art: 'fried-egg', base: ['egg'], seconds: 5, finish: []},
-    pasta: {name: 'Špagety', art: 'spaghetti', base: ['pasta'], seconds: 12, finish: ['sauce'], limit: 150, pot: true},
-    soup: {name: 'Zeleninová polévka', art: 'soup', base: ['water', 'choppedVeg'], seconds: 15, finish: [], limit: 175, pot: true},
-    steak: {name: 'Steak', art: 'steak', base: ['beef'], seconds: 10, finish: ['spice'], limit: 150},
-    omelet: {name: 'Omeleta', art: 'omelet', base: ['egg', 'choppedHam', 'choppedCheese'], seconds: 8, finish: [], limit: 185},
-    risotto: {name: 'Kuřecí rizoto', art: 'risotto', base: ['rice', 'choppedChicken', 'veg'], substitutes: {choppedVeg: 'veg'}, seconds: 18, finish: [], limit: 210, pot: true}
+    egg: {name: balikT("Smažené vejce"), art: 'fried-egg', base: ['egg'], seconds: 5, finish: []},
+    pasta: {name: balikT("Špagety"), art: 'spaghetti', base: ['pasta'], seconds: 12, finish: ['sauce'], limit: 150, pot: true},
+    soup: {name: balikT("Zeleninová polévka"), art: 'soup', base: ['water', 'choppedVeg'], seconds: 15, finish: [], limit: 175, pot: true},
+    steak: {name: balikT("Steak"), art: 'steak', base: ['beef'], seconds: 10, finish: ['spice'], limit: 150},
+    omelet: {name: balikT("Omeleta"), art: 'omelet', base: ['egg', 'choppedHam', 'choppedCheese'], seconds: 8, finish: [], limit: 185},
+    risotto: {name: balikT("Kuřecí rizoto"), art: 'risotto', base: ['rice', 'choppedChicken', 'veg'], substitutes: {choppedVeg: 'veg'}, seconds: 18, finish: [], limit: 210, pot: true}
   };
   const queue = ['egg', 'pasta', 'steak', 'soup', 'omelet', 'risotto'];
   const readyGrace = 45;
   const pantry = ['pasta', 'sauce', 'water', 'spice', 'rice'];
   const fridge = ['egg', 'veg', 'beef', 'ham', 'cheese', 'chicken'];
   const burnerRows = [41.2, 45.5, 49.7, 54];
-  const stove = {type: 'stove', name: 'Sporák', x: 20.3, label: [10, 31]};
-  const counters = [39.4, 46.1, 52.5].map((y, index) => ({type: 'plate', index, name: `Talíř ${index + 1}`, x: 76.6, y, label: [84, 58.7]}));
+  const stove = {type: 'stove', name: balikT("Sporák"), x: 20.3, label: [10, 31]};
+  const counters = [39.4, 46.1, 52.5].map((y, index) => ({type: 'plate', index, name: balikT("Talíř {0}", index + 1), x: 76.6, y, label: [84, 58.7]}));
   const cuttingSides = [[48, 38.7, 4, 34], [48, 64.5, 0, 34], [32, 52.5, 2, 22], [65, 52.5, 6, 22]];
   const coachHome = [34, 77.2];
   const stations = [
-    {type: 'stock', name: 'Špajz', items: pantry, x: 25, y: 32.9, label: [25, 27]},
-    {type: 'stock', name: 'Lednice', items: fridge, x: 49.2, y: 33.4, label: [49.5, 12.4]},
-    {type: 'serve', name: 'Výdej', x: 77.5, y: 32.7, label: [77.4, 24.6]},
-    ...cuttingSides.map(([x, y, facing, reach]) => ({type: 'chop', name: 'Prkénko', x, y, facing, reach, label: [48, 57.8]})),
-    {type: 'trash', name: 'Koš', x: 16, y: 75.5, label: [10, 69.4]},
+    {type: 'stock', name: balikT("Špajz"), items: pantry, x: 25, y: 32.9, label: [25, 27]},
+    {type: 'stock', name: balikT("Lednice"), items: fridge, x: 49.2, y: 33.4, label: [49.5, 12.4]},
+    {type: 'serve', name: balikT("Výdej"), x: 77.5, y: 32.7, label: [77.4, 24.6]},
+    ...cuttingSides.map(([x, y, facing, reach]) => ({type: 'chop', name: balikT("Prkénko"), x, y, facing, reach, label: [48, 57.8]})),
+    {type: 'trash', name: balikT("Koš"), x: 16, y: 75.5, label: [10, 69.4]},
     stove, ...counters
   ];
   const obstacles = [[2, 15.5, 29, 66.6], [34.4, 62, 40.2, 61.8], [80.2, 96.7, 32, 67.5], [4, 14.1, 71.3, 80.2], [29.8, 70, 77.1, 90]];
@@ -112,7 +112,7 @@
   const burnerButtons = burnerRows.map((_, index) => {
     const button = document.createElement('button');
     button.type = 'button';
-    button.setAttribute('aria-label', `Plotýnka ${index + 1}`);
+    button.setAttribute('aria-label', balikT("Plotýnka {0}", index + 1));
     const itemId = `burner-item-${index + 1}`;
     const statusId = `burner-status-${index + 1}`;
     button.setAttribute('aria-describedby', `${itemId} ${statusId}`);
@@ -176,7 +176,7 @@
     const art = recipes[food.key].art;
     return plated ? art : `${art}-cooking`;
   }
-  function nameOf(food) { return food.burned ? 'Připálené jídlo' : food.key ? recipes[food.key].name : ingredients[food.kind][0]; }
+  function nameOf(food) { return food.burned ? balikT("Připálené jídlo") : food.key ? recipes[food.key].name : ingredients[food.kind][0]; }
   function timeText(seconds) {
     const whole = Math.max(0, Math.ceil(seconds));
     return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
@@ -185,13 +185,13 @@
   function say(name, message) {
     statusName.textContent = name;
     statusMessage.textContent = message;
-    if (name === 'Kurýr') balikSound.speak(message, 'courier');
-    if (name === 'Kuchtík') balikSound.speak(message, 'cook');
+    if (name === balikT("Kurýr")) balikSound.speak(message, 'courier');
+    if (name === balikT("Kuchtík")) balikSound.speak(message, 'cook');
   }
 
   const sound = kitchenAudio.cue;
 
-  function openPanel(title, closeLabel = 'Zavřít') {
+  function openPanel(title, closeLabel = balikT("Zavřít")) {
     panelTitle.textContent = title;
     panelClose.textContent = closeLabel;
     panelClose.classList.remove('balik-forward');
@@ -210,19 +210,19 @@
   function openCoach() {
     if (state.scene || state.reward) return;
     const canDemonstrate = !state.started;
-    openPanel('Kuchtík', canDemonstrate ? 'Přeskočit ukázku' : 'Jdeme vařit');
+    openPanel(balikT("Kuchtík"), canDemonstrate ? balikT("Přeskočit ukázku") : balikT("Jdeme vařit"));
     panelClose.classList.add('balik-forward');
     const text = document.createElement('p');
     text.className = 'cook-intro';
     const portrait = document.createElement('img');
     portrait.src = `${asset('cook')}?v=2`;
     portrait.alt = '';
-    const line = canDemonstrate ? 'Ukážu ti, jak usmažit a vydat první vejce.' : 'Palcem táhni po levém ovladači. Šipka ti ukáže, kam jít.';
+    const line = canDemonstrate ? balikT("Ukážu ti, jak usmažit a vydat první vejce.") : balikT("Palcem táhni po levém ovladači. Šipka ti ukáže, kam jít.");
     text.append(portrait, line);
     balikSound.speak(line, 'cook');
     const steps = document.createElement('ol');
     steps.className = 'cook-steps';
-    for (const [icon, label] of [['raw-egg', 'Vezmi vejce'], ['pan', 'Usmaž ho'], ['fried-egg', 'Dej na talíř'], ['cloche', 'Odnes do výdeje']]) {
+    for (const [icon, label] of [['raw-egg', balikT("Vezmi vejce")], ['pan', balikT("Usmaž ho")], ['fried-egg', balikT("Dej na talíř")], ['cloche', balikT("Odnes do výdeje")]]) {
       const step = document.createElement('li');
       const image = document.createElement('img');
       image.src = asset(icon);
@@ -232,7 +232,7 @@
     }
     panelBody.append(text, steps);
     if (canDemonstrate) {
-      const demo = panelButton('Předveď mi to', runDemo);
+      const demo = panelButton(balikT("Předveď mi to"), runDemo);
       demo.classList.add('balik-forward');
       demo.focus();
     }
@@ -247,12 +247,12 @@
     const list = document.createElement('ol');
     const prep = recipe.base.filter(kind => prepNames[kind]);
     for (const step of [
-      ...prep.map(kind => `Na prkénku nakrájej ${prepNames[kind]} a pak surovinu zvedni.`),
-      `Do ${recipe.pot ? 'hrnce' : 'pánve'} na volné plotýnce patří ${recipe.base.map(kind => ingredients[kind][0].toLowerCase()).join(' + ')}.`,
-      `Po vložení poslední suroviny se spustí vaření. Po ${recipe.seconds} s jídlo zvedni.`,
-      'Polož jídlo na prázdný talíř na pultu vpravo.',
-      ...recipe.finish.map(kind => `K jídlu na talíři přidej ${kind === 'sauce' ? 'omáčku' : 'koření'}.`),
-      'Zvedni talíř a polož ho do výdejního okénka.'
+      ...prep.map(kind => balikT("Na prkénku nakrájej {0} a pak surovinu zvedni.", prepNames[kind])),
+      balikT("Do {0} na volné plotýnce patří {1}.", recipe.pot ? balikT('hrnce') : balikT("pánve"), recipe.base.map(kind => ingredients[kind][0].toLowerCase()).join(' + ')),
+      balikT("Po vložení poslední suroviny se spustí vaření. Po {0} s jídlo zvedni.", recipe.seconds),
+      balikT("Polož jídlo na prázdný talíř na pultu vpravo."),
+      ...recipe.finish.map(kind => balikT("K jídlu na talíři přidej {0}.", kind === 'sauce' ? balikT("omáčku") : balikT("koření"))),
+      balikT("Zvedni talíř a polož ho do výdejního okénka.")
     ]) {
       const li = document.createElement('li');
       li.textContent = step;
@@ -265,12 +265,12 @@
     if (!key || preview.dataset.recipe === key) return;
     const recipe = recipes[key];
     preview.dataset.recipe = key;
-    preview.setAttribute('aria-label', `Obrázkový recept – ${recipe.name}`);
+    preview.setAttribute('aria-label', balikT("Obrázkový recept – {0}", recipe.name));
     const ingredientsRow = [...recipe.base, ...recipe.finish].map(kind => {
       const [name, image] = ingredients[kind];
       return `<img src="${asset(image)}" alt="${name}">`;
     });
-    const stages = [recipe.pot ? ['pot', 'Hrnec'] : ['pan', 'Pánev'], [recipe.art, 'Talíř'], ['cloche', 'Výdej']];
+    const stages = [recipe.pot ? ['pot', balikT("Hrnec")] : ['pan', balikT("Pánev")], [recipe.art, balikT("Talíř")], ['cloche', balikT("Výdej")]];
     preview.innerHTML = `<strong>${recipe.name}</strong><span class="recipe-preview-row">${ingredientsRow.join('')}</span>` +
       `<span class="recipe-preview-row">${stages.map(([image, name]) => `<img src="${asset(image)}" alt="${name}">`).join('<span class="recipe-arrow" aria-hidden="true">›</span>')}</span>`;
   }
@@ -284,7 +284,7 @@
     wrapper.className = 'ticket';
     const button = document.createElement('button');
     button.type = 'button';
-    button.setAttribute('aria-label', `${recipe.name} – recept`);
+    button.setAttribute('aria-label', balikT('{0} – recept', recipe.name));
     button.innerHTML = `<img src="${asset(recipe.art)}" alt=""><span class="ticket-copy"><strong class="dish">${recipe.name}</strong><span class="order-time"></span></span><span class="progress"><span></span></span>`;
     button.addEventListener('click', () => viewRecipe(key));
     wrapper.append(button);
@@ -299,7 +299,7 @@
     }
     state.orders.forEach((order, index) => order.wrapper.classList.toggle('is-current', index === 0));
     if (!state.orders.some(order => order.key === preview.dataset.recipe)) setPreview(state.orders[0]?.key);
-    served.innerHTML = `Vydáno <strong>${state.completed} / ${queue.length}</strong>`;
+    served.innerHTML = balikT("Vydáno <strong>{0} / {1}</strong>", state.completed, queue.length);
   }
 
   function moveItem(food, gesture, cue) {
@@ -318,7 +318,7 @@
     sound(cue);
   }
   function invalid(message) {
-    say('Kuchyně', message);
+    say(balikT("Kuchyně"), message);
     sound('error');
   }
   function completeDish(food) { return food.plated && !food.burned && food.count === recipes[food.key].finish.length; }
@@ -336,13 +336,13 @@
 
   function stockAction(station) {
     if (state.held) {
-      if (!station.items.includes(state.held.kind)) return ['Odlož', 'cloche'];
-      return ['Vrátit', picture(state.held), () => {
-        say(station.name, `Vráceno. ${nameOf(state.held)} je zase na místě.`);
+      if (!station.items.includes(state.held.kind)) return [balikT("Odlož"), 'cloche'];
+      return [balikT("Vrátit"), picture(state.held), () => {
+        say(station.name, balikT("Vráceno. {0} je zase na místě.", nameOf(state.held)));
         moveItem(null, 'put', 'put');
       }];
     }
-    return ['Zvednout', station.items === fridge ? 'raw-egg' : 'pasta', () => {
+    return [balikT("Zvednout"), station.items === fridge ? 'raw-egg' : 'pasta', () => {
       openPanel(station.name);
       for (const kind of station.items) {
         const [name, art] = ingredients[kind];
@@ -351,8 +351,8 @@
           moveItem(item(kind), 'take', 'pickup');
           const recipe = recipes[preview.dataset.recipe];
           const advice = kind === 'veg' && preview.dataset.recipe === 'risotto'
-            ? 'Zeleninu můžeš dát rovnou k rýži do hrnce.'
-            : recipe?.base.includes(chopped[kind]) ? 'Prkénko je uprostřed kuchyně.' : 'Postup najdeš klepnutím na objednávku.';
+            ? balikT("Zeleninu můžeš dát rovnou k rýži do hrnce.")
+            : recipe?.base.includes(chopped[kind]) ? balikT("Prkénko je uprostřed kuchyně.") : balikT("Postup najdeš klepnutím na objednávku.");
           say(name, advice);
           refresh();
         });
@@ -366,20 +366,20 @@
 
   function chopAction() {
     if (state.chopping) {
-      if (state.time < state.chopping.until) return ['Krájení…', 'knife'];
-      if (state.held) return ['Odlož', 'knife'];
-      return ['Zvednout', picture(state.chopping.food), () => {
+      if (state.time < state.chopping.until) return [balikT("Krájení…"), 'knife'];
+      if (state.held) return [balikT("Odlož"), 'knife'];
+      return [balikT("Zvednout"), picture(state.chopping.food), () => {
         const food = state.chopping.food;
         state.chopping = null;
         moveItem(food, 'take', 'pickup');
-        say('V ruce', nameOf(food));
+        say(balikT('V ruce'), nameOf(food));
       }];
     }
-    if (!state.held || !chopped[state.held.kind]) return ['Krájet', 'knife'];
-    return ['Krájet', 'knife', () => {
+    if (!state.held || !chopped[state.held.kind]) return [balikT("Krájet"), 'knife'];
+    return [balikT("Krájet"), 'knife', () => {
       state.chopping = {raw: state.held, food: item(chopped[state.held.kind]), until: state.time + 1.4};
       moveItem(null, 'chop', 'chop');
-      say('Prkénko', 'Jakmile je zelený ukazatel plný, surovinu můžeš zvednout.');
+      say(balikT("Prkénko"), balikT("Jakmile je zelený ukazatel plný, surovinu můžeš zvednout."));
     }];
   }
 
@@ -387,77 +387,77 @@
     const burner = state.burners[index];
     if (burner.key) {
       const food = {...dish(burner.key), burned: state.completed > 0 && state.time >= burner.until + readyGrace};
-      if (burner.until > state.time) return ['Vaří se…', picture(food)];
-      if (state.held) return ['Odlož', picture(food)];
-      return ['Zvednout', picture(food), () => {
+      if (burner.until > state.time) return [balikT("Vaří se…"), picture(food)];
+      if (state.held) return [balikT("Odlož"), picture(food)];
+      return [balikT("Zvednout"), picture(food), () => {
         state.burners[index] = {parts: []};
         moveItem(food, 'take', 'pickup');
-        say('V ruce', food.burned ? 'Připálené jídlo. Vyhoď ho do koše.' : `${nameOf(food)} polož na prázdný talíř na pultu vpravo.`);
+        say(balikT('V ruce'), food.burned ? balikT("Připálené jídlo. Vyhoď ho do koše.") : balikT("{0} polož na prázdný talíř na pultu vpravo.", nameOf(food)));
       }];
     }
     if (state.held) {
       const part = state.held.kind;
-      return ['Položit', picture(state.held), () => {
+      return [balikT("Položit"), picture(state.held), () => {
         const parts = [...burner.parts, part];
         const matches = matchingRecipes(parts);
-        if (!matches.length) return invalid('Tahle surovina se sem nehodí. Klepnutím na objednávku otevřeš recept.');
+        if (!matches.length) return invalid(balikT("Tahle surovina se sem nehodí. Klepnutím na objednávku otevřeš recept."));
         moveItem(null, 'put', 'put');
         const ready = matches.find(match => !match.missing.length);
         setPreview((ready ?? matches[0]).key);
         if (ready) {
           const {key, recipe} = ready;
           state.burners[index] = {key, until: state.time + recipe.seconds, notified: false};
-          say(`Plotýnka ${index + 1}`, `${recipe.name} se vaří. Mezitím můžeš připravit další objednávku.`);
+          say(balikT("Plotýnka {0}", index + 1), balikT("{0} se vaří. Mezitím můžeš připravit další objednávku.", recipe.name));
         } else {
           burner.parts = parts;
           burner.pot = matches.every(({recipe}) => recipe.pot);
           const {missing} = matches[0];
-          say(`Plotýnka ${index + 1}`, `Ještě chybí ${missing.map(kind => ingredients[kind][0].toLowerCase()).join(' + ')}.`);
+          say(balikT("Plotýnka {0}", index + 1), balikT("Ještě chybí {0}.", missing.map(kind => ingredients[kind][0].toLowerCase()).join(' + ')));
         }
       }];
     }
-    if (!burner.parts.length) return ['Položit', 'pan'];
-    return ['Zvednout', picture(item(burner.parts[burner.parts.length - 1])), () => {
+    if (!burner.parts.length) return [balikT("Položit"), 'pan'];
+    return [balikT("Zvednout"), picture(item(burner.parts[burner.parts.length - 1])), () => {
       const food = item(burner.parts.pop());
       moveItem(food, 'take', 'pickup');
-      say('V ruce', nameOf(food));
+      say(balikT('V ruce'), nameOf(food));
     }];
   }
 
   function plateAction(index) {
     const plate = state.plates[index];
-    if (!plate && state.held?.key && !state.held.burned) return [state.held.plated ? 'Odložit' : 'Na talíř', recipes[state.held.key].art, () => {
+    if (!plate && state.held?.key && !state.held.burned) return [state.held.plated ? balikT("Odložit") : balikT("Na talíř"), recipes[state.held.key].art, () => {
       const food = state.held;
       state.plates[index] = {...food, plated: true};
       moveItem(null, 'put', 'put');
       const next = recipes[food.key].finish[food.count];
-      say('Talíř', next ? `Ještě chybí ${ingredients[next][0].toLowerCase()}.` : 'Zvedni talíř a odnes ho do výdeje.');
+      say(balikT("Talíř"), next ? balikT("Ještě chybí {0}.", ingredients[next][0].toLowerCase()) : balikT("Zvedni talíř a odnes ho do výdeje."));
     }];
-    if (plate && !state.held) return ['Zvednout talíř', picture(plate), () => {
+    if (plate && !state.held) return [balikT("Zvednout talíř"), picture(plate), () => {
       state.plates[index] = null;
       moveItem(plate, 'take', 'pickup');
-      say('V ruce', `Talíř s jídlem · ${nameOf(plate)}.`);
+      say(balikT('V ruce'), balikT("Talíř s jídlem · {0}.", nameOf(plate)));
     }];
     const finish = plate && recipes[plate.key].finish[plate.count];
-    if (finish && state.held?.kind === finish) return ['Přidat', picture(state.held), () => {
+    if (finish && state.held?.kind === finish) return [balikT("Přidat"), picture(state.held), () => {
       plate.count++;
       moveItem(null, 'put', 'put');
-      say('Kompletace', 'Jídlo je hotové. Zvedni ho a odnes do výdeje.');
+      say(balikT("Kompletace"), balikT("Jídlo je hotové. Zvedni ho a odnes do výdeje."));
     }];
-    return ['Na talíř', 'cloche'];
+    return [balikT("Na talíř"), 'cloche'];
   }
 
   function serve() {
     const food = state.held;
-    if (food.key && !food.burned && !food.plated) return invalid('Nejdřív polož jídlo na talíř na pultu vpravo.');
-    if (!completeDish(food)) return invalid('Tohle ještě není hotové jídlo.');
+    if (food.key && !food.burned && !food.plated) return invalid(balikT("Nejdřív polož jídlo na talíř na pultu vpravo."));
+    if (!completeDish(food)) return invalid(balikT("Tohle ještě není hotové jídlo."));
     const index = state.orders.findIndex(order => order.key === food.key);
-    if (index < 0) return invalid('Tohle jídlo teď nemá žádnou objednávku.');
+    if (index < 0) return invalid(balikT("Tohle jídlo teď nemá žádnou objednávku."));
     state.orders[index].wrapper.remove();
     state.orders.splice(index, 1);
     state.completed++;
     moveItem(null, 'put', 'serve');
-    say('Výdej', state.completed === 1 ? 'První jídlo je venku! Klepnutím na objednávku otevřeš další recept.' : `${nameOf(food)} vydáno.`);
+    say(balikT("Výdej"), state.completed === 1 ? balikT("První jídlo je venku! Klepnutím na objednávku otevřeš další recept.") : balikT("{0} vydáno.", nameOf(food)));
     refill();
     if (state.completed === queue.length) {
       balikProgress.collect('1');
@@ -466,17 +466,17 @@
   }
 
   function details(station) {
-    if (!station) return ['Akce', 'cloche'];
+    if (!station) return [balikT("Akce"), 'cloche'];
     if (station.type === 'stock') return stockAction(station);
     if (station.type === 'chop') return chopAction();
     if (station === stove) return burnerAction(state.selectedBurner);
     if (station.type === 'plate') return plateAction(station.index);
-    if (station.type === 'serve') return ['Položit', state.held ? picture(state.held) : 'cloche', state.held && serve];
-    if (station.type === 'trash') return ['Vyhodit', 'burned', state.held && (() => {
+    if (station.type === 'serve') return [balikT("Položit"), state.held ? picture(state.held) : 'cloche', state.held && serve];
+    if (station.type === 'trash') return [balikT("Vyhodit"), 'burned', state.held && (() => {
       moveItem(null, 'put', 'put');
-      say('Koš', 'Prázdné ruce. Můžeš pokračovat.');
+      say(balikT("Koš"), balikT("Prázdné ruce. Můžeš pokračovat."));
     })];
-    return ['Akce', 'cloche'];
+    return [balikT("Akce"), 'cloche'];
   }
 
   function nearest() {
@@ -519,22 +519,22 @@
     const inPan = state.burners.findIndex(burner => burner.key === 'egg');
     let step, hint, x, y;
     if (held?.key === 'egg') {
-      if (held.plated) [step, hint, x, y] = ['serve', 'Odnes talíř k výdeji nahoře vpravo.', 77.4, 23.5];
-      else [step, hint, x, y] = ['plate', 'Polož vejce na volný talíř vpravo.', 87.3, counters[0].y - 3.6];
+      if (held.plated) [step, hint, x, y] = ['serve', balikT("Odnes talíř k výdeji nahoře vpravo."), 77.4, 23.5];
+      else [step, hint, x, y] = ['plate', balikT("Polož vejce na volný talíř vpravo."), 87.3, counters[0].y - 3.6];
     } else if (plated >= 0) {
-      [step, hint, x, y] = ['pickup', 'Zvedni talíř s vejcem.', 87.3, counters[plated].y - 3.6];
+      [step, hint, x, y] = ['pickup', balikT("Zvedni talíř s vejcem."), 87.3, counters[plated].y - 3.6];
     } else if (inPan >= 0) {
       const ready = state.burners[inPan].until <= state.time;
-      [step, hint, x, y] = [ready ? 'ready' : 'cooking', ready ? 'Vejce je hotové. Zvedni ho z pánve.' : 'Vejce se smaží. Počkej, až se ukáže Hotovo.', 5, burnerRows[inPan]];
+      [step, hint, x, y] = [ready ? 'ready' : 'cooking', ready ? balikT("Vejce je hotové. Zvedni ho z pánve.") : balikT("Vejce se smaží. Počkej, až se ukáže Hotovo."), 5, burnerRows[inPan]];
     } else if (held?.kind === 'egg') {
-      [step, hint, x, y] = ['stove', 'Dojdi ke sporáku vlevo a polož vejce na pánev.', 9.3, 38.2];
+      [step, hint, x, y] = ['stove', balikT("Dojdi ke sporáku vlevo a polož vejce na pánev."), 9.3, 38.2];
     } else {
-      [step, hint, x, y] = ['fridge', 'Dojdi k lednici nahoře a zvedni vejce.', 49.5, 30.7];
+      [step, hint, x, y] = ['fridge', balikT("Dojdi k lednici nahoře a zvedni vejce."), 49.5, 30.7];
     }
     if (step === guideStep) return;
     guideStep = step;
     place(guideTarget, x, y);
-    say('Kuchtík', hint);
+    say(balikT("Kuchtík"), hint);
   }
 
   function refresh() {
@@ -591,13 +591,13 @@
   function tickTimers() {
     for (const order of state.orders) {
       if (!order.duration) {
-        if (order.time.textContent !== 'Zaučení') order.time.textContent = 'Zaučení';
+        if (order.time.textContent !== balikT("Zaučení")) order.time.textContent = balikT("Zaučení");
         order.fill.style.width = '100%';
         continue;
       }
       if (state.time >= order.until) {
         order.until = state.time + order.duration;
-        say('Objednávka', 'Čas vypršel. Objednávka se obnovila.');
+        say(balikT("Objednávka"), balikT("Čas vypršel. Objednávka se obnovila."));
       }
       const seconds = order.until - state.time;
       const percent = seconds / order.duration;
@@ -618,7 +618,7 @@
       if (!burner.key) {
         const latest = burner.parts[burner.parts.length - 1];
         showWork(view, latest ? item(latest) : null, '');
-        showBurnerStatus(index, latest ? ingredients[latest][0] : 'Volná', latest ? 'Čeká' : '');
+        showBurnerStatus(index, latest ? ingredients[latest][0] : balikT("Volná"), latest ? balikT("Čeká") : '');
         return;
       }
       const remaining = burner.until - state.time;
@@ -630,10 +630,10 @@
         showBurnerStatus(index, recipes[burner.key].name, time, 'cooking');
       } else if (state.completed > 0 && remaining <= -readyGrace) {
         showWork(view, {...dish(burner.key), burned: true}, '', 'burned');
-        showBurnerStatus(index, recipes[burner.key].name, 'Připáleno', 'burned');
+        showBurnerStatus(index, recipes[burner.key].name, balikT("Připáleno"), 'burned');
       } else {
-        showWork(view, dish(burner.key), 'Hotovo', 'ready');
-        showBurnerStatus(index, recipes[burner.key].name, 'Hotovo', 'ready');
+        showWork(view, dish(burner.key), balikT("Hotovo"), 'ready');
+        showBurnerStatus(index, recipes[burner.key].name, balikT("Hotovo"), 'ready');
         if (!burner.notified) {
           burner.notified = true;
           sound('ready');
@@ -831,8 +831,8 @@
   function renderCarry() {
     const food = state.held;
     showCarry(heldStack, food && picture(food, false), food?.plated);
-    const label = !food ? 'Kurýr s volnýma rukama'
-      : food.plated ? `Kurýr nese talíř s jídlem · ${nameOf(food)}` : `Kurýr drží · ${nameOf(food)}`;
+    const label = !food ? balikT("Kurýr s volnýma rukama")
+      : food.plated ? balikT("Kurýr nese talíř s jídlem · {0}", nameOf(food)) : balikT("Kurýr drží · {0}", nameOf(food));
     actor.setAttribute('aria-label', label);
   }
 
@@ -845,25 +845,25 @@
     panel.close();
     setScene('demo');
     const speed = 370;
-    say('Kuchtík', '1. V lednici vezmu vejce.');
+    say(balikT("Kuchtík"), '1. V lednici vezmu vejce.');
     await runPath(cook, [[27, 68], [27, 35], [49, 34]], speed);
     holdForDemo('raw-egg');
     sound('pickup');
     await pause(330);
-    say('Kuchtík', '2. Na pánvi ho usmažím.');
+    say(balikT("Kuchtík"), '2. Na pánvi ho usmažím.');
     await runPath(cook, [[27, 35], [22, 43]], speed);
     holdForDemo();
-    showWork(stoveViews[0], dish('egg'), 'Smaží se', 'cooking');
+    showWork(stoveViews[0], dish('egg'), balikT("Smaží se"), 'cooking');
     kitchenAudio.setHeat(false, true);
     sound('put');
     await pause(620);
     kitchenAudio.setHeat(false, false);
-    showWork(stoveViews[0], dish('egg'), 'Hotovo', 'ready');
+    showWork(stoveViews[0], dish('egg'), balikT("Hotovo"), 'ready');
     sound('ready');
     await pause(320);
     showWork(stoveViews[0], null, '');
     holdForDemo('fried-egg-cooking');
-    say('Kuchtík', '3. Hotové vejce dám na talíř.');
+    say(balikT("Kuchtík"), '3. Hotové vejce dám na talíř.');
     await runPath(cook, [[25, 35], [76.6, 35], [76.6, counters[0].y + 2400 / board.clientHeight]], speed);
     holdForDemo();
     showWork(plateViews[0], {...dish('egg'), plated: true}, '');
@@ -871,28 +871,28 @@
     await pause(440);
     showWork(plateViews[0], null, '');
     holdForDemo('fried-egg-cooking', true);
-    say('Kuchtík', '4. Talíř odnesu do výdeje.');
+    say(balikT("Kuchtík"), '4. Talíř odnesu do výdeje.');
     await runPath(cook, [[77.5, 32.7]], speed);
     holdForDemo();
     sound('serve');
     await pause(380);
-    say('Kuchtík', 'Pomoz mi se šesti jídly a dám ti tlačítko 2.');
+    say(balikT("Kuchtík"), balikT("Pomoz mi se šesti jídly a dám ti tlačítko 2."));
     await runPath(cook, [[70, 35], [70, 69], [34, 69], coachHome], speed);
     setScene(null);
     guideStep = null;
     tickTimers();
     refresh();
-    say('Kuchtík', 'Za šest jídel dostaneš tlačítko 2. Začni vejcem z lednice.');
+    say(balikT("Kuchtík"), balikT("Za šest jídel dostaneš tlačítko 2. Začni vejcem z lednice."));
   }
 
   async function runFinale() {
     setScene('finale');
     state.gesture = null;
     drawCourier(-1, 0);
-    say('Kuchtík', 'Všech šest jídel je venku. Nesu ti tlačítko 2!');
+    say(balikT("Kuchtík"), balikT("Všech šest jídel je venku. Nesu ti tlačítko 2!"));
     await runPath(cook, [[27, 68], [27, 35], [Math.min(73, state.x - 7), state.y + 5]], 350);
 
-    say('Kuchtík', 'Díky za pomoc. Tady máš tlačítko 2.');
+    say(balikT("Kuchtík"), balikT("Díky za pomoc. Tady máš tlačítko 2."));
     place(handoff, parseFloat(cook.style.left) + 3, parseFloat(cook.style.top) - 24 * 100 / board.clientHeight);
     handoff.hidden = false;
     await animatePosition(handoff, state.x, state.y - 28 * 100 / board.clientHeight, 570, 'ease-in-out');
@@ -906,7 +906,7 @@
     await pause(160);
     kitchenLift.classList.add('is-open');
     sound('put');
-    say('Kurýr', 'Výtah je otevřený. Zacvaknu tlačítko 2 do panelu.');
+    say(balikT("Kurýr"), balikT("Výtah je otevřený. Zacvaknu tlačítko 2 do panelu."));
     await pause(360);
     const walkingSpeed = Math.min(board.clientWidth * .4, 165);
     await runPath(actor, [[71.5, 35], [71.5, 69], [50, 69], [50, 94]], walkingSpeed);
@@ -956,7 +956,7 @@
       preview.hidden = kitchenFloor.hidden = actor.hidden = true;
       kitchenLift.hidden = liftReturn.hidden = false;
       kitchenLift.classList.add('is-open');
-      say('Kurýr', checkpoint === 'carrying' ? 'Mám tlačítko 2. Zacvaknu ho ve výtahu.' : 'Kuchyně je hotová. Výtahem můžu do restaurace.');
+      say(balikT("Kurýr"), checkpoint === 'carrying' ? balikT("Mám tlačítko 2. Zacvaknu ho ve výtahu.") : balikT("Kuchyně je hotová. Výtahem můžu do restaurace."));
       refresh();
       return;
     }

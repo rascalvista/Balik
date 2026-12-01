@@ -24,48 +24,48 @@
   // Coordinates and hit sizes use each painting's native pixels.
   const paintings = [
     {
-      id: 'garden', title: 'Slavnost v zahradě', src: 'art/garden.webp?v=5',
-      description: 'Rušná slavnost v hotelové zahradě s kašnou, hudbou a hrami.',
+      id: 'garden', title: balikT("Slavnost v zahradě"), src: 'art/garden.webp?v=5',
+      description: balikT("Rušná slavnost v hotelové zahradě s kašnou, hudbou a hrami."),
       width: 1536, height: 1024, saveKey: 'balik.gallery.v1',
       items: [
-        {id: 'mug', name: 'Hrnek', x: 701, y: 642, hitSize: 58},
-        {id: 'key', name: 'Klíč', x: 108, y: 925, hitSize: 58},
-        {id: 'umbrella', name: 'Deštník', x: 1506, y: 600, hitSize: 66},
-        {id: 'glasses', name: 'Brýle', x: 1258, y: 396, hitSize: 54},
-        {id: 'sock', name: 'Ponožka', x: 1102, y: 885, hitSize: 60},
-        {id: 'spoon', name: 'Lžíce', x: 250, y: 497, hitSize: 58},
-        {id: 'toothbrush', name: 'Zubní kartáček', x: 1302, y: 785, hitSize: 60},
-        {id: 'wateringcan', name: 'Konev', x: 599, y: 132, hitSize: 51},
+        {id: 'mug', name: balikT("Hrnek"), x: 701, y: 642, hitSize: 58},
+        {id: 'key', name: balikT("Klíč"), x: 108, y: 925, hitSize: 58},
+        {id: 'umbrella', name: balikT("Deštník"), x: 1506, y: 600, hitSize: 66},
+        {id: 'glasses', name: balikT("Brýle"), x: 1258, y: 396, hitSize: 54},
+        {id: 'sock', name: balikT("Ponožka"), x: 1102, y: 885, hitSize: 60},
+        {id: 'spoon', name: balikT("Lžíce"), x: 250, y: 497, hitSize: 58},
+        {id: 'toothbrush', name: balikT("Zubní kartáček"), x: 1302, y: 785, hitSize: 60},
+        {id: 'wateringcan', name: balikT("Konev"), x: 599, y: 132, hitSize: 51},
       ]
     },
     {
-      id: 'station', title: 'Čekárna za deště', src: 'art/station.webp?v=3',
-      description: 'Noční nádraží s čekajícími cestujícími, zavazadly a vlakem v dešti.',
+      id: 'station', title: balikT("Čekárna za deště"), src: 'art/station.webp?v=3',
+      description: balikT("Noční nádraží s čekajícími cestujícími, zavazadly a vlakem v dešti."),
       width: 1024, height: 1536, saveKey: 'balik.gallery.station.v1',
       items: [
-        {id: 'apple', name: 'Jablko', x: 69, y: 557, hitSize: 55},
-        {id: 'newspaper', name: 'Noviny', x: 902, y: 607, hitSize: 83},
-        {id: 'scarf', name: 'Šála', x: 182, y: 815, hitSize: 140},
-        {id: 'thermos', name: 'Termoska', x: 671, y: 849, hitSize: 96},
-        {id: 'glove', name: 'Rukavice', x: 184, y: 1417, hitSize: 70},
-        {id: 'locomotive', name: 'Vláček', x: 505, y: 1210, hitSize: 76},
-        {id: 'pocketwatch', previousId: 'headphones', name: 'Kapesní hodinky', x: 887, y: 1223, hitSize: 58},
-        {id: 'lantern', name: 'Lucerna', x: 667, y: 506, hitSize: 52},
+        {id: 'apple', name: balikT("Jablko"), x: 69, y: 557, hitSize: 55},
+        {id: 'newspaper', name: balikT("Noviny"), x: 902, y: 607, hitSize: 83},
+        {id: 'scarf', name: balikT("Šála"), x: 182, y: 815, hitSize: 140},
+        {id: 'thermos', name: balikT("Termoska"), x: 671, y: 849, hitSize: 96},
+        {id: 'glove', name: balikT("Rukavice"), x: 184, y: 1417, hitSize: 70},
+        {id: 'locomotive', name: balikT("Vláček"), x: 505, y: 1210, hitSize: 76},
+        {id: 'pocketwatch', previousId: 'headphones', name: balikT("Kapesní hodinky"), x: 887, y: 1223, hitSize: 58},
+        {id: 'lantern', name: balikT("Lucerna"), x: 667, y: 506, hitSize: 52},
       ]
     },
     {
-      id: 'picnic', title: 'Snídaně pod stromy', src: 'art/picnic.webp?v=2',
-      description: 'Snídaně na lesní pasece pod břízami. Obraz inspirovaný Claudem Monetem.',
+      id: 'picnic', title: balikT("Snídaně pod stromy"), src: 'art/picnic.webp?v=2',
+      description: balikT("Snídaně na lesní pasece pod břízami. Obraz inspirovaný Claudem Monetem."),
       width: 1024, height: 1536, saveKey: 'balik.gallery.picnic.v1',
       items: [
-        {id: 'pear', name: 'Hruška', x: 165, y: 1267, hitSize: 70},
-        {id: 'fan', name: 'Vějíř', x: 762, y: 723, hitSize: 135},
-        {id: 'ribbon', name: 'Stuha', x: 166, y: 272, hitSize: 73},
-        {id: 'jug', name: 'Džbánek', x: 526, y: 1031, hitSize: 120},
-        {id: 'parasol', name: 'Slunečník', x: 968, y: 621, hitSize: 75, hitHeight: 262, hitAngle: 17},
-        {id: 'bread', name: 'Chléb', x: 525, y: 1219, hitSize: 130},
-        {id: 'book', name: 'Kniha', x: 75, y: 716, hitSize: 95},
-        {id: 'bucket', name: 'Kbelík', x: 591, y: 392, hitSize: 54},
+        {id: 'pear', name: balikT("Hruška"), x: 165, y: 1267, hitSize: 70},
+        {id: 'fan', name: balikT("Vějíř"), x: 762, y: 723, hitSize: 135},
+        {id: 'ribbon', name: balikT("Stuha"), x: 166, y: 272, hitSize: 73},
+        {id: 'jug', name: balikT("Džbánek"), x: 526, y: 1031, hitSize: 120},
+        {id: 'parasol', name: balikT("Slunečník"), x: 968, y: 621, hitSize: 75, hitHeight: 262, hitAngle: 17},
+        {id: 'bread', name: balikT("Chléb"), x: 525, y: 1219, hitSize: 130},
+        {id: 'book', name: balikT("Kniha"), x: 75, y: 716, hitSize: 95},
+        {id: 'bucket', name: balikT("Kbelík"), x: 591, y: 392, hitSize: 54},
       ]
     },
   ];
@@ -154,9 +154,9 @@
       target.disabled = done;
       target.classList.toggle('is-found', done);
       slot.classList.toggle('is-found', done);
-      slot.setAttribute('aria-label', name + (done ? ' – nalezeno' : ' – hledá se'));
+      slot.setAttribute('aria-label', name + (done ? balikT(' – nalezeno') : balikT(" – hledá se")));
     }
-    count.textContent = 'Nalezeno ' + found.size + ' / ' + items.length;
+    count.textContent = balikT("Nalezeno ") + found.size + ' / ' + items.length;
     const finished = found.size === items.length;
     guide.hidden = finished;
     returnButton.hidden = !finished;
@@ -176,8 +176,8 @@
       progress.textContent = found.size + ' / ' + items.length;
     }
     const line = prize
-      ? '„Máš hotovo! Vsadím se, že sis cestou všiml i něčeho dalšího. Tady máš tlačítko do kanceláří.“'
-      : rewardClaimed ? '„Klidně si prohlédni i další obrazy. Kanceláře jsou výtahem o patro výš.“' : beginning;
+      ? balikT("„Máš hotovo! Vsadím se, že sis cestou všiml i něčeho dalšího. Tady máš tlačítko do kanceláří.“")
+      : rewardClaimed ? balikT("„Klidně si prohlédni i další obrazy. Kanceláře jsou výtahem o patro výš.“") : beginning;
     if (curator.textContent !== line) curator.textContent = line;
     if (focus) (prize ? collect : active.button).focus({preventScroll: true});
   }
@@ -190,7 +190,7 @@
     if (finished) active.completed = true;
     saveFinds(active);
     renderFinds();
-    announcement.textContent = item.name + ' — nalezeno. ' + count.textContent + '.';
+    announcement.textContent = item.name + balikT(' — nalezeno. ') + count.textContent + '.';
     galleryAudio.cue(finished ? 'win' : 'find');
     if (finished) {
       returnTimer = setTimeout(() => {
@@ -312,7 +312,7 @@
     picture.alt = painting.description;
     canvas.hidden = true;
     loading.hidden = false;
-    loading.textContent = 'Načítám obraz…';
+    loading.textContent = balikT("Načítám obraz…");
     announcement.textContent = '';
     placeItems();
     renderFinds();
@@ -327,7 +327,7 @@
       canvas.hidden = false;
       loading.hidden = true;
     }).catch(() => {
-      if (imageRequest === request) loading.textContent = 'Obraz se nepodařilo načíst. Zkus ho otevřít znovu.';
+      if (imageRequest === request) loading.textContent = balikT("Obraz se nepodařilo načíst. Zkus ho otevřít znovu.");
     });
   }
 

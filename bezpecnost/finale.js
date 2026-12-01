@@ -20,31 +20,31 @@ const roofFinale = (() => {
   const pictureSources = JSON.parse(byId('roof-picture-sources')?.textContent ?? '{}');
 
   const pictures = {
-    sign: ['00-grand-bar', 'Cedule Grand Bar International ukazuje ke schodům.'],
-    stairs: ['00-schody', 'Kurýr s balíčkem vykročí k hotelovému schodišti.'],
-    corridor: ['00-terasa', 'Za otevřenými dveřmi na terasu sedí na parapetu holub.'],
-    wave: ['01-holub-mava', 'Holub na parapetu mává na kurýra s balíčkem.'],
-    sealed: ['02-zavreny-balicek', 'Kurýr položí zavřený balíček před holuba.'],
-    open: ['03-otevreny-balicek', 'V otevřené krabici je plno zrní.', 2],
-    peck: ['04-holub-zobe', 'Holub zobe zrní a kurýr se mračí.', 2],
-    drop: ['05-parapet-opraveno', 'Holub shodí krabici i se zrním a pokálí parapet.'],
-    flight: ['06-odlet-opraveno', 'Kurýr schová tvář do dlaně. Holub odlétá nad Prahou.']
+    sign: ['00-grand-bar', balikT("Cedule Grand Bar International ukazuje ke schodům.")],
+    stairs: ['00-schody', balikT("Kurýr s balíčkem vykročí k hotelovému schodišti.")],
+    corridor: ['00-terasa', balikT("Za otevřenými dveřmi na terasu sedí na parapetu holub.")],
+    wave: ['01-holub-mava', balikT("Holub na parapetu mává na kurýra s balíčkem.")],
+    sealed: ['02-zavreny-balicek', balikT("Kurýr položí zavřený balíček před holuba.")],
+    open: ['03-otevreny-balicek', balikT("V otevřené krabici je plno zrní."), 2],
+    peck: ['04-holub-zobe', balikT("Holub zobe zrní a kurýr se mračí."), 2],
+    drop: ['05-parapet-opraveno', balikT("Holub shodí krabici i se zrním a pokálí parapet.")],
+    flight: ['06-odlet-opraveno', balikT("Kurýr schová tvář do dlaně. Holub odlétá nad Prahou.")]
   };
 
   const beats = [
     {art: 'sign', time: 1700, motion: 'sign'},
     {art: 'stairs', time: 2500, motion: 'stairs', sounds: [[500, 'step'], [1100, 'step'], [1690, 'step']]},
     {art: 'corridor', time: 2250, motion: 'corridor'},
-    {art: 'wave', time: 2500, speaker: 'Kurýr', line: 'Haló? Mám tady balíček.'},
-    {art: 'wave', time: 2850, speaker: 'Holub', line: 'Tady! To je pro mě.'},
-    {art: 'sealed', time: 1950, speaker: 'Kurýr', line: 'Pro vás?'},
-    {art: 'sealed', time: 3300, speaker: 'Holub', line: 'Jo. Rozbalil byste mi to, prosím?'},
-    {art: 'open', time: 5700, speaker: 'Kurýr', line: 'Zrní? Já kvůli tomu prošel celej hotel. To jste si pro něj nemohl sletět dolů?', sounds: [[90, 'tape']]},
-    {art: 'open', time: 1700, speaker: 'Holub', line: 'Mohl.'},
+    {art: 'wave', time: 2500, speaker: balikT("Kurýr"), line: balikT("Haló? Mám tady balíček.")},
+    {art: 'wave', time: 2850, voice: 'pigeon', speaker: balikT("Holub"), line: balikT("Tady! To je pro mě.")},
+    {art: 'sealed', time: 1950, speaker: balikT("Kurýr"), line: balikT("Pro vás?")},
+    {art: 'sealed', time: 3300, voice: 'pigeon', speaker: balikT("Holub"), line: balikT("Jo. Rozbalil byste mi to, prosím?")},
+    {art: 'open', time: 5700, speaker: balikT("Kurýr"), line: balikT("Zrní? Já kvůli tomu prošel celej hotel. To jste si pro něj nemohl sletět dolů?"), sounds: [[90, 'tape']]},
+    {art: 'open', time: 1700, voice: 'pigeon', speaker: balikT("Holub"), line: balikT("Mohl.")},
     {art: 'peck', time: 2250, sounds: [[440, 'peck'], [1060, 'peck'], [1680, 'peck']]},
     {art: 'drop', time: 2050, sounds: [[200, 'drop'], [850, 'splat']]},
     {art: 'flight', time: 4650, sounds: [[480, 'wing'], [980, 'wing'], [1480, 'wing'], [1980, 'wing']]},
-    {art: 'flight', line: 'Balíček doručen', finished: true}
+    {art: 'flight', line: balikT("Balíček doručen"), finished: true}
   ];
 
   const frames = new Map();
@@ -139,15 +139,15 @@ const roofFinale = (() => {
     }
 
     speaker.hidden = true;
-    line.textContent = 'Načítám záběr…';
+    line.textContent = balikT("Načítám záběr…");
     next.disabled = true;
     loadPicture(art).then(() => {
       if (request === generation && dialog.open) render(index);
     }, () => {
       if (request !== generation || !dialog.open) return;
       retrying = true;
-      line.textContent = 'Záběr se nepodařilo načíst. Zkus to znovu.';
-      setNext('Zkusit znovu', '↻');
+      line.textContent = balikT("Záběr se nepodařilo načíst. Zkus to znovu.");
+      setNext(balikT("Zkusit znovu"), '↻');
       next.disabled = false;
     });
   }
@@ -172,12 +172,13 @@ const roofFinale = (() => {
     speaker.textContent = current.speaker ?? '';
     speaker.hidden = !current.speaker;
     line.textContent = current.line ?? '';
-    setNext(current.finished ? 'Přehrát znovu' : 'Další', current.finished ? '↻' : '→');
+    setNext(current.finished ? balikT("Přehrát znovu") : balikT("Další"), current.finished ? '↻' : '→');
     next.disabled = false;
-    back.textContent = current.finished ? 'Hotovo' : 'Zpět';
+    back.textContent = current.finished ? balikT("Hotovo") : balikT("Zpět");
     roofAudio.dialogue(Boolean(current.speaker));
     if (current.speaker) {
-      balikSound.speak(current.line, current.speaker === 'Holub' ? 'pigeon' : 'courier');
+      if (current.voice === 'pigeon') roofAudio.effect('coo', 1);
+      else balikSound.speak(current.line, 'courier');
     }
     if (current.finished) {
       paintEndClouds();
@@ -213,10 +214,11 @@ const roofFinale = (() => {
     flight.hidden = true;
     grains.hidden = true;
     endCard.hidden = true;
-    if (!endTitle.hasAttribute('src')) endTitle.src = pictureSources['the-end'] ?? 'art/finale/the-end.webp';
+    const endArtwork = balikLanguage.english ? 'the-end' : 'konec';
+    if (!endTitle.hasAttribute('src')) endTitle.src = pictureSources[endArtwork] ?? 'art/finale/' + endArtwork + '.webp';
     dialog.removeAttribute('data-finished');
-    setNext('Další', '→');
-    back.textContent = 'Zpět';
+    setNext(balikT("Další"), '→');
+    back.textContent = balikT("Zpět");
     show(0);
   }
 

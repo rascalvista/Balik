@@ -2,7 +2,7 @@
 
 const balikSound = (() => {
   const key = 'balik.audio';
-  const channels = {music: 'Hudba', effects: 'Efekty'};
+  const channels = {music: balikT("Hudba"), effects: balikT("Efekty")};
   const listeners = new Set();
 
   function read() {
@@ -65,7 +65,7 @@ const balikSound = (() => {
     subscribe(({muted}) => {
       if (painted) button.style.backgroundColor = muted ? '#0009' : 'transparent';
       else button.textContent = muted ? '🔇' : '🔈';
-      button.title = muted ? 'Zapnout zvuk' : 'Ztlumit zvuk';
+      button.title = muted ? balikT("Zapnout zvuk") : balikT("Ztlumit zvuk");
       button.setAttribute('aria-pressed', String(!muted));
     });
     button.addEventListener('click', toggleMute);
@@ -76,7 +76,7 @@ const balikSound = (() => {
     subscribe(({music, muted}) => {
       if (music > 0) audibleLevel = music;
       const enabled = music > 0 && !muted;
-      button.title = enabled ? 'Ztlumit hudbu' : 'Zapnout hudbu';
+      button.title = enabled ? balikT("Ztlumit hudbu") : balikT("Zapnout hudbu");
       button.setAttribute('aria-pressed', String(enabled));
     });
     button.addEventListener('click', () => {
@@ -262,7 +262,7 @@ const balikSound = (() => {
     enabled.className = 'sound-enabled';
     const input = document.createElement('input');
     input.type = 'checkbox';
-    enabled.append(input, 'Zapnout zvuk');
+    enabled.append(input, balikT("Zapnout zvuk"));
     container.prepend(enabled);
     input.addEventListener('change', () => update({muted: !input.checked}));
     subscribe(({muted}) => { input.checked = !muted; });

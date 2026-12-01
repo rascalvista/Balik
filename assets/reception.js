@@ -14,8 +14,8 @@ const decks = {
   standard: {puzzles: receptionPuzzles.standard, queue: [], last: null},
   hard: {puzzles: receptionPuzzles.hard, queue: [], last: null}
 };
-const standardRules = 'Alespoň jeden výrok je pravdivý a alespoň jeden nepravdivý. Doklady jsou jen v jednom kufru.';
-const hardRules = 'Doklady jsou v jediném kufru. Alespoň jeden kufr má dvě pravdy a alespoň jeden dvě lži.';
+const standardRules = balikT("Alespoň jeden výrok je pravdivý a alespoň jeden nepravdivý. Doklady jsou jen v jednom kufru.");
+const hardRules = balikT("Doklady jsou v jediném kufru. Alespoň jeden kufr má dvě pravdy a alespoň jeden dvě lži.");
 let hard = false;
 let current;
 let phase;
@@ -145,8 +145,8 @@ function renderClues() {
   current[0].forEach((statements, index) => {
     const [upper, lower] = clues[index].children;
     upper.firstElementChild.hidden = !hard;
-    upper.lastElementChild.textContent = hard ? statements[0] : statements;
-    lower.lastElementChild.textContent = hard ? statements[1] : '';
+    upper.lastElementChild.textContent = balikT(hard ? statements[0] : statements);
+    lower.lastElementChild.textContent = hard ? balikT(statements[1]) : '';
     lower.hidden = !hard;
   });
 }
@@ -168,9 +168,9 @@ function next(retry = false) {
   if (hard) {
     dialog.textContent = '„' + rules + '“';
   } else if (retry) {
-    dialog.textContent = '„Další trojice. ' + rules + '“';
+    dialog.textContent = balikT("„Další trojice. ") + rules + '“';
   } else {
-    dialog.textContent = '„Najděte mi doklady hosta. ' + rules + ' Za pomoc vám dám tlačítko č. 1.“';
+    dialog.textContent = balikT("„Najděte mi doklady hosta. ") + rules + balikT(" Za pomoc vám dám tlačítko č. 1.“");
   }
   startMusic();
 }
@@ -185,13 +185,13 @@ cases.forEach((suitcase, index) => {
     suitcase.classList.add(correct ? 'correct' : 'wrong');
     const tag = document.createElement('span');
     tag.className = 'tag';
-    tag.textContent = correct ? 'DOKLADY' : 'BEZ DOKLADŮ';
+    tag.textContent = correct ? balikT('DOKLADY') : balikT("BEZ DOKLADŮ");
     suitcase.append(tag);
     if (correct) {
-      dialog.textContent = '„Výborně, to jsou ony! Jak jsem slíbila, tady máte náhradní tlačítko.“';
+      dialog.textContent = balikT("„Výborně, to jsou ony! Jak jsem slíbila, tady máte náhradní tlačítko.“");
       reward.hidden = false;
     } else {
-      dialog.textContent = '„Tady nejsou. Máme tu ještě další nevydané zásilky. Zkusíme další trojici.“';
+      dialog.textContent = balikT("„Tady nejsou. Máme tu ještě další nevydané zásilky. Zkusíme další trojici.“");
       retryTimer = setTimeout(() => next(true), 2300);
     }
   });
@@ -200,7 +200,7 @@ cases.forEach((suitcase, index) => {
 difficulty.addEventListener('click', () => {
   hard = !hard;
   reception.classList.toggle('is-hard', hard);
-  difficulty.textContent = hard ? 'Lehčí otázky' : 'Těžší hádanky';
+  difficulty.textContent = hard ? balikT("Lehčí otázky") : balikT("Těžší hádanky");
   next();
 });
 
@@ -217,7 +217,7 @@ reward.addEventListener('click', () => {
   if (phase !== 'correct') return;
   balikProgress.collect('0');
   beep(true);
-  showLift('„Díky! Konečně do prvního patra.“');
+  showLift(balikT("„Díky! Konečně do prvního patra.“"));
 });
 
 lift.addEventListener('click', () => {
@@ -238,6 +238,6 @@ next();
 const checkpoint = balikProgress.checkpoint('0');
 if (checkpoint === 'carrying' || checkpoint === 'installed') {
   showLift(checkpoint === 'carrying'
-    ? '„Mám tlačítko 1. Zacvaknu ho ve výtahu.“'
-    : '„Doklady jsou předané. Výtahem můžu dál.“');
+    ? balikT("„Mám tlačítko 1. Zacvaknu ho ve výtahu.“")
+    : balikT("„Doklady jsou předané. Výtahem můžu dál.“"));
 }

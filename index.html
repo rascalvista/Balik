@@ -2,6 +2,8 @@
 <html lang="cs">
 <head>
   <meta charset="utf-8">
+  <script src="assets/balik-en.js?v=1"></script>
+  <script src="assets/balik-language.js?v=1"></script>
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -11,21 +13,22 @@
   <link rel="apple-touch-icon" href="assets/app-icon-180.png">
   <script src="assets/balik-touch.js?v=1" defer></script>
   <title>BALÍČEK</title>
-  <link rel="stylesheet" href="assets/balik-ui.css?v=6">
+  <link rel="stylesheet" href="assets/balik-ui.css?v=7">
   <link rel="stylesheet" href="assets/intro.css">
-  <script src="assets/balik-progress.js?v=10" defer></script>
-  <script src="assets/game-name.js" defer></script>
-  <script src="assets/balik-sound.js?v=4" defer></script>
+  <script src="assets/balik-progress.js?v=11" defer></script>
+  <script src="assets/game-name.js?v=1" defer></script>
+  <script src="assets/balik-sound.js?v=5" defer></script>
   <script src="assets/title-audio.js?v=8" defer></script>
   <script src="assets/intro.js?v=3" defer></script>
-  <script src="assets/balik-menu.js?v=9" defer></script>
+  <script src="assets/balik-menu.js?v=10" defer></script>
 </head>
 <body class="hotel-home">
   <main>
-    <img class="hotel-home-art" alt="Noční Hotel International" src="assets/home-background.webp">
+    <img class="hotel-home-art" alt="Noční Hotel International" src="assets/home-background.webp" data-src-en="assets/home-background-en.webp">
     <h1 class="hotel-home-logo">
-      <img src="assets/home-logo.jpg" width="1280" height="548" alt="BALÍČEK">
+      <img src="assets/home-logo.jpg" data-src-en="assets/home-logo-en.webp" width="1280" height="548" alt="BALÍČEK">
     </h1>
+    <button class="home-language" type="button" id="language-switch" aria-label="English">EN</button>
     <button class="home-hit" style="--hit-top:24.2%" type="button" aria-label="Nová hra" id="new"></button>
     <button class="home-hit balik-forward" style="--hit-top:31.9%" type="button" aria-label="Pokračovat" id="resume" disabled></button>
     <button class="home-hit" style="--hit-top:39.7%" type="button" aria-label="Výběr patra" id="floors"></button>

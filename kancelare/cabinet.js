@@ -2,13 +2,13 @@
 
 const officeCabinet = (() => {
   const palette = {
-    A: {name: 'červená', shades: ['#561834', '#a72042', '#ed3954', '#ff7470', '#ffcec0'], glyph: ['010', '111', '010']},
-    B: {name: 'zelená', shades: ['#124630', '#167c44', '#36bb54', '#8fe874', '#e5ffb3'], glyph: ['010', '110', '011']},
-    C: {name: 'modrá', shades: ['#1c2f74', '#2453b7', '#4185f9', '#78bcff', '#d3f3ff'], glyph: ['111', '100', '111']},
-    D: {name: 'žlutá', shades: ['#693619', '#a66617', '#e3ab30', '#ffe055', '#fff7b6'], glyph: ['100', '111', '001']},
-    E: {name: 'fialová', shades: ['#401f71', '#6d3c9c', '#a363d6', '#d898ff', '#f8d7ff'], glyph: ['101', '010', '101']},
-    F: {name: 'oranžová', shades: ['#6b2b20', '#b34e25', '#f07b37', '#ffac5f', '#ffe1af'], glyph: ['110', '011', '000']},
-    G: {name: 'tyrkysová', shades: ['#174851', '#197d80', '#36baba', '#74e3dd', '#d6fff5'], glyph: ['101', '111', '000']},
+    A: {name: balikT("červená"), shades: ['#561834', '#a72042', '#ed3954', '#ff7470', '#ffcec0'], glyph: ['010', '111', '010']},
+    B: {name: balikT("zelená"), shades: ['#124630', '#167c44', '#36bb54', '#8fe874', '#e5ffb3'], glyph: ['010', '110', '011']},
+    C: {name: balikT("modrá"), shades: ['#1c2f74', '#2453b7', '#4185f9', '#78bcff', '#d3f3ff'], glyph: ['111', '100', '111']},
+    D: {name: balikT("žlutá"), shades: ['#693619', '#a66617', '#e3ab30', '#ffe055', '#fff7b6'], glyph: ['100', '111', '001']},
+    E: {name: balikT("fialová"), shades: ['#401f71', '#6d3c9c', '#a363d6', '#d898ff', '#f8d7ff'], glyph: ['101', '010', '101']},
+    F: {name: balikT("oranžová"), shades: ['#6b2b20', '#b34e25', '#f07b37', '#ffac5f', '#ffe1af'], glyph: ['110', '011', '000']},
+    G: {name: balikT("tyrkysová"), shades: ['#174851', '#197d80', '#36baba', '#74e3dd', '#d6fff5'], glyph: ['101', '111', '000']},
   };
 
   function layer(width, height = width) {
@@ -169,7 +169,7 @@ const officeCabinet = (() => {
     pen.font = 'bold 13px monospace';
     pen.textAlign = 'left';
     pen.fillStyle = '#d1f6d9';
-    pen.fillText('DALŠÍ', x - 39, y + 3);
+    pen.fillText(balikT("DALŠÍ"), x - 39, y + 3);
     bubble(pen, color, x + 23, y - 1, 24);
   }
 

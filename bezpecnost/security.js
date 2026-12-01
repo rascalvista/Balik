@@ -13,9 +13,9 @@
   const guard = byId('guard-line');
   const stairs = byId('stairs');
   const introduction = guard.textContent;
-  const saveKey = 'balik.security.daily.v1';
+  const saveKey = 'balik.security.daily.v1' + (balikLanguage.english ? '.en' : '');
   const symbols = {exact: '✓', present: '•', absent: '×'};
-  const meanings = {exact: 'na správném místě', present: 'na jiném místě', absent: 'chybí'};
+  const meanings = {exact: balikT("na správném místě"), present: balikT("na jiném místě"), absent: balikT("chybí")};
   const priority = {absent: 1, present: 2, exact: 3};
   let puzzle = daily();
   let state = readState();
@@ -57,11 +57,13 @@
   });
 
   const keys = new Map();
-  for (const letters of ['QWERTZUIOP', 'ASDFGHJKL', 'YXCVBNM']) {
+  const keyboardRows = balikLanguage.english ? ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM']
+    : ['QWERTZUIOP', 'ASDFGHJKL', 'YXCVBNM'];
+  for (const [index, letters] of keyboardRows.entries()) {
     const row = document.createElement('div');
     row.className = 'key-row';
     const labels = [...letters];
-    if (letters.startsWith('Y')) labels.push('Backspace');
+    if (index === keyboardRows.length - 1) labels.push('Backspace');
     for (const letter of labels) {
       const key = document.createElement('button');
       key.className = 'key';
@@ -101,8 +103,8 @@
         if (match && priority[match] > (priority[reached.get(value)] ?? 0)) reached.set(value, match);
       }
       const label = submitted ? [...submitted].map((letter, i) => letter + ' ' + meanings[states[i]]).join(', ')
-        : current ? state.draft || 'rozepsaný' : 'prázdný';
-      row.setAttribute('aria-label', 'Pokus ' + (index + 1) + '. ' + label);
+        : current ? state.draft || balikT("rozepsaný") : balikT("prázdný");
+      row.setAttribute('aria-label', balikT("Pokus ") + (index + 1) + '. ' + label);
     }
 
     for (const [letter, key] of keys) {
@@ -110,22 +112,22 @@
       if (match) key.dataset.state = match;
       else delete key.dataset.state;
       key.disabled = !isActive;
-      key.setAttribute('aria-label', letter === 'Backspace' ? 'Smazat písmeno' : match ? letter + ', ' + meanings[match] : letter);
+      key.setAttribute('aria-label', letter === 'Backspace' ? balikT("Smazat písmeno") : match ? letter + ', ' + meanings[match] : letter);
     }
 
     date.dateTime = puzzle.day;
     date.textContent = puzzle.label;
     lock.toggleAttribute('data-unlocked', won);
-    lock.textContent = won ? 'Střecha povolena' : 'Zamčeno';
-    guard.textContent = won ? 'Dobře, už můžeš jít. Tady tudy po schodech.' : introduction;
+    lock.textContent = won ? balikT("Střecha povolena") : balikT("Zamčeno");
+    guard.textContent = won ? balikT("Dobře, už můžeš jít. Tady tudy po schodech.") : introduction;
     stairs.hidden = !won;
     byId('attempt-count').textContent = state.guesses.length + ' / ' + maxGuesses;
     verify.disabled = !isActive || state.draft.length !== size;
     verify.hidden = !isActive;
     retry.hidden = currentPhase !== 'lost';
-    status.textContent = won ? 'Heslo ověřeno.' : currentPhase === 'lost'
-      ? 'Všechny pokusy využité. Dnešní heslo můžeš zkusit znovu.'
-      : message || 'Zadej slovo a ověř ho.';
+    status.textContent = won ? balikT("Heslo ověřeno.") : currentPhase === 'lost'
+      ? balikT("Všechny pokusy využité. Dnešní heslo můžeš zkusit znovu.")
+      : message || balikT("Zadej slovo a ověř ho.");
   }
 
   function syncDay() {
@@ -133,7 +135,7 @@
     if (next.day === puzzle.day) return;
     puzzle = next;
     state = readState();
-    render('Terminál načetl nové heslo dne.');
+    render(balikT("Terminál načetl nové heslo dne."));
   }
 
   function write(letter) {
@@ -150,21 +152,21 @@
     syncDay();
     if (phase() !== 'active') return;
     if (state.draft.length !== size) {
-      render('Doplň všech pět písmen.');
+      render(balikT("Doplň všech pět písmen."));
       return;
     }
     if (!accepts(state.draft)) {
-      render('Tohle slovo ve slovníku nemám. Zkus jiné.');
+      render(balikT("Tohle slovo ve slovníku nemám. Zkus jiné."));
       return;
     }
     if (state.guesses.includes(state.draft)) {
-      render('Tohle slovo už jsi zkusil.');
+      render(balikT("Tohle slovo už jsi zkusil."));
       return;
     }
     state.guesses.push(state.draft);
     state.draft = '';
     save();
-    render('Pokus ověřen.');
+    render(balikT("Pokus ověřen."));
     if (!stairs.hidden) stairs.focus();
   }
 

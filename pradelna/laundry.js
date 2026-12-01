@@ -13,14 +13,14 @@
     [[0, 1, 0, 3], [5, 4, 2, 5], [1, 2, 7, 4], [5, 7, 2, 0], [6, 3, 4, 0], [7, 3, 2, 6], [4, 7, 5, 1], [1, 6, 6, 3], [], []]
   ];
   const towels = [
-    {name: 'červená', mark: '◆'},
-    {name: 'tyrkysová', mark: '●'},
-    {name: 'zlatá', mark: '═'},
-    {name: 'fialová', mark: '✦'},
-    {name: 'zelená', mark: '▲'},
-    {name: 'modrá', mark: '■'},
-    {name: 'růžová', mark: '+'},
-    {name: 'krémová', mark: '○'}
+    {name: balikT("červená"), mark: '◆'},
+    {name: balikT("tyrkysová"), mark: '●'},
+    {name: balikT("zlatá"), mark: '═'},
+    {name: balikT("fialová"), mark: '✦'},
+    {name: balikT("zelená"), mark: '▲'},
+    {name: balikT("modrá"), mark: '■'},
+    {name: balikT("růžová"), mark: '+'},
+    {name: balikT("krémová"), mark: '○'}
   ];
   const find = selector => document.querySelector(selector);
   const board = find('.laundry-board');
@@ -146,18 +146,18 @@
       button.classList.toggle('is-sorted', sorted(bin));
       button.disabled = phase !== 'sorting';
       button.setAttribute('aria-pressed', String(active));
-      const contents = bin.length ? bin.slice().reverse().map(color => towels[color].name).join(', ') : 'prázdný';
-      button.setAttribute('aria-label', `Koš ${index + 1}, ${bin.length ? 'shora ' : ''}${contents}`);
+      const contents = bin.length ? bin.slice().reverse().map(color => towels[color].name).join(', ') : balikT("prázdný");
+      button.setAttribute('aria-label', balikT("Koš {0}, {1}{2}", index + 1, bin.length ? 'shora ' : '', contents));
       button.querySelector('.basket-towels').replaceChildren(...bin.map(foldedTowel));
     }
-    tally.textContent = `Tahů: ${history.length}`;
-    setLabel.textContent = bonus ? `Bonusová várka ${bonus.round}` : `Várka ${set + 1} / ${loads.length}`;
+    tally.textContent = balikT("Tahů: {0}", history.length);
+    setLabel.textContent = bonus ? balikT("Bonusová várka {0}", bonus.round) : balikT("Várka {0} / {1}", set + 1, loads.length);
     undo.disabled = !history.length || phase !== 'sorting';
     undo.hidden = resetSet.hidden = phase !== 'sorting';
     next.hidden = phase === 'sorting';
-    next.textContent = phase === 'finished' ? 'Nastoupit do výtahu' : 'Další várka';
+    next.textContent = phase === 'finished' ? balikT("Nastoupit do výtahu") : balikT("Další várka");
     bonusButton.hidden = phase !== 'finished' && !bonus;
-    const bonusLabel = bonus ? 'Zpět k výtahu' : 'Hrát dál';
+    const bonusLabel = bonus ? balikT("Zpět k výtahu") : balikT("Hrát dál");
     bonusButton.setAttribute('aria-label', bonusLabel);
     bonusButton.title = bonusLabel;
     bonusButton.querySelector('[aria-hidden]').textContent = bonus ? '↩' : '∞';
@@ -206,35 +206,35 @@
     const load = loads[set];
     startSorting(finished ? load.map((_, index) =>
       index < load.length - 2 ? Array(capacity).fill(index) : []) : load, finished);
-    if (finished) tell('Ručníky jsou roztříděné. Můžu nastoupit do výtahu.');
-    else if (set === 0) tell('Klepni na koš a přesuň vrchní ručníky do prázdného koše nebo na stejnou barvu. Každý koš pojme čtyři.');
-    else tell('Roztřiď další várku. Každá barva patří do vlastního koše.');
+    if (finished) tell(balikT("Ručníky jsou roztříděné. Můžu nastoupit do výtahu."));
+    else if (set === 0) tell(balikT("Klepni na koš a přesuň vrchní ručníky do prázdného koše nebo na stejnou barvu. Každý koš pojme čtyři."));
+    else tell(balikT("Roztřiď další várku. Každá barva patří do vlastního koše."));
   }
 
   function startBonus(round, load = generateBonusLoad(round)) {
     bonus = {round, load};
     startSorting(load);
-    tell('Bonusová várka. Hraj, jak dlouho chceš.');
+    tell(balikT("Bonusová várka. Hraj, jak dlouho chceš."));
   }
 
   function finishSet() {
     if (bonus) {
       phase = 'clear';
-      tell('Bonusová várka je hotová. Můžeš si dát další.');
+      tell(balikT("Bonusová várka je hotová. Můžeš si dát další."));
       return;
     }
     if (set + 1 < loads.length) {
       phase = 'clear';
       saveSet(set + 1);
-      tell('Várka je roztříděná. Můžu vzít další.');
+      tell(balikT("Várka je roztříděná. Můžu vzít další."));
       return;
     }
     phase = 'finished';
     saveSet(loads.length);
     balikProgress.collect('4');
     tell(balikProgress.isUnlocked('5')
-      ? 'Všechny ručníky jsou roztříděné. Můžu zpátky do výtahu.'
-      : 'Všechny ručníky jsou roztříděné. Tady je tlačítko 5 do bazénu!');
+      ? balikT("Všechny ručníky jsou roztříděné. Můžu zpátky do výtahu.")
+      : balikT("Všechny ručníky jsou roztříděné. Tady je tlačítko 5 do bazénu!"));
   }
 
   function animateTowelling(rect, colors, to) {
@@ -270,8 +270,8 @@
       if (target.length) {
         selection = index;
         laundryAudio.cue('click');
-        tell(`Vybrán koš ${index + 1}. Kam přeložíš ručníky?`);
-      } else tell('Tenhle koš je prázdný. Vyber koš s ručníky.');
+        tell(balikT("Vybrán koš {0}. Kam přeložíš ručníky?", index + 1));
+      } else tell(balikT("Tenhle koš je prázdný. Vyber koš s ručníky."));
       render();
       return;
     }
@@ -293,8 +293,8 @@
       laundryAudio.cue('ding');
     } else {
       laundryAudio.cue('fold');
-      if (!hasUsefulMove()) tell('Další přesun by už třídění neposunul. Vrať tah nebo začni várku znovu.');
-      else tell(`${amount === 1 ? 'Ručník přeložen.' : 'Skupina přeložena.'} Vyber další koš.`);
+      if (!hasUsefulMove()) tell(balikT("Další přesun by už třídění neposunul. Vrať tah nebo začni várku znovu."));
+      else tell(balikT("{0} Vyber další koš.", amount === 1 ? balikT("Ručník přeložen.") : balikT("Skupina přeložena.")));
     }
     render();
     animateTowelling(rect, moved, index);
@@ -310,7 +310,7 @@
     cancelAnimation();
     bins = history.pop();
     selection = null;
-    tell('Tah vrácen.');
+    tell(balikT("Tah vrácen."));
     render();
   });
 

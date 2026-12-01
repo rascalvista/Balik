@@ -5,18 +5,18 @@ const balikProgress = (() => {
   const key = 'balik.progress.v1';
   const unlockAllFloors = true;
   const floors = [
-    {id: 'B2', name: 'Garáže', path: 'b2/'},
-    {id: 'B1', name: 'Strojovna', path: 'b1/'},
-    {id: '0', name: 'Recepce', path: 'recepce/'},
-    {id: '1', name: 'Kuchyně', path: 'kuchyne/'},
-    {id: '2', name: 'Restaurace', path: 'restaurace/'},
-    {id: '3', name: 'Hotelové pokoje', path: 'pokoje/', rememberCompletion: true},
-    {id: '4', name: 'Prádelna', path: 'pradelna/', rememberCompletion: true},
-    {id: '5', name: 'Bazén', path: 'bazen/'},
-    {id: '6', name: 'Posilovna', path: 'posilovna/'},
-    {id: '7', name: 'Galerie', path: 'galerie/'},
-    {id: '8', name: 'Kanceláře', path: 'kancelare/'},
-    {id: '9', name: 'Bezpečnostní centrum', path: 'bezpecnost/'}
+    {id: 'B2', name: balikT("Garáže"), path: 'b2/'},
+    {id: 'B1', name: balikT("Strojovna"), path: 'b1/'},
+    {id: '0', name: balikT("Recepce"), path: 'recepce/'},
+    {id: '1', name: balikT("Kuchyně"), path: 'kuchyne/'},
+    {id: '2', name: balikT("Restaurace"), path: 'restaurace/'},
+    {id: '3', name: balikT("Hotelové pokoje"), path: 'pokoje/', rememberCompletion: true},
+    {id: '4', name: balikT("Prádelna"), path: 'pradelna/', rememberCompletion: true},
+    {id: '5', name: balikT("Bazén"), path: 'bazen/'},
+    {id: '6', name: balikT("Posilovna"), path: 'posilovna/'},
+    {id: '7', name: balikT("Galerie"), path: 'galerie/'},
+    {id: '8', name: balikT("Kanceláře"), path: 'kancelare/'},
+    {id: '9', name: balikT("Bezpečnostní centrum"), path: 'bezpecnost/'}
   ];
   const indexOf = id => floors.findIndex(floor => floor.id === id);
 

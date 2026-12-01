@@ -1,11 +1,11 @@
 (() => {
   'use strict';
 
-  const brand = typeof gameName === 'string' ? gameName : 'BALÍČEK';
+  const brand = typeof gameName === 'string' ? gameName : balikT("BALÍČEK");
   const currentFloor = document.documentElement.dataset.balikFloor;
   const home = balikProgress.home;
 
-  function makePanel(id, title, content, actionLabel = 'Zavřít') {
+  function makePanel(id, title, content, actionLabel = balikT("Zavřít")) {
     const dialog = document.createElement('dialog');
     dialog.id = id;
     dialog.className = 'hotel-menu';
@@ -58,17 +58,17 @@
       control.append(badge, label, status);
       if (id === currentFloor) {
         control.setAttribute('aria-current', 'page');
-        status.textContent = 'Tady jsi';
+        status.textContent = balikT("Tady jsi");
       } else if (available) {
         control.href = balikProgress.floorUrl(id);
-        status.textContent = !currentFloor && id === lastFloor ? 'Naposledy' : '›';
+        status.textContent = !currentFloor && id === lastFloor ? balikT("Naposledy") : '›';
       } else if (startsGame) {
         control.type = 'button';
         control.addEventListener('click', start);
-        status.textContent = 'Začít';
+        status.textContent = balikT("Začít");
       } else {
         control.classList.add('hotel-floor-locked');
-        status.textContent = !path && balikProgress.isUnlocked(id) ? 'Připravuje se' : 'Zamčeno';
+        status.textContent = !path && balikProgress.isUnlocked(id) ? balikT("Připravuje se") : balikT("Zamčeno");
       }
       entry.append(control);
       list.append(entry);
@@ -81,7 +81,7 @@
 
   if (currentFloor) {
     const level = balikProgress.floors.find(({id}) => id === currentFloor);
-    const menu = makePanel('balik-menu', 'Nabídka hry', `
+    const menu = makePanel('balik-menu', balikT("Nabídka hry"), `
       <div class="hotel-menu-brand">
         <span class="game-brand game-brand--floor">
           <img class="game-brand-parcel" src="${new URL('assets/brand-parcel.png', home)}" width="120" height="101" alt="">
@@ -97,7 +97,7 @@
       <fieldset class="sound-settings"><legend>Zvuk</legend></fieldset>
       <h3>Patra hotelu</h3>
       <ul class="hotel-floor-list" data-floors></ul>
-    `, 'Zavřít nabídku hry');
+    `, balikT("Zavřít nabídku hry"));
     mountSound(menu);
     opener(document.getElementById('balik-menu-toggle'), menu, () => renderFloors(menu.querySelector('[data-floors]')));
     menu.querySelector('[data-reset]').addEventListener('click', () => {
@@ -110,9 +110,9 @@
   const newGame = document.getElementById('new');
   const resume = document.getElementById('resume');
   const message = document.getElementById('home-status');
-  const floorlist = makePanel('floorlist', 'Výběr patra', '<ul class="hotel-floor-list"></ul>');
-  const settings = makePanel('prefs', 'Nastavení', '<fieldset class="sound-settings"><legend>Zvuk</legend></fieldset>');
-  const confirm = makePanel('new-game', 'Začít novou hru?', `
+  const floorlist = makePanel('floorlist', balikT("Výběr patra"), '<ul class="hotel-floor-list"></ul>');
+  const settings = makePanel('prefs', balikT("Nastavení"), '<fieldset class="sound-settings"><legend>Zvuk</legend></fieldset>');
+  const confirm = makePanel('new-game', balikT("Začít novou hru?"), `
     <p>Uložený postup se přepíše a začneš znovu v garážích.</p>
     <div class="hotel-menu-actions">
       <button type="button" class="hotel-action" data-close autofocus>Zpět</button>
@@ -130,7 +130,7 @@
     }
     floorlist.close();
     confirm.close();
-    message.textContent = 'Prohlížeč nepovoluje uložit postup. Povol úložiště a zkus to znovu.';
+    message.textContent = balikT("Prohlížeč nepovoluje uložit postup. Povol úložiště a zkus to znovu.");
   }
 
   function showResume() {

@@ -26,32 +26,32 @@
   const layer = (name, color, goal, fillTime, tail) => ({name, color, goal, fillTime, tail});
   const drink = (name, ...layers) => ({name, color: layers[0].color, layers, station: 'bar'});
   const tables = [
-    {name: 'Stůl 1', bounds: [15.2, 25.4, 37, 54.8], patience: 24, items: [
-      meal('Špagety', 'spaghetti.png'),
-      drink('Citronáda', layer('Citronáda', '#d98e30', [73, 87], 2190, 11))
+    {name: balikT("Stůl 1"), bounds: [15.2, 25.4, 37, 54.8], patience: 24, items: [
+      meal(balikT("Špagety"), 'spaghetti.png'),
+      drink(balikT("Citronáda"), layer(balikT("Citronáda"), '#d98e30', [73, 87], 2190, 11))
     ]},
-    {name: 'Stůl 2', bounds: [44.6, 54.8, 37, 54.8], patience: 29, items: [
-      drink('Malinovka', layer('Malinovka', '#b84660', [73, 86], 2130, 13)),
-      meal('Steak', 'steak.png')
+    {name: balikT("Stůl 2"), bounds: [44.6, 54.8, 37, 54.8], patience: 29, items: [
+      drink(balikT("Malinovka"), layer(balikT("Malinovka"), '#b84660', [73, 86], 2130, 13)),
+      meal(balikT("Steak"), 'steak.png')
     ]},
-    {name: 'Stůl 3', bounds: [74.8, 85, 37, 54.8], patience: 27, items: [
-      meal('Rizoto', 'risotto.png'),
-      drink('Ledový čaj', layer('Ledový čaj', '#9c552e', [76, 88], 1980, 9))
+    {name: balikT("Stůl 3"), bounds: [74.8, 85, 37, 54.8], patience: 27, items: [
+      meal(balikT("Rizoto"), 'risotto.png'),
+      drink(balikT("Ledový čaj"), layer(balikT("Ledový čaj"), '#9c552e', [76, 88], 1980, 9))
     ]},
-    {name: 'Stůl 4', bounds: [26, 36.5, 63, 80], patience: 30, items: [
-      meal('Zeleninová polévka', 'soup.png'),
-      drink('Broskvový fizz', layer('Broskvový fizz', '#cf7840', [72, 86], 1950, 14))
+    {name: balikT("Stůl 4"), bounds: [26, 36.5, 63, 80], patience: 30, items: [
+      meal(balikT("Zeleninová polévka"), 'soup.png'),
+      drink(balikT("Broskvový fizz"), layer(balikT("Broskvový fizz"), '#cf7840', [72, 86], 1950, 14))
     ]},
-    {name: 'Stůl 5', bounds: [63.4, 74, 63, 80], patience: 34, items: [
-      drink('Hotelová limonáda',
-        layer('Malinový sirup', '#ac3158', [38, 49], 2070, 9),
-        layer('Citrusová soda', '#e9ae42', [77, 89], 1910, 13)),
-      meal('Omeleta', 'omelet.png')
+    {name: balikT("Stůl 5"), bounds: [63.4, 74, 63, 80], patience: 34, items: [
+      drink(balikT("Hotelová limonáda"),
+        layer(balikT("Malinový sirup"), '#ac3158', [38, 49], 2070, 9),
+        layer(balikT("Citrusová soda"), '#e9ae42', [77, 89], 1910, 13)),
+      meal(balikT("Omeleta"), 'omelet.png')
     ]}
   ];
-  const pass = {name: 'Výdej', x: 28, y: 34.3, sign: find('[data-station="pass"]')};
+  const pass = {name: balikT("Výdej"), x: 28, y: 34.3, sign: find('[data-station="pass"]')};
   const bar = {name: 'Bar', x: 72, y: 37, sign: find('[data-station="bar"]')};
-  const lift = {name: 'Výtah', x: 49.7, y: 70.5, sign: liftSign};
+  const lift = {name: balikT("Výtah"), x: 49.7, y: 70.5, sign: liftSign};
   const managerHome = [52, 82];
   const meeting = [46, 82];
   // Serving reach follows the whole table. Only the furniture footprint blocks the courier's feet.
@@ -116,7 +116,7 @@
   const pourGame = createPourGame((order, precise) => {
     carry(order);
     restaurantAudio.cue('glass');
-    say(`${precise ? 'Perfektně nalito! ' : ''}${order.item.name} patří ke stolu ${order.table + 1}.`);
+    say(balikT("{0}{1} patří ke stolu {2}.", precise ? balikT("Perfektně nalito! ") : '', order.item.name, order.table + 1));
   });
 
   const elevator = createElevatorPanel({
@@ -190,7 +190,7 @@
         item.textContent = order.item.name;
         button.append(itemIcon(order.item), item);
       } else if (!pending) {
-        item.textContent = 'Obslouženo';
+        item.textContent = balikT("Obslouženo");
         button.append(item);
       }
       table.bubble.hidden = !order;
@@ -215,12 +215,12 @@
       tickets.append(row);
       button.addEventListener('click', () => {
         if (state.held) {
-          say(`${state.held.item.name} patří ke stolu ${state.held.table + 1}.`);
+          say(balikT("{0} patří ke stolu {1}.", state.held.item.name, state.held.table + 1));
           return;
         }
         state.selected = index;
         renderSelection();
-        say(`Stůl ${index + 1} si objednal ${order.item.name.toLocaleLowerCase('cs')}. ${order.item.station === 'bar' ? 'Připrav drink u baru.' : 'Vyzvedni jídlo u výdeje.'}`);
+        say(balikT("Stůl {0} si objednal {1}. {2}", index + 1, order.item.name.toLocaleLowerCase(balikLanguage.locale), order.item.station === 'bar' ? balikT("Připrav drink u baru.") : balikT("Vyzvedni jídlo u výdeje.")));
       });
       return {button, bar, clock};
     });
@@ -260,7 +260,7 @@
   function renderLives() {
     const remaining = maxLives - state.missed;
     faces.forEach((face, index) => face.classList.toggle('is-lost', index >= remaining));
-    lives.setAttribute('aria-label', `Zbývá ${remaining} z ${maxLives} životů`);
+    lives.setAttribute('aria-label', balikT("Zbývá {0} z {1} životů", remaining, maxLives));
   }
 
   function replaceExpiredOrders() {
@@ -275,7 +275,7 @@
       stopInput();
       pourGame.close();
       carry(null);
-      say('Směna skončila. Hosté se pětkrát nedočkali.');
+      say(balikT("Směna skončila. Hosté se pětkrát nedočkali."));
       failureDialog.showModal();
       return true;
     }
@@ -285,8 +285,8 @@
       if (state.held === order) carry(null);
     }
     const tableNumber = expired[0].table + 1;
-    say(expired.length === 1 ? `Stůl ${tableNumber} má po termínu. Za chvíli si objedná znovu.`
-      : 'Několik stolů má po termínu. Objednávky se za chvíli obnoví.');
+    say(expired.length === 1 ? balikT("Stůl {0} má po termínu. Za chvíli si objedná znovu.", tableNumber)
+      : balikT("Několik stolů má po termínu. Objednávky se za chvíli obnoví."));
     return true;
   }
 
@@ -295,7 +295,7 @@
     itemInHand.replaceChildren();
     itemInHand.hidden = !order;
     if (order) itemInHand.append(itemIcon(order.item));
-    waiter.setAttribute('aria-label', order ? `Kurýr nese ${order.item.name} ke stolu ${order.table + 1}` : 'Kurýr');
+    waiter.setAttribute('aria-label', order ? balikT("Kurýr nese {0} ke stolu {1}", order.item.name, order.table + 1) : balikT("Kurýr"));
     renderSelection();
     refreshAction();
   }
@@ -303,7 +303,7 @@
   function serve(tableIndex) {
     const order = state.held;
     if (!order || order.table !== tableIndex) {
-      say(order ? `Tohle patří ke stolu ${order.table + 1}.` : `Vyzvedni objednávku pro stůl ${tableIndex + 1}.`);
+      say(order ? balikT("Tohle patří ke stolu {0}.", order.table + 1) : balikT("Vyzvedni objednávku pro stůl {0}.", tableIndex + 1));
       return;
     }
     state.served++;
@@ -315,10 +315,10 @@
     if (state.served === total) {
       // Reloading during the handoff should resume at the elevator.
       balikProgress.collect('2');
-      const result = state.missed ? `Termín jsem prošvihl celkem ${state.missed}×.` : 'Všechno včas!';
+      const result = state.missed ? balikT("Termín jsem prošvihl celkem {0}×.", state.missed) : balikT("Všechno včas!");
       runFinale(result);
     } else {
-      say(`${order.item.name} doručeno. Host děkuje!`);
+      say(balikT("{0} doručeno. Host děkuje!", order.item.name));
     }
   }
 
@@ -380,12 +380,12 @@
     menu.disabled = true;
     stopInput();
     refreshAction();
-    say(`Hotovo. Vedoucí na mě čeká. ${result}`);
+    say(balikT("Hotovo. Vedoucí na mě čeká. {0}", result));
     waiter.classList.add('is-walking');
     await animateAlong(waiter, meetingPath());
     if (state !== scene) return;
     waiter.classList.remove('is-walking');
-    say('Vedoucí mi za záskok podává tlačítko 3.');
+    say(balikT("Vedoucí mi za záskok podává tlačítko 3."));
     place(reward, managerHome[0], managerHome[1] - 10);
     reward.hidden = false;
     await animateAlong(reward, [[meeting[0], meeting[1] - 10]], 510);
@@ -394,7 +394,7 @@
     reward.hidden = true;
     restaurantAudio.cue('click');
     revealLift();
-    say('Mám tlačítko do hotelových pokojů. Jdu do výtahu.');
+    say(balikT("Mám tlačítko do hotelových pokojů. Jdu do výtahu."));
     await new Promise(resolve => setTimeout(resolve, reducedMotion.matches ? 0 : 360));
     if (state !== scene) return;
     restaurantAudio.cue('ding');
@@ -429,7 +429,7 @@
     }
     if (state.held) {
       carry(null);
-      say('Objednávku můžeš vyzvednout znovu.');
+      say(balikT("Objednávku můžeš vyzvednout znovu."));
       return;
     }
     const order = nextOrder(station);
@@ -444,7 +444,7 @@
     }
     carry(order);
     restaurantAudio.cue('click');
-    say(`${order.item.name} patří ke stolu ${order.table + 1}.`);
+    say(balikT("{0} patří ke stolu {1}.", order.item.name, order.table + 1));
   }
 
   function refreshAction() {
@@ -454,8 +454,8 @@
     }
     if (state.scene) {
       action.disabled = true;
-      actionName.textContent = 'Chvilku';
-      actionSpot.textContent = 'Vedoucí restaurace';
+      actionName.textContent = balikT("Chvilku");
+      actionSpot.textContent = balikT("Vedoucí restaurace");
       return;
     }
     const choices = state.done ? [lift] : [pass, bar, ...tables];
@@ -481,16 +481,16 @@
       }
     }
     nearby = closest;
-    let caption = 'Akce';
-    if (nearby === lift) caption = 'Nastoupit';
-    else if (nearby === pass) caption = state.held ? 'Odložit' : nextOrder('pass') ? 'Vzít jídlo' : 'Bez jídel';
-    else if (nearby === bar) caption = state.held ? 'Odložit' : nextOrder('bar') ? 'Připravit drink' : 'Bez drinků';
-    else if (nearby) caption = 'Obsloužit';
-    const name = nearby?.name ?? (state.done ? 'Přistup k výtahu' : 'Přistup ke stanovišti');
+    let caption = balikT("Akce");
+    if (nearby === lift) caption = balikT("Nastoupit");
+    else if (nearby === pass) caption = state.held ? balikT("Odložit") : nextOrder('pass') ? balikT("Vzít jídlo") : balikT("Bez jídel");
+    else if (nearby === bar) caption = state.held ? balikT("Odložit") : nextOrder('bar') ? balikT("Připravit drink") : balikT("Bez drinků");
+    else if (nearby) caption = balikT("Obsloužit");
+    const name = nearby?.name ?? (state.done ? balikT("Přistup k výtahu") : balikT("Přistup ke stanovišti"));
     if (actionName.textContent !== caption) actionName.textContent = caption;
     actionName.classList.toggle('balik-forward', nearby === lift);
     if (actionSpot.textContent !== name) actionSpot.textContent = name;
-    action.disabled = !nearby || caption === 'Bez jídel' || caption === 'Bez drinků';
+    action.disabled = !nearby || caption === balikT("Bez jídel") || caption === balikT("Bez drinků");
   }
 
   function blocked() {
@@ -671,11 +671,11 @@
       state.orders = tables.map(() => null);
       state.done = true;
       revealLift();
-      say(checkpoint === 'carrying' ? 'Mám od vedoucího tlačítko 3. Zacvaknu ho ve výtahu.' : 'Hosté jsou obsloužení. Můžu zpátky do výtahu.');
+      say(checkpoint === 'carrying' ? balikT("Mám od vedoucího tlačítko 3. Zacvaknu ho ve výtahu.") : balikT("Hosté jsou obsloužení. Můžu zpátky do výtahu."));
     } else {
       state.orders = tables.map((_, index) => orderFor(index, 0, index * 5.5));
       openOrder();
-      say('Číšník chybí. Vedoucí mi za obsluhu pěti stolů slíbil tlačítko 3. Čas běží od prvního pohybu.');
+      say(balikT("Číšník chybí. Vedoucí mi za obsluhu pěti stolů slíbil tlačítko 3. Čas běží od prvního pohybu."));
     }
     renderLives();
     renderTickets();

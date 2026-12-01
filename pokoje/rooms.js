@@ -21,22 +21,22 @@
   const storageKey = 'balik.room-walk.v1';
   const xmlns = 'http://www.w3.org/2000/svg';
   const colors = [
-    {name: 'tyrkysová', ink: '#5dd9c6'},
-    {name: 'růžová', ink: '#f47faa'},
-    {name: 'žlutá', ink: '#f2d059'},
-    {name: 'zelená', ink: '#9bd767'},
-    {name: 'fialová', ink: '#bc93ef'},
-    {name: 'modrá', ink: '#75afff'},
-    {name: 'oranžová', ink: '#ff985e'}
+    {name: balikT("tyrkysová"), ink: '#5dd9c6'},
+    {name: balikT("růžová"), ink: '#f47faa'},
+    {name: balikT("žlutá"), ink: '#f2d059'},
+    {name: balikT("zelená"), ink: '#9bd767'},
+    {name: balikT("fialová"), ink: '#bc93ef'},
+    {name: balikT("modrá"), ink: '#75afff'},
+    {name: balikT("oranžová"), ink: '#ff985e'}
   ];
   const prompts = [
-    '„Já se s ní na chodbě nepotkám!“ Spoj každý vozík se dveřmi stejné barvy.',
-    'Větší patro, stejná dohoda. Každá pokojská potřebuje vlastní cestu.',
-    'Nech volný průchod i kolegyním. Některá zkratka je může zablokovat.',
-    'Jedna pokojská: „Já si klidně zajdu, hlavně když mi uhne.“',
-    'Poslední obchůzka. Až bude prádlo na vozících, půjde do prádelny.'
+    balikT("„Já se s ní na chodbě nepotkám!“ Spoj každý vozík se dveřmi stejné barvy."),
+    balikT("Větší patro, stejná dohoda. Každá pokojská potřebuje vlastní cestu."),
+    balikT("Nech volný průchod i kolegyním. Některá zkratka je může zablokovat."),
+    balikT("Jedna pokojská: „Já si klidně zajdu, hlavně když mi uhne.“"),
+    balikT("Poslední obchůzka. Až bude prádlo na vozících, půjde do prádelny.")
   ];
-  const handoff = '„Tady máš tlačítko 4. A teď ještě do prádelny. Tam si taky mákneš!“';
+  const handoff = balikT("„Tady máš tlačítko 4. A teď ještě do prádelny. Tam si taky mákneš!“");
   const arrows = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]};
 
   let round;
@@ -108,7 +108,7 @@
       tile.style.setProperty('--pair-ink', color);
     }
     const count = routes.filter((_, index) => completed(index)).length;
-    const status = `Trasy ${phase === 'finished' ? pairs.length : count} / ${pairs.length}`;
+    const status = balikT('Trasy {0} / {1}', phase === 'finished' ? pairs.length : count, pairs.length);
     if (routeCount.textContent !== status) routeCount.textContent = status;
     undo.disabled = phase !== 'drawing' || !history.length || Boolean(stroke);
     resetWalk.disabled = phase !== 'drawing' || !routes.some(path => path.length);
@@ -136,7 +136,7 @@
     tile.className = 'room-cell';
     tile.tabIndex = -1;
     tile.dataset.cell = cell;
-    let label = `Chodba, řádek ${cellY(cell) + 1}, sloupec ${cellX(cell) + 1}`;
+    let label = balikT("Chodba, řádek {0}, sloupec {1}", cellY(cell) + 1, cellX(cell) + 1);
     if (index !== undefined) {
       const cart = pairs[index][0] === cell;
       const endpoint = document.createElement('span');
@@ -144,7 +144,7 @@
       endpoint.append(sprite(cart ? 'art/cart.webp' : 'art/painted-door.webp'));
       if (cart) endpoint.append(accent('room-uniform'), accent('room-cart-color'));
       tile.append(endpoint);
-      label = (cart ? 'Pokojská u vozíku, ' : 'Dveře, ') + colors[index].name + ' barva, ' + label.toLocaleLowerCase('cs');
+      label = (cart ? balikT("Pokojská u vozíku, ") : balikT("Dveře, ")) + colors[index].name + ' barva, ' + label.toLocaleLowerCase('cs');
     }
     tile.setAttribute('aria-label', label);
     return tile;
@@ -180,10 +180,10 @@
     threads.replaceChildren(...drawn);
     walkers.replaceChildren();
     putFocus(pairs[0][0]);
-    walkLabel.textContent = `Obchůzka ${round + 1} / ${roomLayouts.length}`;
+    walkLabel.textContent = balikT("Obchůzka {0} / {1}", round + 1, roomLayouts.length);
     edit.hidden = finished;
     nextWalk.hidden = !finished;
-    nextWalk.textContent = finished ? 'Nastoupit do výtahu' : 'Další obchůzka';
+    nextWalk.textContent = finished ? balikT("Nastoupit do výtahu") : balikT("Další obchůzka");
     lift.hidden = reward.hidden = !finished;
     say(finished ? handoff : prompts[round]);
     paint();
@@ -222,7 +222,7 @@
           conflict?.classList.remove('is-conflict');
           conflict = cells[cell];
           conflict.classList.add('is-conflict');
-          say('„Tudy nejdu. Potkala bych kolegyni.“');
+          say(balikT("„Tudy nejdu. Potkala bych kolegyni.“"));
         }
         return false;
       }
@@ -344,7 +344,7 @@
     phase = 'walking';
     board.inert = true;
     paint();
-    say('Pokojské vyrážejí pro prádlo.');
+    say(balikT("Pokojské vyrážejí pro prádlo."));
     const next = round + 1;
     const finished = next === roomLayouts.length;
     saveWalk(next);
@@ -363,9 +363,9 @@
     phase = finished ? 'finished' : 'clear';
     edit.hidden = true;
     nextWalk.hidden = false;
-    nextWalk.textContent = finished ? 'Nastoupit do výtahu' : 'Další obchůzka';
+    nextWalk.textContent = finished ? balikT("Nastoupit do výtahu") : balikT("Další obchůzka");
     lift.hidden = reward.hidden = !finished;
-    say(finished ? handoff : 'Prádlo je na vozících. A ani jednou se nepotkaly.');
+    say(finished ? handoff : balikT("Prádlo je na vozících. A ani jednou se nepotkaly."));
     nextWalk.focus({preventScroll: true});
   }
 
