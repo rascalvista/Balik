@@ -3,6 +3,22 @@
 const balikProgress = (() => {
   const base = new URL('../', document.currentScript.src);
   const key = 'balik.progress.v1';
+  const floorAccessKey = 'balik.settings.all-floors';
+
+  function allFloorsEnabled() {
+    try {
+      return localStorage.getItem(floorAccessKey) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  function setAllFloorsEnabled(enabled) {
+    try {
+      if (enabled) localStorage.setItem(floorAccessKey, '1');
+      else localStorage.removeItem(floorAccessKey);
+    } catch {}
+  }
   const floors = [
     {id: 'B2', name: balikT("Garáže"), path: 'b2/'},
     {id: 'B1', name: balikT("Strojovna"), path: 'b1/'},
@@ -63,7 +79,7 @@ const balikProgress = (() => {
   }
 
   function canEnter(progress, index) {
-    return Boolean(floors[index]?.path && (!progress || isUnlocked(progress, index)));
+    return Boolean(floors[index]?.path && (!progress || isUnlocked(progress, index) || allFloorsEnabled()));
   }
 
   function enter() {
@@ -109,6 +125,8 @@ const balikProgress = (() => {
     load,
     checkpoint,
     floorUrl: id => new URL(floors[indexOf(id)].path, base).href,
+    allFloorsEnabled,
+    setAllFloorsEnabled,
     canVisit: id => canEnter(load(), indexOf(id)),
     isUnlocked: id => isUnlocked(load(), indexOf(id)),
     start() {
