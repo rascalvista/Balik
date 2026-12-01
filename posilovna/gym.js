@@ -56,9 +56,9 @@
 
   function showControls() {
     const active = phase === 'active';
-    start.hidden = active || phase === 'prize' || phase === 'complete';
+    start.hidden = active || phase === 'retry' || phase === 'prize' || phase === 'complete';
     start.textContent = phase === 'paused' ? balikT("Pokračovat v tréninku")
-      : chart === practice ? balikT("Zkusit rytmus") : round?.hits < chart.goal ? balikT("Zkusit sérii znovu") : balikT("Spustit sérii");
+      : chart === practice ? balikT("Zkusit rytmus") : balikT("Spustit sérii");
     pauseButton.hidden = !active;
     reward.hidden = phase !== 'prize';
     liftButton.hidden = phase !== 'complete';
@@ -137,8 +137,19 @@
       gymAudio.cue('win');
       speak(balikT("Trenér přikývl. {0} ze 16 zásahů! Podává mi tlačítko 7.", hits));
     } else {
-      phase = 'ready';
-      speak(balikT("Trefil ses {0}× ze 16. Zkus sérii znovu. Stačí 11 zásahů.", hits));
+      phase = 'retry';
+      speak(balikT("Trefil ses {0}× ze 16. Za chvíli pojede stejná série znovu. Stačí 11 zásahů.", hits));
+      const retryAt = performance.now() + 2000;
+      function restart(now) {
+        if (phase !== 'retry') return;
+        if (now < retryAt || blocked()) {
+          frame = requestAnimationFrame(restart);
+          return;
+        }
+        phase = 'ready';
+        startRound();
+      }
+      frame = requestAnimationFrame(restart);
     }
     showControls();
   }

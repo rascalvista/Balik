@@ -533,6 +533,7 @@ const balikEnglish = Object.freeze({
   "Tohle slovo už jsi zkusil.": "You’ve already tried that word.",
   "Tohle slovo ve slovníku nemám. Zkus jiné.": "That word isn’t in the dictionary. Try another one.",
   "Tohle v popisu práce rozhodně nebylo. Mám tlačítko 7!": "This was definitely not in the job description. I got button 7!",
+  "Trefil ses {0}× ze 16. Za chvíli pojede stejná série znovu. Stačí 11 zásahů.": "You landed {0} out of 16 punches. The same set will restart shortly. You need 11 hits.",
   "Trefil ses {0}× ze 16. Zkus sérii znovu. Stačí 11 zásahů.": "You landed {0} of 16 punches. Try the round again. You need 11 hits.",
   "Trenér přikývl. {0} ze 16 zásahů! Podává mi tlačítko 7.": "The coach nods. {0} of 16 hits! He’s handing me button 7.",
   "Trénink hotový": "Workout complete",
