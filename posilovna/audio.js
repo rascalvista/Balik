@@ -56,7 +56,9 @@ const gymAudio = (() => {
     if (beats.has(punches)) return beats.get(punches);
     const rate = context.sampleRate;
     const beat = 60 / bpm;
-    const buffer = context.createBuffer(1, Math.round(beat * 16 * rate), rate);
+    const phrases = Math.ceil((punches.at(-1).beat + .5) / 16);
+    const totalBeats = phrases * 16;
+    const buffer = context.createBuffer(1, Math.round(beat * totalBeats * rate), rate);
     const data = buffer.getChannelData(0);
     const notes = [45, 45, 52, 55, 48, 48, 55, 57, 43, 43, 50, 53, 40, 40, 47, 44];
     let seed = 21;
@@ -73,7 +75,8 @@ const gymAudio = (() => {
         data[start + i] += wave(t) * edge;
       }
     }
-    for (const [i, note] of notes.entries()) {
+    for (let i = 0; i < totalBeats; i++) {
+      const note = notes[i % notes.length];
       write(i, .17, t => .54 * Math.sin(2 * Math.PI * (48 * t + 4 * (1 - Math.exp(-27 * t)))) * Math.exp(-t * 24));
       write(i + .5, .07, t => .13 * noise() * Math.exp(-t * 65));
       if (i % 2 === 1) write(i, .12, t => .26 * noise() * Math.exp(-t * 26));

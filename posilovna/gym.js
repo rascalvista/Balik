@@ -27,7 +27,7 @@
     [[0, 1], [1.5, 0], [2, 1], [3.5, 0]],
   ];
   const practice = {name: balikT("Rozcvička"), bpm: 84, tolerance: 315, count: warmup.length, goal: 0};
-  const training = {name: balikT("Série na rytmus"), bpm: 100, tolerance: 260, count: 16, goal: 11};
+  const training = {name: balikT("Série na rytmus"), bpm: 100, tolerance: 260, count: 32, goal: 22};
   const help = balikT("Až puntík dojede k příčné čáře, stiskni tlačítko na stejné straně.");
   let chart;
   let round;
@@ -85,9 +85,9 @@
     if (chart === practice) return warmup.map(([beat, lane]) => ({beat, lane}));
     const rotation = series % combinations.length;
     const mirror = Math.floor(series / combinations.length) % 2;
-    return combinations.flatMap((_, bar) => {
+    return [...combinations, ...combinations].flatMap((_, bar) => {
       const phrase = combinations[(bar + rotation) % combinations.length];
-      return phrase.map(([beat, lane]) => ({beat: bar * 4 + beat, lane: mirror ? 1 - lane : lane}));
+      return phrase.map(([beat, lane]) => ({beat: bar * 4 + beat, lane: Boolean(mirror) !== (bar >= combinations.length) ? 1 - lane : lane}));
     });
   }
 
@@ -131,14 +131,14 @@
       round = undefined;
       phase = 'ready';
       showScore();
-      speak(balikT("Rozcvička hotová. Na tlačítko 7 potřebuješ trefit alespoň 11 ze 16 úderů."));
+      speak(balikT("Rozcvička hotová. Na tlačítko 7 potřebuješ trefit alespoň 22 ze 32 úderů."));
     } else if (hits >= chart.goal) {
       phase = 'prize';
       gymAudio.cue('win');
-      speak(balikT("Trenér přikývl. {0} ze 16 zásahů! Podává mi tlačítko 7.", hits));
+      speak(balikT("Trenér přikývl. {0} ze 32 zásahů! Podává mi tlačítko 7.", hits));
     } else {
       phase = 'retry';
-      speak(balikT("Trefil ses {0}× ze 16. Za chvíli pojede stejná série znovu. Stačí 11 zásahů.", hits));
+      speak(balikT("Trefil ses {0}× ze 32. Za chvíli pojede stejná série znovu. Stačí 22 zásahů.", hits));
       const retryAt = performance.now() + 2000;
       function restart(now) {
         if (phase !== 'retry') return;
@@ -244,7 +244,7 @@
     countdown.textContent = '';
     result = undefined;
     phase = 'active';
-    speak(chart === practice ? help : balikT("Klepni, jakmile puntík dorazí k čáře. Stačí 11 ze 16 zásahů."));
+    speak(chart === practice ? help : balikT("Klepni, jakmile puntík dorazí k čáře. Stačí 22 ze 32 zásahů."));
     showScore();
     showControls();
     gymAudio.play(chart.bpm, resuming ? round.pausedAt : -round.beat * 3, round.punches);
