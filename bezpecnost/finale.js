@@ -235,6 +235,12 @@ const roofFinale = (() => {
   sound.addEventListener('click', roofAudio.enable);
   balikSound.bindMusic(byId('roof-music'), roofAudio.retryMusic);
   next.addEventListener('click', advance);
+  back.form.addEventListener('submit', event => {
+    if (!beat?.finished) return;
+    event.preventDefault();
+    dialog.close();
+    location.assign(balikProgress.home);
+  });
   dialog.addEventListener('keydown', event => {
     if (event.key !== 'ArrowRight' || event.repeat) return;
     event.preventDefault();
