@@ -240,6 +240,16 @@ body {
 }
 .gallery-canvas { position: absolute; inset: 0 auto auto 0; transform-origin: 0 0; }
 .gallery-painting { display: block; max-width: none; pointer-events: none; }
+.gallery-signature {
+  position: absolute;
+  right: 38px;
+  bottom: 30px;
+  color: #f0d7a2;
+  font: italic 37px/1 cursive;
+  text-shadow: 0 1px 3px #33251b;
+  transform: rotate(-6deg);
+  pointer-events: none;
+}
 .gallery-level .gallery-target {
   position: absolute;
   width: var(--target-size);

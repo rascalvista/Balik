@@ -44,7 +44,7 @@ const balikEnglish = Object.freeze({
   "„Tlačítko do přízemí je v zamčené schránce. Spojím potrubí a otočím červeným ventilem. Snad má správce pojištění.“": "“The ground-floor button is locked in the box. I’ll connect the pipes and turn the red valve. I hope the manager has insurance.”",
   "„Tudy nejdu. Potkala bych kolegyni.“": "“I’m not going that way. I’d run into my colleague.”",
   "„Tudy uniká pára. Musím přepojit potrubí.“": "“Steam is escaping here. I need to reconnect the pipes.”",
-  "„Všichni se na obrazy koukají. Málokdo se na ně opravdu dívá. Vyber si obraz a najdi v něm osm obyčejných věcí.“": "“Everyone looks at paintings. Few people really look. Pick a painting and find eight everyday objects in it.”",
+  "„Všichni se na obrazy koukají. Málokdo se na ně opravdu dívá. Najdi osm obyčejných věcí v každém ze tří obrazů.“": "“Everyone looks at paintings. Few people really look. Find eight everyday objects in each of the three paintings.”",
   "„Výborně, to jsou ony! Jak jsem slíbila, tady máte náhradní tlačítko.“": "“Excellent, those are the ones! Here’s the spare button, as promised.”",
   "{0} doručeno. Host děkuje!": "{0} served. Thank you!",
   "{0} patří ke stolu {1}.": "{0} goes to table {1}.",

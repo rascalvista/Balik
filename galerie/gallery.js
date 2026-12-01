@@ -90,24 +90,20 @@
         const saved = JSON.parse(localStorage.getItem(painting.saveKey));
         if (saved?.run === run && Array.isArray(saved.found)) {
           const previous = new Set(saved.found);
-          const found = new Set(painting.items
+          return new Set(painting.items
             .filter(({id, previousId}) => previous.has(id) || (previousId && previous.has(previousId)))
             .map(({id}) => id));
-          // Before the eighth item was added, the first seven earned the reward.
-          const completed = saved.completed === true || found.size === painting.items.length ||
-            (saved.completed === undefined && painting.items.slice(0, 7).every(({id}) => found.has(id)));
-          return {found, completed};
         }
       } catch {}
     }
-    return {found: new Set(), completed: false};
+    return new Set();
   }
 
   function saveFinds(painting) {
     if (!run || balikProgress.load()?.run !== run) return;
     try {
       localStorage.setItem(painting.saveKey, JSON.stringify({
-        run, found: [...painting.found], completed: painting.completed
+        run, found: [...painting.found]
       }));
     } catch {}
   }
@@ -122,6 +118,12 @@
 
   function placeItems() {
     canvas.replaceChildren(picture);
+    if (active.id === 'picnic') {
+      const signature = document.createElement('span');
+      signature.className = 'gallery-signature';
+      signature.textContent = 'Čambor';
+      canvas.append(signature);
+    }
     tray.replaceChildren();
     for (const item of active.items) {
       const target = document.createElement('button');
@@ -165,7 +167,7 @@
   function showStory(focus = false) {
     clearTimeout(returnTimer);
     imageRequest++;
-    const prize = !rewardClaimed && paintings.some(painting => painting.completed);
+    const prize = !rewardClaimed && paintings.every(({found, items}) => found.size === items.length);
     story.hidden = false;
     search.hidden = true;
     collect.hidden = !prize;
@@ -187,7 +189,6 @@
     if (search.hidden || canvas.hidden || found.has(item.id)) return;
     found.add(item.id);
     const finished = found.size === items.length;
-    if (finished) active.completed = true;
     saveFinds(active);
     renderFinds();
     announcement.textContent = item.name + balikT(' — nalezeno. ') + count.textContent + '.';
@@ -332,7 +333,7 @@
   }
 
   for (const painting of paintings) {
-    Object.assign(painting, readFinds(painting));
+    painting.found = readFinds(painting);
     painting.button = choices.querySelector('[data-painting="' + painting.id + '"]');
     painting.button.addEventListener('click', () => openPainting(painting));
   }
@@ -350,7 +351,6 @@
   find('#reset').addEventListener('click', () => {
     for (const painting of paintings) {
       painting.found.clear();
-      painting.completed = false;
       saveFinds(painting);
     }
     announcement.textContent = '';
