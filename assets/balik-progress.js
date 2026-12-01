@@ -3,7 +3,6 @@
 const balikProgress = (() => {
   const base = new URL('../', document.currentScript.src);
   const key = 'balik.progress.v1';
-  const unlockAllFloors = true;
   const floors = [
     {id: 'B2', name: balikT("Garáže"), path: 'b2/'},
     {id: 'B1', name: balikT("Strojovna"), path: 'b1/'},
@@ -64,7 +63,7 @@ const balikProgress = (() => {
   }
 
   function canEnter(progress, index) {
-    return Boolean(floors[index]?.path && (unlockAllFloors || isUnlocked(progress, index)));
+    return Boolean(floors[index]?.path && (!progress || isUnlocked(progress, index)));
   }
 
   function enter() {
