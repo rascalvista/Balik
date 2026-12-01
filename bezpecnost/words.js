@@ -83,7 +83,11 @@ const securityWords = (() => {
     tenká tenké tenký tento testy tísně tlačí točit topit trasa trest trefa unést
     varna varný velká velké velký venku větší vidět vínem vlevo vodní vodou vzadu
     žádný ženou
-  `)]);
+  `), ...words('Alena Cyril David Karel Petra')]);
+
+  if (typeof securityCzechWords !== 'undefined') {
+    for (const word of securityCzechWords) guesses.add(word);
+  }
 
   // A fixed shuffle gives each answer a turn before the calendar repeats.
   let seed = 0x4ab276c3;
