@@ -27,7 +27,7 @@
     [[0, 1], [1.5, 0], [2, 1], [3.5, 0]],
   ];
   const practice = {name: balikT("Rozcvička"), bpm: 84, tolerance: 315, count: warmup.length, goal: 0};
-  const training = {name: balikT("Série na rytmus"), bpm: 100, tolerance: 260, count: 32, goal: 22};
+  const training = {name: balikT("Série na rytmus"), bpm: 100, tolerance: 260, count: 32, goal: 27};
   const help = balikT("Až puntík dojede k příčné čáře, stiskni tlačítko na stejné straně.");
   let chart;
   let round;
@@ -131,14 +131,14 @@
       round = undefined;
       phase = 'ready';
       showScore();
-      speak(balikT("Rozcvička hotová. Na tlačítko 7 potřebuješ trefit alespoň 22 ze 32 úderů."));
+      speak(balikT("Rozcvička hotová. Na tlačítko 7 potřebuješ trefit alespoň 27 ze 32 úderů."));
     } else if (hits >= chart.goal) {
       phase = 'prize';
       gymAudio.cue('win');
       speak(balikT("Trenér přikývl. {0} ze 32 zásahů! Podává mi tlačítko 7.", hits));
     } else {
       phase = 'retry';
-      speak(balikT("Trefil ses {0}× ze 32. Za chvíli pojede stejná série znovu. Stačí 22 zásahů.", hits));
+      speak(balikT("Trefil ses {0}× ze 32. Za chvíli pojede stejná série znovu. Stačí 27 zásahů.", hits));
       const retryAt = performance.now() + 2000;
       function restart(now) {
         if (phase !== 'retry') return;
@@ -244,7 +244,7 @@
     countdown.textContent = '';
     result = undefined;
     phase = 'active';
-    speak(chart === practice ? help : balikT("Klepni, jakmile puntík dorazí k čáře. Stačí 22 ze 32 zásahů."));
+    speak(chart === practice ? help : balikT("Klepni, jakmile puntík dorazí k čáře. Stačí 27 ze 32 zásahů."));
     showScore();
     showControls();
     gymAudio.play(chart.bpm, resuming ? round.pausedAt : -round.beat * 3, round.punches);
