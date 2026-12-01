@@ -244,9 +244,9 @@ body {
   position: absolute;
   right: 38px;
   bottom: 30px;
-  color: #f0d7a2;
-  font: italic 37px/1 cursive;
-  text-shadow: 0 1px 3px #33251b;
+  color: #71824b;
+  font: italic 28px/1 cursive;
+  text-shadow: 0 1px 1px #28321d66;
   transform: rotate(-6deg);
   pointer-events: none;
 }
