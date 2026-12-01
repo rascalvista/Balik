@@ -112,8 +112,10 @@
   const message = document.getElementById('home-status');
   const floorlist = makePanel('floorlist', balikT("Výběr patra"), '<ul class="hotel-floor-list"></ul>');
   const settings = makePanel('prefs', balikT("Nastavení"), `
+    <button type="button" class="hotel-action" data-floor-access aria-pressed="false">
+      <span aria-hidden="true">🔒</span> ${balikT("Odemknout všechna patra")}
+    </button>
     <fieldset class="sound-settings"><legend>Zvuk</legend></fieldset>
-    <button type="button" class="hotel-menu-close" data-floor-access aria-label="${balikT("Odemknout všechna patra")}" title="${balikT("Odemknout všechna patra")}"></button>
   `);
   const confirm = makePanel('new-game', balikT("Začít novou hru?"), `
     <p>Uložený postup se přepíše a začneš znovu v garážích.</p>
@@ -126,7 +128,7 @@
   const floorAccess = settings.querySelector('[data-floor-access]');
   function showFloorAccess() {
     const enabled = balikProgress.allFloorsEnabled();
-    floorAccess.textContent = enabled ? '🔓' : '🔒';
+    floorAccess.firstElementChild.textContent = enabled ? '🔓' : '🔒';
     floorAccess.setAttribute('aria-pressed', String(enabled));
   }
   floorAccess.addEventListener('click', () => {
