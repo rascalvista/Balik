@@ -2,6 +2,10 @@
 
 // Czech source strings and their English equivalents.
 const balikEnglish = Object.freeze({
+  "V tomto kufru doklady nejsou.": "The documents aren’t in this suitcase.",
+  "„{0}“": "“{0}”",
+  "„Další trojice. {0}“": "“Here are three more. {0}”",
+  "„Najděte mi doklady hosta. {0} Za pomoc vám dám tlačítko č. 1.“": "“Please find the guest’s documents. {0} I’ll give you button 1 if you help.”",
   "DOKLADY": "DOCUMENTS",
   "hrnce": "pot",
   "V ruce": "Carrying",

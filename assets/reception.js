@@ -166,11 +166,11 @@ function next(retry = false) {
   reward.hidden = lift.hidden = true;
   const rules = hard ? hardRules : standardRules;
   if (hard) {
-    dialog.textContent = '„' + rules + '“';
+    dialog.textContent = balikT('„{0}“', rules);
   } else if (retry) {
-    dialog.textContent = balikT("„Další trojice. ") + rules + '“';
+    dialog.textContent = balikT('„Další trojice. {0}“', rules);
   } else {
-    dialog.textContent = balikT("„Najděte mi doklady hosta. ") + rules + balikT(" Za pomoc vám dám tlačítko č. 1.“");
+    dialog.textContent = balikT('„Najděte mi doklady hosta. {0} Za pomoc vám dám tlačítko č. 1.“', rules);
   }
   startMusic();
 }
