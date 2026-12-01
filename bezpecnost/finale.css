@@ -1,0 +1,151 @@
+.roof-finale {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  border: 0;
+  color: #fae7c7;
+  background: #101413;
+}
+.roof-finale[open] { display: grid; place-items: center; }
+.roof-finale::backdrop { background: #101413; }
+.roof-scene {
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  gap: 8px;
+  width: min(100%, 530px);
+}
+.roof-stage {
+  position: relative;
+  width: min(100%, calc((100dvh - 153px) * .8));
+  aspect-ratio: 1122 / 1402;
+  overflow: hidden;
+  border-radius: 6px;
+  outline: 1px solid #937252;
+  background: #171d1a;
+}
+.roof-shot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.roof-shot[data-motion="sign"] { animation: roof-pan-sign 1.65s ease-out both; }
+.roof-shot[data-motion="stairs"] { animation: roof-pan-stairs 2.45s ease-out both; }
+.roof-shot[data-motion="corridor"] { animation: roof-pan-corridor 2.2s ease-out both; }
+@keyframes roof-pan-sign {
+  from { transform: scale(1.09); }
+  to { transform: scale(1.01); }
+}
+@keyframes roof-pan-stairs {
+  from { transform: scale(1.09) translateY(-2%); }
+  to { transform: scale(1.16) translate(-3%, 2%); }
+}
+@keyframes roof-pan-corridor {
+  from { transform: scale(1); }
+  to { transform: scale(1.11) translateX(-2%); }
+}
+
+/* Both canvases cover the same rectangle around the painted bird. */
+.roof-sky, .roof-flight {
+  position: absolute;
+  left: 13.28%;
+  top: 37.874%;
+  width: 5.704%;
+  height: 3.21%;
+  pointer-events: none;
+}
+.roof-sky { mask-image: radial-gradient(ellipse at center, #000 49%, #0000 74%); }
+.roof-flight { animation: roof-fly 4s cubic-bezier(.39, .03, .44, 1) .48s both; }
+.roof-flight canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  transform-origin: 46% 65%;
+  animation: roof-flap .5s ease-in-out .48s 8;
+}
+@keyframes roof-fly {
+  0% { transform: translate(0, 0) scale(1); }
+  42% { transform: translate(590%, -74%) scale(.91); }
+  100% { transform: translate(1590%, -160%) scale(.66); }
+}
+@keyframes roof-flap {
+  0%, 100% { transform: scaleY(1); }
+  48% { transform: translateY(8%) scaleY(.26); }
+}
+
+.roof-grains { position: absolute; top: 75.7%; left: 35.1%; }
+.roof-grains i {
+  position: absolute;
+  width: clamp(2px, .7vw, 4px);
+  aspect-ratio: 1;
+  background: #ffce75;
+  box-shadow: 1px 1px #885421;
+  opacity: 0;
+  animation: roof-peck .26s ease-out .44s;
+}
+.roof-grains i:nth-child(2) { animation-delay: 1.06s; }
+.roof-grains i:nth-child(3) { animation-delay: 1.68s; }
+@keyframes roof-peck {
+  0% { opacity: 0; transform: translate(0); }
+  30% { opacity: 1; transform: translate(-2px, -6px); }
+  100% { opacity: 0; transform: translate(6px, -1px); }
+}
+.roof-stage[data-paused] * { animation-play-state: paused; }
+
+.roof-reading {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+}
+.roof-dialogue {
+  display: grid;
+  align-content: center;
+  min-height: 76px;
+  padding: 6px 12px;
+  border: 1px solid #937252;
+  border-radius: 6px;
+  background: linear-gradient(120deg, #42352a, #252b22);
+  font-size: clamp(.85rem, 3.8vw, 1rem);
+}
+.roof-dialogue p { margin: 0; }
+.roof-speaker { color: #f3cf95; font: 700 1rem/1.1 Georgia, serif; }
+.roof-speaker:not([hidden]) + .roof-line { margin-top: 3px; }
+.roof-finale[data-finished] .roof-line {
+  color: #ffdc98;
+  font: 800 clamp(1.5rem, 7vw, 2rem)/1.15 Georgia, serif;
+  text-align: center;
+}
+.roof-controls {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: 6px;
+}
+.roof-sound, .roof-back {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 5px 10px;
+  border: 1px solid #937252;
+  border-radius: 5px;
+  color: #f8e9c9;
+  background: #272d26;
+  cursor: pointer;
+}
+.roof-next:disabled { opacity: .63; cursor: default; }
+
+@media (orientation: landscape) and (max-height: 700px) {
+  .roof-scene {
+    grid-template-columns: 1.15fr 1fr;
+    gap: clamp(10px, 3vw, 28px);
+    width: min(100%, 920px);
+  }
+  .roof-stage { width: min(100%, calc((100dvh - 24px) * .8)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .roof-stage * { animation: none !important; }
+}

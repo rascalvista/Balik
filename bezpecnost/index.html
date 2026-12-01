@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="cs">
+<html lang="cs" data-balik-floor="9">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,10 +7,14 @@
   <meta name="description" content="Samostatná slovní hra ze světa Balíčku. Uhodni dnešní heslo ostrahy.">
   <title>Heslo dne – BALÍČEK</title>
   <link rel="icon" href="../assets/app-icon-192.png">
-  <link rel="stylesheet" href="security.css?v=1">
+  <link rel="stylesheet" href="security.css?v=3">
+  <link rel="stylesheet" href="finale.css?v=2">
+  <script src="../assets/balik-progress.js?v=10"></script>
+  <script src="../assets/balik-sound.js?v=5" defer></script>
   <script src="slovnik-cs.js?v=1" defer></script>
   <script src="words.js?v=2" defer></script>
-  <script src="security.js?v=1" defer></script>
+  <script src="finale.js?v=2" defer></script>
+  <script src="security.js?v=3" defer></script>
 </head>
 <body>
   <main class="security">
@@ -25,8 +29,13 @@
     <aside class="security-office" aria-label="Ostraha">
       <img class="guard-art" src="art/ostraha.webp" width="1000" height="667" alt="Noční hlídač u stolu s kamerovými monitory.">
       <blockquote>
-        <span class="speaker">Ostraha</span>
-        <p id="guard-line">Kolega změnil heslo k výtahu na střechu. Prý si ho určitě zapamatuju.</p>
+        <div>
+          <span class="speaker">Ostraha</span>
+          <p id="guard-line">Na střechu se chodí po schodech. Pustím tě tam, až mi řekneš dnešní heslo. Kolega ho změnil a já si ho už nepamatuju.</p>
+        </div>
+        <button class="stairs-button" id="stairs" type="button" aria-label="Po schodech na střechu" aria-describedby="guard-line" aria-haspopup="dialog" aria-controls="roof-finale" hidden>
+          <span class="stairs-icon" aria-hidden="true"></span>
+        </button>
       </blockquote>
     </aside>
 
@@ -61,5 +70,28 @@
       </div>
     </section>
   </main>
+  <dialog class="roof-finale" id="roof-finale" aria-label="Finále na střeše">
+    <div class="roof-scene">
+      <div class="roof-stage" id="roof-stage">
+        <img id="roof-shot" class="roof-shot" width="1122" height="1402" alt="" hidden>
+        <canvas id="roof-sky" class="roof-sky" width="64" height="45" aria-hidden="true" hidden></canvas>
+        <div id="roof-flight" class="roof-flight" aria-hidden="true" hidden>
+          <canvas id="roof-bird" width="64" height="45"></canvas>
+        </div>
+        <div id="roof-grains" class="roof-grains" aria-hidden="true" hidden><i></i><i></i><i></i></div>
+      </div>
+      <div class="roof-reading">
+        <div class="roof-dialogue" role="status" aria-atomic="true">
+          <p id="roof-speaker" class="roof-speaker" hidden></p>
+          <p id="roof-line" class="roof-line"></p>
+        </div>
+        <div class="roof-controls">
+          <button type="button" class="roof-sound" id="roof-sound" aria-label="Zvuk">🔈</button>
+          <form method="dialog"><button type="submit" class="roof-back" id="roof-back">Zpět</button></form>
+          <button type="button" class="verify roof-next" id="roof-next">Další <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+    </div>
+  </dialog>
 </body>
 </html>

@@ -11,6 +11,7 @@
   const lock = byId('lock-status');
   const date = byId('today');
   const guard = byId('guard-line');
+  const stairs = byId('stairs');
   const introduction = guard.textContent;
   const saveKey = 'balik.security.daily.v1';
   const symbols = {exact: '✓', present: '•', absent: '×'};
@@ -116,7 +117,8 @@
     date.textContent = puzzle.label;
     lock.toggleAttribute('data-unlocked', won);
     lock.textContent = won ? 'Střecha povolena' : 'Zamčeno';
-    guard.textContent = won ? 'Výborně. Výtah vás teď vezme až na střechu.' : introduction;
+    guard.textContent = won ? 'Dobře, už můžeš jít. Tady tudy po schodech.' : introduction;
+    stairs.hidden = !won;
     byId('attempt-count').textContent = state.guesses.length + ' / ' + maxGuesses;
     verify.disabled = !isActive || state.draft.length !== size;
     verify.hidden = !isActive;
@@ -163,6 +165,7 @@
     state.draft = '';
     save();
     render('Pokus ověřen.');
+    if (!stairs.hidden) stairs.focus();
   }
 
   keyboard.addEventListener('click', event => {
@@ -170,6 +173,10 @@
     if (key) write(key.dataset.key);
   });
   verify.addEventListener('click', submit);
+  stairs.addEventListener('click', () => {
+    syncDay();
+    if (phase() === 'won') roofFinale.open();
+  });
   retry.addEventListener('click', () => {
     syncDay();
     if (phase() !== 'lost') return;
@@ -179,7 +186,7 @@
     keys.get('A').focus({preventScroll: true});
   });
   document.addEventListener('keydown', event => {
-    if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing || event.target.closest('a, input, textarea, [contenteditable]')) return;
+    if (roofFinale.isOpen() || event.ctrlKey || event.metaKey || event.altKey || event.isComposing || event.target.closest('a, input, textarea, [contenteditable]')) return;
     if (event.key === 'Enter') {
       if (event.target.closest('button:not(.key)')) return;
       event.preventDefault();

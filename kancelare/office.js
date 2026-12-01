@@ -35,8 +35,7 @@
   const elevator = createElevatorPanel({
     floor: '8',
     destination: '9',
-    onPress: () => officeAudio.cue('click'),
-    onTravel: () => byId('security-preview').showModal()
+    onPress: () => officeAudio.cue('click')
   });
   const pastScores = [1000, 720, 240].map((record, version) => ({
     record, points: readBest('balik.office.v' + (3 - version))

@@ -71,6 +71,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid #fff0b0; outline-offs
 }
 .guard-art { display: block; width: 100%; height: auto; }
 .security-office blockquote {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin: 0;
   padding: clamp(10px, 2vw, 20px);
   border-top: 1px solid #92714d;
@@ -78,6 +82,26 @@ button:focus-visible, a:focus-visible { outline: 2px solid #fff0b0; outline-offs
 }
 .speaker { color: var(--amber); font: 700 1.08rem/1 Georgia, serif; }
 .security-office p { margin: 5px 0 0; color: #fae7c7; font-size: .88rem; }
+.stairs-button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--amber);
+  border-radius: 6px;
+  background: linear-gradient(#f4d296, #c18b50);
+  color: #302316;
+  cursor: pointer;
+}
+.stairs-button:active { filter: brightness(1.2); }
+.stairs-icon {
+  width: 26px;
+  aspect-ratio: 1;
+  background: currentColor;
+  clip-path: polygon(0 74%, 25% 74%, 25% 52%, 50% 52%, 50% 30%, 75% 30%, 75% 8%, 100% 8%, 100% 96%, 0 96%);
+}
 
 .terminal {
   grid-area: terminal;

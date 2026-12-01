@@ -24,6 +24,7 @@ const balikSound = (() => {
   let pageActive = true;
   let dialogue;
   let introLine;
+  let stopLine;
   const isPageActive = () => pageActive && !document.hidden;
 
   function subscribe(listener) {
@@ -79,7 +80,7 @@ const balikSound = (() => {
 
   function connectDialogue(context, output) {
     const elements = document.querySelectorAll('[data-dialogue-voice]');
-    const pitches = {courier: 157, receptionist: 226, cook: 189};
+    const pitches = {courier: 157, receptionist: 226, cook: 189, pigeon: 119};
     const vowels = [[440, 1610], [530, 1150], [380, 2080], [700, 1250], [410, 840]];
     const melody = [0, 3, 1, 5, 2, -1, 2, -2];
     let voice;
@@ -151,6 +152,7 @@ const balikSound = (() => {
     }
 
     dialogue = play;
+    stopLine = stop;
     context.addEventListener('statechange', () => {
       if (pending && context.state === 'running') {
         const line = pending;
@@ -252,5 +254,10 @@ const balikSound = (() => {
     subscribe(({muted}) => { input.checked = !muted; });
   }
 
-  return {bindSpeaker, createMixer, isPageActive, mountSettings, speak, toggleMute};
+  function stopSpeaking() {
+    introLine = undefined;
+    stopLine?.();
+  }
+
+  return {bindSpeaker, createMixer, isPageActive, mountSettings, speak, stopSpeaking, toggleMute};
 })();
