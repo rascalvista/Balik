@@ -13,6 +13,7 @@
   const guard = byId('guard-line');
   const stairs = byId('stairs');
   const introduction = guard.textContent;
+  const run = balikProgress.load()?.run ?? null;
   const saveKey = 'balik.security.daily.v1' + (balikLanguage.english ? '.en' : '');
   const symbols = {exact: '✓', present: '•', absent: '×'};
   const meanings = {exact: balikT("na správném místě"), present: balikT("na jiném místě"), absent: balikT("chybí")};
@@ -23,7 +24,7 @@
   function readState() {
     try {
       const saved = JSON.parse(localStorage.getItem(saveKey));
-      if (saved?.day === puzzle.day && Array.isArray(saved.guesses)) {
+      if (saved?.day === puzzle.day && (saved.run ?? null) === run && Array.isArray(saved.guesses)) {
         const words = saved.guesses.filter(word => typeof word === 'string' && accepts(word)).slice(0, maxGuesses);
         const draft = typeof saved.draft === 'string' && /^[A-Z]{0,5}$/.test(saved.draft) ? saved.draft : '';
         return {guesses: words, draft};
@@ -34,7 +35,7 @@
 
   function save() {
     try {
-      localStorage.setItem(saveKey, JSON.stringify({day: puzzle.day, ...state}));
+      localStorage.setItem(saveKey, JSON.stringify({day: puzzle.day, run, ...state}));
     } catch {}
   }
 
