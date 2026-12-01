@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#161b19">
+  <meta name="description" content="Samostatná slovní hra ze světa Balíčku. Uhodni dnešní heslo ostrahy.">
+  <title>Heslo dne – BALÍČEK</title>
+  <link rel="icon" href="../assets/app-icon-192.png">
+  <link rel="stylesheet" href="security.css?v=1">
+  <script src="words.js?v=1" defer></script>
+  <script src="security.js?v=1" defer></script>
+</head>
+<body>
+  <main class="security">
+    <header class="masthead">
+      <a class="brand" href="../" aria-label="Balíček, hlavní obrazovka">
+        <img src="../assets/brand-parcel.png" width="32" height="27" alt="">
+        <span>BALÍČEK</span>
+      </a>
+      <span class="destination">9 · Bezpečnostní centrum</span>
+    </header>
+
+    <aside class="security-office" aria-label="Ostraha">
+      <img class="guard-art" src="art/ostraha.webp" width="1000" height="667" alt="Noční hlídač u stolu s kamerovými monitory.">
+      <blockquote>
+        <span class="speaker">Ostraha</span>
+        <p id="guard-line">Kolega změnil heslo k výtahu na střechu. Prý si ho určitě zapamatuju.</p>
+      </blockquote>
+    </aside>
+
+    <section class="terminal" aria-labelledby="terminal-title">
+      <header class="terminal-header">
+        <div>
+          <time id="today"></time>
+          <h1 id="terminal-title">Heslo dne</h1>
+        </div>
+        <span class="lock-status" id="lock-status">Zamčeno</span>
+      </header>
+
+      <div class="terminal-screen">
+        <p class="instructions">Uhodni české slovo na 5 písmen. Háčky a čárky můžeš vynechat.</p>
+        <div class="screen-toolbar">
+          <span>Pokusy</span>
+          <span id="attempt-count">0 / 6</span>
+        </div>
+        <ol class="guesses" id="guesses" aria-label="Zadané pokusy"></ol>
+        <ul class="legend" aria-label="Význam označení písmen">
+          <li><span class="exact">✓</span> Na místě</li>
+          <li><span class="present">•</span> Jinde</li>
+          <li><span class="absent">×</span> Chybí</li>
+        </ul>
+      </div>
+
+      <div class="terminal-keys">
+        <div id="keys" class="keys" aria-label="Klávesnice"></div>
+        <p id="game-status" class="game-status" role="status"></p>
+        <button class="verify" id="verify" type="button">Ověřit heslo <span aria-hidden="true">→</span></button>
+        <button class="verify" id="retry" type="button" hidden>Zkusit znovu <span aria-hidden="true">↻</span></button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
