@@ -34,7 +34,7 @@
   let phase;
   let frame;
   let result;
-  let nextSeries = Math.floor(Math.random() * combinations.length);
+  const series = Math.floor(Math.random() * combinations.length * 2);
 
   const elevator = createElevatorPanel({
     floor: '6',
@@ -83,9 +83,8 @@
 
   function makePunches() {
     if (chart === practice) return warmup.map(([beat, lane]) => ({beat, lane}));
-    const rotation = nextSeries % combinations.length;
-    const mirror = Math.floor(nextSeries / combinations.length) % 2;
-    nextSeries = (nextSeries + 1) % (combinations.length * 2);
+    const rotation = series % combinations.length;
+    const mirror = Math.floor(series / combinations.length) % 2;
     return combinations.flatMap((_, bar) => {
       const phrase = combinations[(bar + rotation) % combinations.length];
       return phrase.map(([beat, lane]) => ({beat: bar * 4 + beat, lane: mirror ? 1 - lane : lane}));
@@ -105,24 +104,19 @@
 
   function showNotes(position) {
     const leadTime = 3 * round.beat;
-    for (let index = round.index; index < round.notes.length; index++) {
+    for (let index = 0; index < round.notes.length; index++) {
+      if (round.graded.has(index)) continue;
       const remaining = due(index) - position;
       if (remaining > leadTime) break;
       const note = round.notes[index];
       note.style.setProperty('--travel', `${100 * (1 - remaining / leadTime)}%`);
-      note.classList.toggle('is-beat', index === round.index && Math.abs(remaining) < 80);
+      note.classList.toggle('is-beat', Math.abs(remaining) < 80);
       if (note.hidden) note.hidden = false;
     }
   }
 
-  function due(index = round.index) {
+  function due(index) {
     return round.punches[index].beat * round.beat;
-  }
-
-  function timingWindow(direction) {
-    const adjacent = round.index + direction;
-    if (!round.punches[adjacent]) return chart.tolerance;
-    return Math.min(chart.tolerance, Math.abs(due(adjacent) - due()) / 2);
   }
 
   function finish() {
@@ -149,18 +143,23 @@
     showControls();
   }
 
-  function grade(now, hit, label, lane = round.punches[round.index].lane) {
+  function grade(index, now, hit, label) {
+    round.graded.add(index);
+    const {lane} = round.punches[index];
     if (hit) round.hits++;
     gymAudio.cue(hit ? 'hit' : 'miss');
     result = {hit, label, lane, until: now + 320};
-    round.notes[round.index].hidden = true;
+    round.notes[index].hidden = true;
     round.index++;
     showScore();
     if (round.index === round.punches.length) finish();
   }
 
   function expire(position, now) {
-    while (phase === 'active' && position > due() + timingWindow(1)) grade(now, false, balikT("Pozdě"));
+    for (let index = 0; phase === 'active' && index < round.punches.length; index++) {
+      if (position <= due(index) + chart.tolerance) break;
+      if (!round.graded.has(index)) grade(index, now, false, balikT("Pozdě"));
+    }
   }
 
   function update() {
@@ -197,10 +196,16 @@
     const position = gymAudio.position(now);
     expire(position, now);
     if (phase !== 'active') return;
-    const early = due() - position;
-    if (early > timingWindow(-1)) return;
-    const hit = lane === round.punches[round.index].lane;
-    grade(now, hit, hit ? (Math.abs(early) < 82 ? balikT("Přesně!") : balikT("Zásah")) : balikT("Vedle"), lane);
+    let closest = -1;
+    let distance = chart.tolerance;
+    for (const [index, punch] of round.punches.entries()) {
+      if (punch.lane !== lane || round.graded.has(index)) continue;
+      const offset = Math.abs(due(index) - position);
+      if (offset > distance || (offset === distance && closest >= 0)) continue;
+      closest = index;
+      distance = offset;
+    }
+    if (closest >= 0) grade(closest, now, true, distance < 82 ? balikT("Přesně!") : balikT("Zásah"));
   }
 
   function pauseRound() {
@@ -223,7 +228,7 @@
     if (!resuming) {
       const beat = 60000 / chart.bpm;
       const punches = makePunches();
-      round = {beat, punches, index: 0, hits: 0, notes: makeNotes(punches)};
+      round = {beat, punches, index: 0, hits: 0, graded: new Set(), notes: makeNotes(punches)};
     }
     countdown.textContent = '';
     result = undefined;
