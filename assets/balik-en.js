@@ -24,7 +24,7 @@ const balikEnglish = Object.freeze({
   "„Díky! Konečně do prvního patra.“": "“Thanks! Finally, the first floor.”",
   "„Dobře. Ale vařím naposledy.“": "“All right. But I’m only cooking once.”",
   "„Doklady jsou předané. Výtahem můžu dál.“": "“The documents are back at reception. I can take the elevator.”",
-  "„Doufám, že to nebylo na fakturu. Rychle, tlačítko!“": "“I hope they don’t bill me for that. Quick, the button!”",
+  "„Tak. Topení už neklepe. Rychle pro tlačítko!“": "“Well, the pipes have stopped rattling. Quick, grab the button!”",
   "„Já se s ní na chodbě nepotkám!“ Spoj každý vozík se dveřmi stejné barvy.": "“I refuse to meet her in the hallway!” Match each cart to the door of the same color.",
   "„Klidně si prohlédni i další obrazy. Kanceláře jsou výtahem o patro výš.“": "“Feel free to look at the other paintings. The offices are one floor up.”",
   "„Mám tlačítko 0. Teď do výtahu.“": "“I have button 0. Now to the elevator.”",
