@@ -238,7 +238,7 @@ const roofFinale = (() => {
   back.form.addEventListener('submit', event => {
     if (!beat?.finished) return;
     event.preventDefault();
-    dialog.close();
+    // Keep the finale visible until navigation commits.
     location.assign(balikProgress.home);
   });
   dialog.addEventListener('keydown', event => {
